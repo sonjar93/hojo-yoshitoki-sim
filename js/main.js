@@ -12,6 +12,8 @@ import { successionCandidates, designateHeir } from './engine/houses.js';
 import { activeFactions, factionName, factionsOf, factionLedBy, activeAlliances, potentialFollowers, joinScore, campLeader } from './engine/factions.js';
 import { knows, playerStanding } from './engine/npc.js';
 import { setOfferChoice } from './engine/actions.js';
+import { RIGHT_LABELS, ESTATE_TYPE_LABELS, CERTAINTY_STAGE, rightsOf, effectiveRight, holderName, holdingsOf, annualIncomeOf, bakufuPool, contestableEstates, inspectableEstates, judgeLawsuit } from './engine/economy.js';
+import { retainerCap } from './engine/actions.js';
 import { influence, judgeCommand, COMMANDS, LEVELS, officesHeld, politicalSupport, distrustSummary, appointer, kamakuraDono, isRestrained } from './engine/politics.js';
 import { createSaveManager, wrapLocalStorage } from './engine/save.js';
 import { formatAge, displayName, fullDisplayName, birthText, ageAt } from './engine/persons.js';
@@ -47,7 +49,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
+const TYPE_LABEL = { land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -100,7 +102,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 4：影響力・役職・権限・処分）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 5：所領・経済・屋敷・守護）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -137,6 +139,7 @@ const TABS = [
   { id: 'home', label: '本拠' },
   { id: 'family', label: '家・婚姻' },
   { id: 'politics', label: '政治・派閥' },
+  { id: 'land', label: '所領・経済' },
   { id: 'people', label: '人物一覧' },
   { id: 'timeline', label: '年表・記録' },
   { id: 'saves', label: 'セーブ管理' },
@@ -187,6 +190,7 @@ function renderTab() {
     case 'saves': return renderSaves();
     case 'family': return renderFamily();
     case 'politics': return renderPolitics();
+    case 'land': return renderLand();
     default: return renderHome();
   }
 }
@@ -249,6 +253,7 @@ const GROUPS = [
   ['house', '家中'],
   ['marriage', '縁談'],
   ['politics', '政治'],
+  ['land', '所領'],
   ['command', '処分（実行判定つき）'],
 ];
 
@@ -259,7 +264,7 @@ function actionGroups(w, act) {
     if (!defs.length) return '';
     return `<div class="tiny" style="margin:.6rem 0 .3rem">${esc(label)}</div><div class="actions">${defs
       .map((a) => {
-        const attr = a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
+        const attr = a.target === 'estate' ? `data-tab="land"` : a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
         const err = !a.target && !noAp ? actionBlocker(w, { actionId: a.id }) : null;
         return `<button class="action" ${attr} ${noAp || err ? 'disabled' : ''} title="${esc(err ?? '')}"><b>${esc(a.name)}${a.target ? ' …' : ''}</b><span>${esc(err ?? a.description)}</span></button>`;
       })
@@ -385,6 +390,73 @@ function showRecommend() {
     <div class="section"><h4>人物</h4><select data-rec="person" style="width:100%;padding:.4rem">${people.map((p) => `<option value="${p.id}" ${p.id === w.player.personId ? 'selected' : ''}>${esc(displayName(p))}（${esc(w.houses[p.houseId]?.name ?? '')}）</option>`).join('')}</select></div>
     <p class="tiny">推挙は、その役職に空席が出たときの人事で考慮されます。裁可者が推挙者を信頼しているほど効果があります。</p>
     <div style="text-align:right"><button class="btn btn-primary" data-rec-submit="1">今月の行動として予定する</button></div>`, 'narrow');
+}
+
+function renderLand() {
+  const w = state.world;
+  const pid = w.player.personId;
+  const me = w.persons[pid];
+  const house = w.houses[me.houseId];
+  const act = canAct(w);
+  const noAp = !act.ok || w.player.actionPoints <= 0;
+  const mine = holdingsOf(w, 'person', pid);
+  const houseRights = holdingsOf(w, 'house', house.id);
+  const contest = contestableEstates(w);
+  const inspect = new Set(inspectableEstates(w).map((e) => e.id));
+  const judge = w.offices?.office_monchujo_shitsuji?.holderId ?? appointer(w);
+  const ledger = (w.player.ledger ?? []).slice(-6).reverse();
+  const provs = [...new Set(Object.values(w.estates).map((e) => e.province))];
+  const f = state.landFilter ?? '';
+  const estates = Object.values(w.estates).filter((e) => !f || e.province === f);
+  const rightRow = (r) => {
+    const e = w.estates[r.estateId];
+    const eff = effectiveRight(w, e.id);
+    return `<tr><td>${esc(e.name)}<div class="tiny">${esc(e.province)}・${esc(ESTATE_TYPE_LABELS[e.type] ?? '')}</div></td><td>${(r.kindsText ?? [r]).map((x) => `${esc(RIGHT_LABELS[x.kind])}${cert(x.certainty)}<span class="tiny">${esc(CERTAINTY_STAGE[x.certainty])}</span>`).join('<br>')}</td>
+      <td>${e.annualYield}貫<span class="tiny">（仮置き）</span></td><td>${e.security}</td><td class="tiny">${eff ? esc(holderName(w, eff)) : '—'}${e.dispute ? '<br><b style="color:var(--shu)">押領・紛争あり</b>' : ''}</td>
+      <td>${inspect.has(e.id) ? `<button class="btn btn-small" data-land-act="inspect" data-target="${e.id}" ${noAp ? 'disabled' : ''}>見回る</button>` : ''}</td></tr>`;
+  };
+  return `<h2>所領・経済</h2>
+  <div class="grid-home">
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>資金</h3></div>
+        <dl class="kv"><dt>義時の個人資産</dt><dd>${w.player.wealth}貫</dd>
+        <dt>${esc(house.name)}の蔵（家計）</dt><dd>${house.treasury ?? 0}貫${house.headId === pid ? '' : '　<span class="tiny">当主が管理。義時は手当を受ける</span>'}</dd>
+        <dt>幕府の蔵</dt><dd>${w.bakufu?.treasury ?? 0}貫　<span class="tiny">恩賞の原資。与えられる所領 ${bakufuPool(w).length}か所</span></dd></dl>
+        <div class="section" style="margin-top:.8rem"><h4>最近の収支（義時個人）</h4>
+          ${ledger.length ? `<table class="list"><tbody>${ledger.map((l) => `<tr><td>${esc(formatDate(l.date))}</td><td class="tiny">${l.items.map((i) => `${esc(i.label)} ${i.amount > 0 ? '+' : ''}${i.amount}`).join('、') || '—'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">まだ記録がありません。</p>'}
+          <p class="tiny">贈答・屋敷・処分などの出費は行動のたびに差し引かれます。</p></div>
+      </section>
+      <section class="card"><div class="card-head"><h3>屋敷</h3></div>
+        ${w.player.residence ? `<p>鎌倉に屋敷を構えています（${esc(formatDate(w.player.residence.since))}〜）。</p><ul class="tiny"><li>被官を2人多く置ける（上限 ${retainerCap(w)}人）</li><li>警護が厚くなり、刺客に襲われにくい</li><li>密談の場になる（情報収集は Phase 6）</li><li>軍勢の駐屯地になる（Phase 7）</li></ul>`
+          : `<p class="muted">屋敷はまだありません。</p><button class="btn btn-small" data-action="build_residence" ${noAp || actionBlocker(w, { actionId: 'build_residence' }) ? 'disabled' : ''}>鎌倉に屋敷を構える（50貫）</button> <span class="tiny">${esc(actionBlocker(w, { actionId: 'build_residence' }) ?? '')}</span>`}
+      </section>
+      <section class="card"><div class="card-head"><h3>所領の争い</h3></div>
+        ${contest.length ? `<ul class="notices">${contest.map((c) => {
+          const j = judgeLawsuit(w, c.estate.id, judge);
+          return `<li>${esc(c.estate.name)}：義時側の${esc(RIGHT_LABELS[c.claim.kind])}${cert(c.claim.certainty)}を${esc(holderName(w, c.eff))}が押さえている
+            <div class="tiny">裁く者：${judge ? esc(displayName(w.persons[judge])) : '—'}・見込み ${j ? (j.score >= 30 ? '有利' : j.score >= 10 ? '五分' : '不利') : '—'}</div>
+            <button class="btn btn-small" data-land-act="lawsuit" data-target="${c.estate.id}" ${noAp ? 'disabled' : ''}>訴える</button></li>`;
+        }).join('')}</ul>` : '<p class="muted">義時側が権利を持ちながら他者に押さえられている所領はありません。</p>'}
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>義時の所領</h3><span class="muted">年貢高の見込み ${annualIncomeOf(w, 'person', pid)}貫/年</span></div>
+        ${mine.length ? `<table class="list"><thead><tr><th>所領</th><th>権利</th><th>年貢高</th><th>治安</th><th>現地の支配</th><th></th></tr></thead><tbody>${mine.filter((r) => r.kind !== 'effective').map(rightRow).join('') || mine.map(rightRow).join('')}</tbody></table>`
+          : '<p class="muted">義時個人の所領はまだありません。鎌倉殿に出仕して功を積み、恩賞として地頭職を得られます。</p>'}
+      </section>
+      <section class="card"><div class="card-head"><h3>${esc(house.name)}の所領</h3><span class="muted">${annualIncomeOf(w, 'house', house.id)}貫/年</span></div>
+        <table class="list"><thead><tr><th>所領</th><th>権利</th><th>年貢高</th><th>治安</th><th>現地の支配</th><th></th></tr></thead><tbody>${houseRights.filter((r, i, arr) => arr.findIndex((x) => x.estateId === r.estateId) === i).map((r) => rightRow({ ...r, kindsText: houseRights.filter((x) => x.estateId === r.estateId) })).join('')}</tbody></table>
+      </section>
+      <section class="card"><div class="card-head"><h3>諸国の所領と権利</h3>
+          <select data-land-filter><option value="">すべての国</option>${provs.map((p) => `<option ${p === f ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+        <table class="list"><thead><tr><th>所領</th><th>権利（確度）</th></tr></thead><tbody>
+        ${estates.map((e) => `<tr><td>${esc(e.name)}<div class="tiny">${esc(e.province)}・${esc(ESTATE_TYPE_LABELS[e.type] ?? '')}・治安 ${e.security}${w.famine?.[e.province] === w.calendar.year ? '・<b>不作</b>' : ''}</div></td>
+          <td class="tiny">${rightsOf(w, e.id).map((r) => `${esc(RIGHT_LABELS[r.kind])}：${esc(holderName(w, r))}${cert(r.certainty)}`).join('<br>')}</td></tr>`).join('')}
+        </tbody></table>
+        <p class="tiny">国全域を一つの家が持つ形にはしていません。A・B＝確認済み、C＝推定、D＝仮配置。年貢高と取り分の比率はゲーム上の仮置きです。</p>
+      </section>
+    </div>
+  </div>`;
 }
 
 function renderPolitics() {
@@ -523,7 +595,7 @@ function renderFamily() {
           ${n.status === 'conditional' ? `（${n.requiredGift}貫の贈答を要求）<button class="btn btn-small" data-accept-terms="${n.id}" ${noAp ? 'disabled' : ''}>条件をのむ</button>` : ''}
           <div class="tiny">${esc((n.reasons ?? []).join('／'))}</div></li>`).join('')}</ul></div>` : ''}
       </section>
-      <section class="card"><div class="card-head"><h3>義時の被官</h3><span class="muted">${vassals.length} / ${MAX_PERSONAL_RETAINERS}人・扶持 毎月${vassals.length * RETAINER_UPKEEP}貫</span></div>
+      <section class="card"><div class="card-head"><h3>義時の被官</h3><span class="muted">${vassals.length} / ${retainerCap(w)}人・扶持 毎月${vassals.length * RETAINER_UPKEEP}貫</span></div>
         ${vassals.length ? `<table class="list"><thead><tr><th>名前</th><th>義時への忠誠</th><th>当主への忠誠</th><th>役目</th></tr></thead><tbody>
           ${vassals.map((a) => `<tr><td>${personLink(a.vassalId)}</td><td>${getRelation(w, a.vassalId, pid).loyalty}</td><td>${head && head.id !== pid ? getRelation(w, a.vassalId, head.id).loyalty : '—'}</td><td class="tiny">未配置（Phase 6〜）</td></tr>`).join('')}
         </tbody></table>` : '<p class="muted">義時個人に仕える被官はいません。</p>'}
@@ -591,7 +663,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -741,7 +813,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
+  const important = notices.filter((n) => ['land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -834,6 +906,15 @@ document.addEventListener('click', (ev) => {
       reserveAction(state.world, d.reserveCmd, { targetId: d.target });
       closeModal();
       toast(`${ACTIONS[d.reserveCmd].name}を予定しました`);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.landAct) {
+    try {
+      reserveAction(state.world, d.landAct, { targetId: d.target });
+      toast(`${ACTIONS[d.landAct].name}を予定しました`);
     } catch (e) {
       toast(e.message, true);
     }
@@ -986,7 +1067,10 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('change', (ev) => {
   const el = ev.target;
-  if (el.matches('[data-tl]')) {
+  if (el.matches('[data-land-filter]')) {
+    state.landFilter = el.value;
+    render();
+  } else if (el.matches('[data-tl]')) {
     state.tlFilter = el.value;
     render();
   } else if (el.matches('[data-act="import"]') && el.files?.[0]) {

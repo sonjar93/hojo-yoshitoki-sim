@@ -44,6 +44,16 @@
 | `persons.json` の `knownAliveUntil` | 没年不詳だが、この年までは活動が確認できる（それまで自然死させない） |
 | `persons.json` の `historicalHint` | 縁談画面などに出す史実の参考情報 |
 
+## Phase 5 で追加した項目
+
+| ファイル・項目 | 内容 |
+|---|---|
+| `estates.json` | 所領（荘園・公領・郷・御厨）。`province`（国）と `regionId`（地域）に紐づく。`annualYield`（年貢高）は仮置き（D） |
+| `estates.json` の `rights` | 権利の一覧。`kind`：honjo（本所・領家）/ jitou（地頭職）/ zaichou（在庁・国衙）/ chigyou（知行）/ effective（実効支配）。`holderType`：house / person / bakufu / external（本所などゲームで動かない主体） |
+| `estates.json` の `availableFrom` | その年月から存在する所領（平家没官領は1184年3月） |
+| `land_events.json` | 史実の所領の変化（例：1180年10月、頼朝が鎌倉を押さえる） |
+| `offices.json` の守護 | `province` 付きの役職。1185年11月設置 |
+
 ## ID のルール
 
 - `person_姓_名`、`house_○○`、`region_国_地名` の形式で、英小文字・数字・アンダースコアのみ
@@ -58,3 +68,5 @@
 - 姫の前・伊賀の方の登場時期（現在は1190年・1200年を仮設定・C）
 - 梶原景時の頼朝への臣従時期（1181年正月を仮設定・B）
 - 家格の数値（すべてゲーム仮説）
+- 各所領の年貢高・範囲（すべて仮置き）。北条・比企郡・上総の所領は推定、江間・平家没官領は仮配置
+- 伊豆国守護を時政とする点（B）

@@ -1,10 +1,11 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
     "js/engine/compress.js",
     "js/engine/constants.js",
+    "js/engine/economy.js",
     "js/engine/factions.js",
     "js/engine/houses.js",
     "js/engine/marriage.js",

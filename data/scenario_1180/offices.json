@@ -108,5 +108,69 @@
       "exile"
     ],
     "note": "将軍を補佐して幕政を主導する。1203年に北条時政が就いたのが始まりとされる（B）。"
+  },
+  {
+    "id": "office_shugo_izu",
+    "name": "伊豆国守護",
+    "institution": "守護",
+    "province": "伊豆国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_hojo_tokimasa"
+    ],
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline"
+    ],
+    "holderCertainty": "B",
+    "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。伊豆国の歴代守護は有力説。"
+  },
+  {
+    "id": "office_shugo_sagami",
+    "name": "相模国守護",
+    "institution": "守護",
+    "province": "相模国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_miura_yoshizumi",
+      "person_miura_yoshimura"
+    ],
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline"
+    ],
+    "holderCertainty": "A",
+    "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。相模国の歴代守護は史料で確認。"
+  },
+  {
+    "id": "office_shugo_shimousa",
+    "name": "下総国守護",
+    "institution": "守護",
+    "province": "下総国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_chiba_tsunetane"
+    ],
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline"
+    ],
+    "holderCertainty": "A",
+    "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。下総国の歴代守護は史料で確認。"
   }
 ]

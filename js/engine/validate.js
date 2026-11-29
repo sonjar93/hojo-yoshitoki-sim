@@ -63,6 +63,11 @@ export function validateWorld(w) {
   for (const a of w.alliances ?? []) {
     if (!w.persons[a.aId] || !w.persons[a.bId]) errors.push(`同盟 ${a.id} が存在しない人物を参照`);
   }
+  for (const r of w.landRights ?? []) {
+    if (!w.estates?.[r.estateId]) errors.push(`権利 ${r.id} の所領が存在しない`);
+    if (r.holderType === 'house' && !w.houses[r.holderId]) errors.push(`権利 ${r.id} の家が存在しない`);
+    if (r.holderType === 'person' && !w.persons[r.holderId]) errors.push(`権利 ${r.id} の人物が存在しない`);
+  }
   for (const r of w.player?.reservedActions ?? []) {
     if (typeof r !== 'object' || !r.actionId) errors.push('予定行動の形式が不正です');
   }

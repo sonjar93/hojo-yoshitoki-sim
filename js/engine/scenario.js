@@ -2,7 +2,7 @@
 
 export async function loadScenario(baseUrl, readJson) {
   const meta = await readJson(`${baseUrl}/scenario.json`);
-  const [persons, houses, regions, sources, marriages, allegiances, offices] = await Promise.all([
+  const [persons, houses, regions, sources, marriages, allegiances, offices, estates, landEvents] = await Promise.all([
     readJson(`${baseUrl}/persons.json`),
     readJson(`${baseUrl}/houses.json`),
     readJson(`${baseUrl}/regions.json`),
@@ -10,8 +10,10 @@ export async function loadScenario(baseUrl, readJson) {
     readJson(`${baseUrl}/marriages.json`),
     readJson(`${baseUrl}/allegiances.json`),
     readJson(`${baseUrl}/offices.json`),
+    readJson(`${baseUrl}/estates.json`),
+    readJson(`${baseUrl}/land_events.json`),
   ]);
-  return { meta, persons, houses, regions, sources, marriages, allegiances, offices };
+  return { meta, persons, houses, regions, sources, marriages, allegiances, offices, estates, landEvents };
 }
 
 export const browserReadJson = async (url) => {

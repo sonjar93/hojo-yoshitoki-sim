@@ -35,6 +35,12 @@ import {
   kamakuraDono,
 } from './politics.js';
 import { formAlliance, allianceBetween } from './factions.js';
+import { bakufuPool, contestableEstates, grantJitou, inspectableEstates, resolveLawsuit } from './economy.js';
+
+/** 個人の被官の上限：基本3人、影響力の段階と屋敷で増える */
+export function retainerCap(w) {
+  return MAX_PERSONAL_RETAINERS + Math.max(0, influence(w).level - 2) + (w.player.residence ? 2 : 0);
+}
 import {
   applyMarriageEffects,
   familyHeadFor,
@@ -130,6 +136,18 @@ export const ACTIONS = {
     id: 'reconcile', category: 'politics', name: '和睦を図る', target: 'person', cost: 10,
     description: '恨みを抱く相手に詫びと品を送り、関係の修復を図る（10貫）。',
   },
+  lawsuit: {
+    id: 'lawsuit', category: 'land', name: '所領の訴訟', target: 'estate',
+    description: '権利を持つのに他者に押さえられている所領について、問注所（なければ鎌倉殿）に訴える。権利の確度と裁く者の意向で決まる。',
+  },
+  inspect: {
+    id: 'inspect', category: 'land', name: '所領を見回る', target: 'estate',
+    description: '所領を見回って治安を高め、半年のあいだ年貢の取り立てをよくする。',
+  },
+  build_residence: {
+    id: 'build_residence', category: 'land', name: '鎌倉に屋敷を構える', cost: 50,
+    description: '鎌倉に屋敷を構える（50貫）。被官を2人多く置け、警護が厚くなり、密談がしやすくなる。',
+  },
   guard: {
     id: 'guard', category: 'politics', name: '身辺を固める', cost: 10,
     description: '半年のあいだ警護を厚くし、暗殺の危険を減らす（10貫）。',
@@ -205,8 +223,17 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
       if (isHostileStance(stanceOf(w, pid), stanceOf(w, t.id))) return '敵対する陣営の人物とは面会できません。';
     }
   }
-  if (r.actionId === 'recruit' && vassalsOf(w, pid, 'personal').length >= MAX_PERSONAL_RETAINERS) {
-    return `被官は${MAX_PERSONAL_RETAINERS}人までです（影響力の段階に応じた上限は Phase 4）。`;
+  if (r.actionId === 'recruit' && vassalsOf(w, pid, 'personal').length >= retainerCap(w)) {
+    return `被官は${retainerCap(w)}人までです（影響力の段階と屋敷で増えます）。`;
+  }
+  if (r.actionId === 'lawsuit') {
+    if (!w.offices?.office_monchujo_shitsuji?.active && !appointer(w)) return '訴えを裁く者がいません。';
+    if (!contestableEstates(w).some((x) => x.estate.id === r.targetId)) return '義時側が権利を持ち、他者が押さえている所領を選んでください。';
+  }
+  if (r.actionId === 'inspect' && !inspectableEstates(w).some((e) => e.id === r.targetId)) return '義時または北条家の所領ではありません。';
+  if (r.actionId === 'build_residence') {
+    if (w.player.residence) return '既に鎌倉に屋敷を構えています。';
+    if (w.persons[pid].location !== 'region_sagami_kamakura') return '鎌倉にいなければ屋敷を構えられません。';
   }
   if (r.actionId === 'propose') {
     const b = proposalBlocker(w, pid, r.targetId, date);
@@ -283,6 +310,7 @@ export function describeReserved(w, entry) {
     const inter = r.intermediaryId ? `・仲介 ${displayName(w.persons[r.intermediaryId])}` : '';
     return `${def.name}：${fullDisplayName(t)}${inter}${r.gift ? `・贈答${r.gift}貫` : ''}`;
   }
+  if (def.target === 'estate') return `${def.name}：${w.estates?.[r.targetId]?.name ?? ''}`;
   if (r.actionId === 'recommend') return `${def.name}：${fullDisplayName(t)}を${w.offices?.[r.officeId]?.name ?? ''}に`;
   if (def.target === 'faction') {
     const f = (w.factions ?? []).find((x) => x.id === r.targetId);
@@ -434,13 +462,21 @@ export function executeAction(w, entry, date) {
         addMemory(w, ap, p.id, 'refused', `${me}が功もなく恩賞を求めた`, date, { trust: -3, affection: -2 });
         return [{ text: `${displayName(w.persons[ap])}は、功績に乏しいとして恩賞を与えなかった（直近の奉公 ${merits}回）。`, ids: [ap] }];
       }
-      const amount = 20 + merits * 5;
-      w.player.wealth += amount;
       w.player.lastRewardIdx = toIndex(date);
       const h = w.houses[p.houseId];
       if (h?.headId === p.id) h.prestige = Math.min(100, (h.prestige ?? 30) + 2);
       addMemory(w, p.id, ap, 'favor', `${displayName(w.persons[ap])}から恩賞を賜った`, date, { obligation: 10, loyalty: 3 });
-      return [{ text: `${displayName(w.persons[ap])}は${me}の奉公を賞し、恩賞（${amount}貫相当）を与えた。所領の恩賞は Phase 5 で実装されます。`, ids: [ap] }];
+      const pool = bakufuPool(w);
+      if (pool.length && merits >= 4) {
+        const e = pool.sort((a, b) => b.annualYield - a.annualYield)[0];
+        grantJitou(w, e.id, 'person', p.id, date, `${displayName(w.persons[ap])}の恩賞`);
+        return [{ text: `${displayName(w.persons[ap])}は${me}の奉公を賞し、${e.name}の地頭職を与えた（年貢高 ${e.annualYield}貫・仮置き）。`, ids: [ap] }];
+      }
+      const amount = Math.min(20 + merits * 5, Math.max(0, w.bakufu?.treasury ?? 0));
+      if (amount <= 0) return [{ text: `${displayName(w.persons[ap])}は${me}の奉公を賞したが、幕府の蔵に与えるものがなかった。`, ids: [ap] }];
+      w.bakufu.treasury -= amount;
+      w.player.wealth += amount;
+      return [{ text: `${displayName(w.persons[ap])}は${me}の奉公を賞し、${amount}貫を与えた（幕府の蔵から）。`, ids: [ap] }];
     }
     case 'oath': {
       const t = w.persons[r.targetId];
@@ -458,6 +494,22 @@ export function executeAction(w, entry, date) {
       }
       addMemory(w, t.id, p.id, 'favor', `${me}が詫びを入れてきた`, date, { grudge: -15, wariness: -10, affection: 4 });
       return [{ text: `${me}は${displayName(t)}に詫びと品を送り、わだかまりを和らげた。`, ids: [t.id] }];
+    }
+    case 'lawsuit': {
+      const judge = w.offices?.office_monchujo_shitsuji?.holderId ?? appointer(w);
+      return resolveLawsuit(w, r.targetId, judge, date);
+    }
+    case 'inspect': {
+      const e = w.estates[r.targetId];
+      e.security = Math.min(100, e.security + 10);
+      e.inspectedUntil = toIndex(date) + 6;
+      const ups = grow(w, p, { administration: 25 }, factor);
+      return [{ text: `${me}は${e.name}を見回り、治安を整えた（治安 ${e.security}）。${ups.length ? upsText(ups) : ''}`, ids: [] }];
+    }
+    case 'build_residence': {
+      w.player.wealth -= cost;
+      w.player.residence = { regionId: 'region_sagami_kamakura', since: { year: date.year, month: date.month } };
+      return [{ text: `${me}は鎌倉に屋敷を構えた。`, ids: [] }];
     }
     case 'guard': {
       w.player.wealth -= cost;
@@ -606,16 +658,15 @@ export function createRetainer(w, lord, date) {
   return v;
 }
 
-/** 毎月の扶持（Phase 5 の経済実装までの暫定処理） */
-export function payUpkeep(w, date, notify) {
+/** 毎月の扶持（被官への支払い）。収入は economy.js の runEconomy で扱う */
+export function payUpkeep(w, date, notify, ledgerItem) {
   const pid = w.player.personId;
   const p = w.persons[pid];
   if (p?.status !== 'alive') return;
-  const isHead = w.houses[p.houseId]?.headId === pid;
-  const income = isHead ? w.rules.monthlyAllowanceHead : w.rules.monthlyAllowance;
   const vassals = vassalsOf(w, pid, 'personal').filter((a) => w.persons[a.vassalId]?.status === 'alive');
   const upkeep = vassals.length * RETAINER_UPKEEP;
-  w.player.wealth = (w.player.wealth ?? 0) + income - upkeep;
+  w.player.wealth = (w.player.wealth ?? 0) - upkeep;
+  if (upkeep) ledgerItem?.('被官の扶持', -upkeep);
   if (w.player.wealth >= 0) return;
   // 扶持が払えない
   for (const a of vassals) {

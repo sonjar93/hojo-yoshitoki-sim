@@ -1,0 +1,426 @@
+[
+  {
+    "id": "estate_izu_hojo",
+    "name": "北条",
+    "province": "伊豆国",
+    "regionId": "region_izu_hojo",
+    "type": "go",
+    "annualYield": 100,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "北条氏の本拠。所領の正確な範囲・権利の種類は不詳（推定）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_hojo_main",
+        "certainty": "C",
+        "note": "北条氏の本拠として実効支配（推定）"
+      },
+      {
+        "kind": "zaichou",
+        "holderType": "house",
+        "holderId": "house_hojo_main",
+        "certainty": "C",
+        "note": "時政を伊豆の在庁官人とする説（推定）"
+      }
+    ]
+  },
+  {
+    "id": "estate_izu_ema",
+    "name": "江間",
+    "province": "伊豆国",
+    "regionId": "region_izu_hojo",
+    "type": "go",
+    "annualYield": 30,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "狩野川を挟んで北条の対岸。義時は「江間小四郎」と呼ばれた（A）が、1180年時点の領有関係は不詳。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_ito",
+        "certainty": "D",
+        "note": "伊東氏一族の支配とする仮配置"
+      }
+    ]
+  },
+  {
+    "id": "estate_izu_ito",
+    "name": "伊東",
+    "province": "伊豆国",
+    "regionId": "region_izu_ito",
+    "type": "go",
+    "annualYield": 50,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "伊東氏の本拠（推定）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_ito",
+        "certainty": "B",
+        "note": "伊東氏の本拠"
+      }
+    ]
+  },
+  {
+    "id": "estate_izu_yamaki",
+    "name": "山木郷",
+    "province": "伊豆国",
+    "regionId": "region_izu_yamaki",
+    "type": "go",
+    "annualYield": 30,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "目代・山木兼隆の館があった地。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_yamaki",
+        "certainty": "B",
+        "note": "目代の館"
+      }
+    ]
+  },
+  {
+    "id": "estate_sagami_miura",
+    "name": "三浦",
+    "province": "相模国",
+    "regionId": "region_sagami_kinugasa",
+    "type": "shoen",
+    "annualYield": 90,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "三浦一族の本拠。三浦介として国衙の在庁職を世襲（A）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_miura_main",
+        "certainty": "A",
+        "note": "三浦一族の本拠"
+      },
+      {
+        "kind": "zaichou",
+        "holderType": "house",
+        "holderId": "house_miura_main",
+        "certainty": "A",
+        "note": "三浦介（相模国の在庁官人）"
+      }
+    ]
+  },
+  {
+    "id": "estate_sagami_wada",
+    "name": "和田郷",
+    "province": "相模国",
+    "regionId": "region_sagami_wada",
+    "type": "go",
+    "annualYield": 30,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "和田義盛の名字の地（B）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_wada",
+        "certainty": "B",
+        "note": "和田氏の名字の地"
+      }
+    ]
+  },
+  {
+    "id": "estate_sagami_oba",
+    "name": "大庭御厨",
+    "province": "相模国",
+    "regionId": "region_sagami_oba",
+    "type": "mikuriya",
+    "annualYield": 80,
+    "yieldCertainty": "D",
+    "honjoText": "伊勢神宮",
+    "note": "伊勢神宮領の御厨（A）。大庭氏が現地の管理者（下司）を務めた（B）。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "A",
+        "note": "伊勢神宮（本所）"
+      },
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_oba",
+        "certainty": "B",
+        "note": "大庭氏（下司）"
+      }
+    ]
+  },
+  {
+    "id": "estate_sagami_kamakura",
+    "name": "鎌倉郷",
+    "province": "相模国",
+    "regionId": "region_sagami_kamakura",
+    "type": "go",
+    "annualYield": 40,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "源氏ゆかりの地。1180年10月に頼朝が入る（A）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "1180年4月時点の支配者は不詳（仮配置）"
+      }
+    ]
+  },
+  {
+    "id": "estate_musashi_hiki",
+    "name": "比企郡",
+    "province": "武蔵国",
+    "regionId": "region_musashi_hiki",
+    "type": "kouryou",
+    "annualYield": 60,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "比企氏の基盤。範囲・権利の種類は不詳（推定）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_hiki",
+        "certainty": "C",
+        "note": "比企氏の基盤（推定）"
+      }
+    ]
+  },
+  {
+    "id": "estate_musashi_hatakeyama",
+    "name": "畠山荘",
+    "province": "武蔵国",
+    "regionId": "region_musashi_hatakeyama",
+    "type": "shoen",
+    "annualYield": 60,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "秩父平氏・畠山氏の名字の地（B）。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_hatakeyama",
+        "certainty": "B",
+        "note": "畠山氏の名字の地"
+      }
+    ]
+  },
+  {
+    "id": "estate_shimousa_chiba",
+    "name": "千葉荘",
+    "province": "下総国",
+    "regionId": "region_shimousa_chiba",
+    "type": "shoen",
+    "annualYield": 90,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "千葉氏の本拠。千葉介として下総国の在庁職（A）。本所は不詳。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_chiba",
+        "certainty": "A",
+        "note": "千葉氏の本拠"
+      },
+      {
+        "kind": "zaichou",
+        "holderType": "house",
+        "holderId": "house_chiba",
+        "certainty": "A",
+        "note": "千葉介（下総国の在庁官人）"
+      },
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "C",
+        "note": "本所は不詳（推定）"
+      }
+    ]
+  },
+  {
+    "id": "estate_kazusa",
+    "name": "上総国内の広常の所領",
+    "province": "上総国",
+    "regionId": "region_kazusa",
+    "type": "kouryou",
+    "annualYield": 120,
+    "yieldCertainty": "D",
+    "honjoText": null,
+    "note": "上総広常は上総介として国内に大きな勢力を持った（A）。具体的な所領は不詳。",
+    "rights": [
+      {
+        "kind": "effective",
+        "holderType": "house",
+        "holderId": "house_kazusa",
+        "certainty": "C",
+        "note": "上総広常の勢力圏（推定）"
+      },
+      {
+        "kind": "zaichou",
+        "holderType": "house",
+        "holderId": "house_kazusa",
+        "certainty": "A",
+        "note": "上総介（上総国の在庁官人）"
+      }
+    ]
+  },
+  {
+    "id": "estate_mokkan_1",
+    "name": "駿河国の没官領（仮）",
+    "province": "駿河国",
+    "regionId": null,
+    "type": "shoen",
+    "annualYield": 40,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家から没収され鎌倉殿に与えられた所領（平家没官領、1184年。A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1184,
+      "month": 3
+    }
+  },
+  {
+    "id": "estate_mokkan_2",
+    "name": "遠江国の没官領（仮）",
+    "province": "遠江国",
+    "regionId": null,
+    "type": "shoen",
+    "annualYield": 40,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家から没収され鎌倉殿に与えられた所領（平家没官領、1184年。A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1184,
+      "month": 3
+    }
+  },
+  {
+    "id": "estate_mokkan_3",
+    "name": "伊勢国の没官領（仮）",
+    "province": "伊勢国",
+    "regionId": null,
+    "type": "shoen",
+    "annualYield": 40,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家から没収され鎌倉殿に与えられた所領（平家没官領、1184年。A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1184,
+      "month": 3
+    }
+  },
+  {
+    "id": "estate_mokkan_4",
+    "name": "播磨国の没官領（仮）",
+    "province": "播磨国",
+    "regionId": null,
+    "type": "shoen",
+    "annualYield": 40,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家から没収され鎌倉殿に与えられた所領（平家没官領、1184年。A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1184,
+      "month": 3
+    }
+  },
+  {
+    "id": "estate_mokkan_5",
+    "name": "武蔵国の没官領（仮）",
+    "province": "武蔵国",
+    "regionId": null,
+    "type": "shoen",
+    "annualYield": 40,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家から没収され鎌倉殿に与えられた所領（平家没官領、1184年。A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1184,
+      "month": 3
+    }
+  }
+]

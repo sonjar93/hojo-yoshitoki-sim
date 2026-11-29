@@ -21,6 +21,7 @@ import {
 import { activeFactions, alliancesOf, factionLedBy, factionsOf, campLeader } from './factions.js';
 import { knows } from './npc.js';
 import { deepClone } from './world.js';
+import { confiscateHolder, holdingsOf, annualIncomeOf } from './economy.js';
 
 export const LEVELS = [
   { level: 1, label: '一御家人', scope: '個人交渉、家臣獲得、私的な贈答' },
@@ -148,7 +149,7 @@ export function fillVacancies(w, date, notify, opts = {}) {
     if (o.holderId && validHolder(w, o.holderId)) continue;
     if (o.holderId) setHolder(w, o, null, date, 'vacated');
     const cands = Object.values(w.persons).filter((p) => {
-      if (!validHolder(w, p.id) || p.fictional || p.id === ap) return false;
+      if (!validHolder(w, p.id) || p.fictional || p.id === ap || p.sex === 'female') return false;
       const r = w.regions?.[p.location];
       return r && BANDO.has(r.province);
     });
@@ -193,6 +194,9 @@ export function influence(w, personId = w.player.personId) {
   if (led) add(Math.min(30, 5 + led.memberIds.length * 4), `派閥「${displayName(p)}派」を率いる`);
   else if (factionsOf(w, personId).length) add(3, '派閥に所属');
   add(alliancesOf(w, personId).length * 3, '同盟・起請文');
+  const land = annualIncomeOf(w, 'person', personId) + (isHead ? annualIncomeOf(w, 'house', h.id) * 0.5 : 0);
+  add(Math.min(12, land / 20), '所領');
+  if (personId === w.player.personId && w.player.residence) add(2, '鎌倉の屋敷');
   add(vassalsOf(w, personId, 'personal').length * 2, '被官');
   for (const s of activeSpouses(w, personId)) add((w.houses[w.persons[s]?.houseId]?.prestige ?? 0) * 0.1, '姻戚');
   const kd = kamakuraDono(w);
@@ -294,6 +298,7 @@ export const COMMANDS = {
   confine: { name: '幽閉', powers: ['confine', 'supreme'], cost: 5, purge: true },
   tsuitou: { name: '追討', powers: ['supreme'], cost: 30, purge: true, military: true },
   assassinate: { name: '暗殺', powers: [], cost: 20, purge: true, covertOnly: true },
+  confiscate: { name: '所領没収', powers: ['supreme', 'all_bakufu'], cost: 5, purge: true },
 };
 
 function infoAccuracy(w, pid, tid) {
@@ -466,6 +471,7 @@ export function exilePerson(w, targetId, date, byId) {
   t.location = 'region_exile';
   removeFromOffices(w, targetId, date, 'exiled');
   for (const f of activeFactions(w)) f.memberIds = f.memberIds.filter((x) => x !== targetId);
+  confiscateHolder(w, 'person', targetId, date, '追放');
 }
 
 export function confinePerson(w, targetId, date, byId, months = 12) {
@@ -516,6 +522,11 @@ export function executeCommand(w, actionId, targetId, date, actorId = w.player.p
   if (actionId === 'exile') {
     exilePerson(w, targetId, date, byId);
     out.push({ text: `${tn}は追放されました。`, ids: [targetId] });
+  } else if (actionId === 'confiscate') {
+    const h = w.houses[t.houseId];
+    const moved = [...confiscateHolder(w, 'person', targetId, date, '没収')];
+    if (h?.headId === targetId) moved.push(...confiscateHolder(w, 'house', h.id, date, '没収'));
+    out.push({ text: moved.length ? `${tn}の所領（${moved.map((id) => w.estates[id].name).join('・')}）は没収され、幕府の預かりとなりました。` : `${tn}には没収すべき所領がありませんでした。`, ids: [targetId] });
   } else if (actionId === 'confine') {
     confinePerson(w, targetId, date, byId);
     out.push({ text: `${tn}は幽閉されました（1年）。`, ids: [targetId] });

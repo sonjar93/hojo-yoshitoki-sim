@@ -1,0 +1,15 @@
+[
+  {
+    "id": "land_kamakura_1180",
+    "year": 1180,
+    "month": 10,
+    "estateId": "estate_sagami_kamakura",
+    "set": {
+      "kind": "effective",
+      "holderType": "house",
+      "holderId": "house_minamoto_kawachi",
+      "certainty": "A"
+    },
+    "text": "頼朝が鎌倉を本拠とし、鎌倉郷を押さえました（史実準拠）。"
+  }
+]

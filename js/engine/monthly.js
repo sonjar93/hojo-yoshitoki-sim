@@ -9,7 +9,8 @@ import { addLog, deepClone, isAdultAt, presenceMonth } from './world.js';
 import { executeAction, payUpkeep, processOffers } from './actions.js';
 import { runNpcs, checkDefections } from './npc.js';
 import { updateFactions } from './factions.js';
-import { establishOffices, releaseConfined } from './politics.js';
+import { establishOffices, releaseConfined, appointer } from './politics.js';
+import { runEconomy, annualRewards } from './economy.js';
 import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
@@ -25,7 +26,7 @@ export class MonthProcessError extends Error {
 export const STEPS = [
   { id: 'snapshot', name: '月初セーブ' },
   { id: 'lifecycle', name: '年齢・出生・成長・成人・死亡判定' },
-  { id: 'economy', name: '経済更新（扶持の暫定処理。本格実装は Phase 5）' },
+  { id: 'economy', name: '収入・支出・所領・治安・凶作' },
   { id: 'information', name: '情報処理（Phase 6で実装）' },
   { id: 'npc', name: 'NPCの意思決定・派閥・離反' },
   { id: 'playerActions', name: 'プレイヤー行動の実行' },
@@ -63,7 +64,14 @@ export function advanceMonth(world, opts = {}) {
   const handlers = {
     snapshot: () => opts.onSnapshot?.(world),
     lifecycle: () => stepLifecycle(w, ctx),
-    economy: () => payUpkeep(w, ctx.date, (text, ids) => notice(w, ctx, 'house', text, ids)),
+    economy: () => {
+      const ap = appointer(w);
+      const n = (text, ids) => notice(w, ctx, 'land', text, ids ?? []);
+      const items = runEconomy(w, ctx.date, n, { apId: ap });
+      payUpkeep(w, ctx.date, (text, ids) => notice(w, ctx, 'house', text, ids), (label, amount) => items.push({ label, amount }));
+      annualRewards(w, ctx.date, n, ap);
+      w.player.ledger = [...(w.player.ledger ?? []), { date: { ...ctx.date }, items }].slice(-12);
+    },
     information: () => {},
     npc: () => {
       driftRelationships(w, ctx.date);
@@ -154,6 +162,7 @@ export function killPerson(w, ctx, p, death) {
   // 家督相続（仕様書 4-3）
   for (const h of Object.values(w.houses)) {
     if (h.headId !== p.id) continue;
+    h.lastHeadDeath = { kind: death.kind, year: ctx.date.year, month: ctx.date.month };
     for (const t of resolveSuccession(w, h, p.id, ctx.date)) notice(w, ctx, 'house', t.text, t.ids);
   }
   if (p.id === w.player.personId) {

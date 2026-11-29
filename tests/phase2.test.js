@@ -104,7 +104,8 @@ test('縁談の打診 → 成立までを月次処理で行える', async () => 
   const r = step(w);
   assert.ok(r.notices.some((n) => /婚姻が成立しました/.test(n.text)), r.notices.map((n) => n.text).join('\n'));
   assert.deepEqual(activeSpouses(r.world, Y), [cand]);
-  assert.equal(r.world.player.wealth, w.player.wealth + 4 - 10);
+  const income = r.world.player.ledger.at(-1).items.reduce((a, b) => a + b.amount, 0);
+  assert.ok(Math.abs(r.world.player.wealth - (w.player.wealth + income - 10)) < 0.2, '贈答の10貫が差し引かれる');
   assert.deepEqual(validateWorld(r.world).errors, []);
 });
 

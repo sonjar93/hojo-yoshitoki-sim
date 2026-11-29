@@ -258,3 +258,5 @@ ul.tree li { margin: .25rem 0; font-size: .92rem; }
 .ok { color: var(--matsu); font-weight: 700; } .ng { color: var(--shu); font-weight: 700; }
 .notices li.office { border-left-color: var(--matsu); }
 .tag.office { background: #dfe7d8; color: var(--matsu); }
+.notices li.land { border-left-color: #8a6d3b; }
+.tag.land { background: #ece1cb; color: #6d5326; }

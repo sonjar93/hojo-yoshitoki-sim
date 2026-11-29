@@ -6,6 +6,7 @@
 import { SCHEMA_VERSION } from './constants.js';
 import { applyScenarioStructures, deepClone, instantiatePerson } from './world.js';
 import { instantiateOffices } from './politics.js';
+import { instantiateLand } from './economy.js';
 import { compareMonth } from './calendar.js';
 
 const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
@@ -142,10 +143,33 @@ function migrate3to4(w, ctx = {}) {
   return w;
 }
 
+/** schema 4 → 5：所領・土地の権利・家計・幕府財政・屋敷（Phase 5） */
+function migrate4to5(w, ctx = {}) {
+  w.bakufu ??= { treasury: 0 };
+  w.player.ledger ??= [];
+  w.player.residence ??= null;
+  if (ctx.scenario) {
+    for (const o of ctx.scenario.offices ?? []) {
+      if (!w.offices[o.id]) w.offices[o.id] = { ...deepClone(o), active: false, holderId: null, history: [] };
+    }
+    instantiateLand(ctx.scenario, w.calendar, w);
+    w.rules = { ...w.rules, ...(ctx.scenario.meta.rules ?? {}) };
+    w.meta.scenarioVersion = ctx.scenario.meta.version;
+  } else {
+    w.estates ??= {};
+    w.landRights ??= [];
+    for (const h of Object.values(w.houses)) h.treasury ??= 30;
+  }
+  delete w.rules.monthlyAllowance;
+  delete w.rules.monthlyAllowanceHead;
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
   3: migrate3to4,
+  4: migrate4to5,
 };
 
 export class MigrationError extends Error {}
@@ -193,6 +217,9 @@ export function normalizeWorld(w) {
   w.recommendations ??= [];
   w.pledges ??= [];
   w.purges ??= [];
+  w.estates ??= {};
+  w.landRights ??= [];
+  w.bakufu ??= { treasury: 0 };
   for (const p of Object.values(w.persons ?? {})) {
     p.exp ??= {};
     p.memory ??= [];

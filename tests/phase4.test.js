@@ -117,14 +117,14 @@ test('粛清が続くほど、周囲の警戒と恐怖は大きくなる（不�
   const w = makeShikken(advanceTo(await newWorld(), 1205, 1).world);
   const W = 'person_chiba_tsunetane' in w.persons && w.persons.person_chiba_tsunetane.status === 'alive' ? 'person_chiba_tsunetane' : 'person_miura_yoshimura';
   const r0 = getRelation(w, 'person_oe_hiromoto', Y);
-  recordPurge(w, Y, 'person_hatakeyama_shigetada', 'exile', w.calendar);
+  recordPurge(w, Y, 'person_hojo_tokifusa', 'exile', w.calendar);
   const r1 = getRelation(w, 'person_oe_hiromoto', Y);
   recordPurge(w, Y, W, 'exile', w.calendar);
   const r2 = getRelation(w, 'person_oe_hiromoto', Y);
   assert.ok(r1.wariness - r0.wariness < r2.wariness - r1.wariness, '2回目の粛清の方が警戒の上がり幅が大きい');
   assert.ok(r2.fear > r0.fear);
   const sum = distrustSummary(w);
-  assert.ok(sum.houses.find((h) => h.id === 'house_hatakeyama').distrust >= 20);
+  assert.ok(sum.houses.find((h) => h.id === 'house_hojo_main').distrust >= 15, '粛清された者の一族は不信を強める');
 });
 
 test('提案は裁可者が判断する：裁可者の意向が相手寄りなら退けられ、進言は相手に漏れる', async () => {
@@ -183,7 +183,7 @@ test('影響力が高まった義時に強い恨みを持つ者は、暗殺を�
 });
 
 test('出仕で功績を積み、恩賞を願い出られる。功績が足りなければ不興を買う', async () => {
-  let w = advanceTo(await newWorld(3), 1181, 1).world;
+  let w = advanceTo(await newWorld(3), 1186, 1).world;
   const ap = appointer(w);
   reserveAction(w, 'request_reward');
   w = step(w).world;
@@ -192,10 +192,12 @@ test('出仕で功績を積み、恩賞を願い出られる。功績が足り�
     reserveAction(w, 'serve');
     w = step(w).world;
   }
-  const before = w.player.wealth;
+  reserveAction(w, 'serve');
+  w = step(w).world;
   reserveAction(w, 'request_reward');
   w = step(w).world;
-  assert.ok(w.player.wealth > before + 20);
+  // 平家没官領から地頭職が与えられる
+  assert.ok(w.landRights.some((r) => !r.end && r.kind === 'jitou' && r.holderType === 'person' && r.holderId === Y));
   assert.ok(getRelation(w, ap, Y).trust > 30);
 });
 

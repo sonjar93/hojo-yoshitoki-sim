@@ -171,7 +171,7 @@ export function candidateActions(w, npcId, date) {
     if (base <= 0) continue;
     // 面会は同じ国か、ともに坂東にいる相手だけ（遠方へは使者を立てて贈答のみ）
     if (canMeet(w, npcId, t.id)) out.push({ type: 'visit', targetId: t.id, value: base, why });
-    out.push({ type: 'gift', targetId: t.id, value: (base * 0.8 + (pers.ambition ?? 50) * 0.05 - 4) * (t.id === pid ? 0.6 : 1), why });
+    if ((w.houses[p.houseId]?.treasury ?? 0) >= 5) out.push({ type: 'gift', targetId: t.id, value: (base * 0.8 + (pers.ambition ?? 50) * 0.05 - 4) * (t.id === pid ? 0.6 : 1), why });
 
     // 同盟：互いに好意的で、同盟がまだない
     if (!allianceBetween(w, npcId, t.id) && t.id !== lord && !isCampLeader(w, t.id) && t.id !== pid) {
@@ -293,6 +293,7 @@ export function executeNpcAction(w, npcId, act, date, notify) {
     }
     case 'gift': {
       const obl = 4 + Math.round(nextRandom(w.random) * 3);
+      if (w.houses[p.houseId]) w.houses[p.houseId].treasury -= 3; // 贈り物は家の蔵から
       addMemory(w, t.id, npcId, 'gift', `${name}から贈り物を受けた`, date, { obligation: obl, affection: 2 });
       if (t.id === pid) {
         w.player.wealth = (w.player.wealth ?? 0) + 3;
@@ -346,7 +347,7 @@ export function executeNpcAction(w, npcId, act, date, notify) {
       }
       if (st.plot.progress >= 3) {
         const guarded = (w.player.guardUntil ?? -1) > toIndex(date);
-        const pSuccess = Math.max(0.03, 0.25 - (guarded ? 0.15 : 0) - retainers * 0.03);
+        const pSuccess = Math.max(0.03, 0.25 - (guarded ? 0.15 : 0) - retainers * 0.03 - (w.player.residence ? 0.05 : 0));
         if (nextRandom(w.random) < pSuccess) {
           w.pendingKills ??= [];
           w.pendingKills.push({ personId: pid, death: { kind: 'assassination', cause: `${name}の手の者に襲われる`, historical: false } });
