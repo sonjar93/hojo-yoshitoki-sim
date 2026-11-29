@@ -1,6 +1,6 @@
 {
   "name": "hojo-yoshitoki-sim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "北条義時・天下掌握シミュレーション（ブラウザ用歴史シミュレーションゲーム）",
   "type": "module",

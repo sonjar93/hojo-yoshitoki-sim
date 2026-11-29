@@ -1,0 +1,30 @@
+[
+  {
+    "id": "marriage_yoritomo_masako",
+    "husbandId": "person_minamoto_yoritomo",
+    "wifeId": "person_hojo_masako",
+    "start": null,
+    "certainty": "B",
+    "note": "治承元年（1177年）頃の婚姻とされる"
+  },
+  {
+    "id": "marriage_tokimasa_maki",
+    "husbandId": "person_hojo_tokimasa",
+    "wifeId": "person_maki_no_kata",
+    "start": null,
+    "certainty": "B",
+    "note": "1182年までに婚姻していたとされる。正確な時期は不詳"
+  },
+  {
+    "id": "marriage_yoshitoki_hime",
+    "husbandId": "person_hojo_yoshitoki",
+    "wifeId": "person_hime_no_mae",
+    "start": {
+      "year": 1192,
+      "month": 9
+    },
+    "certainty": "A",
+    "playerChoice": true,
+    "note": "史実の婚姻。ゲームでは義時の選択に委ねる"
+  }
+]

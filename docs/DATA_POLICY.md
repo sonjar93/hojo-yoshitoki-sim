@@ -31,6 +31,19 @@
 - `historyDiverged: true` になった人物には史実の死亡を適用しない（自然寿命の確率モデルに切り替わる）
 - 閏月は `leap: true` を付け、ゲーム内では同じ番号の月として処理する
 
+## Phase 2 で追加した項目
+
+| ファイル・項目 | 内容 |
+|---|---|
+| `marriages.json` | 史実の婚姻。`start: null` は開始前から。`playerChoice: true` は義時の婚姻で、自動成立させず候補のヒントにする |
+| `allegiances.json` | 史実の主従。`kind: personal`（個人に仕える）/ `house`（家に仕える） |
+| `houses.json` の `prestige` | 家格（D：ゲーム仮説） |
+| `houses.json` の `stance` / `stanceChanges` | 陣営（genji / heike / court / neutral）と、その史実上の変化 |
+| `persons.json` の `appearance` | 生年不詳で後年に記録に現れる人物の登場時期（生年と混同しない） |
+| `persons.json` の `birthCondition` | その婚姻が成立していなければ生まれない子（例：朝時は義時と姫の前の子） |
+| `persons.json` の `knownAliveUntil` | 没年不詳だが、この年までは活動が確認できる（それまで自然死させない） |
+| `persons.json` の `historicalHint` | 縁談画面などに出す史実の参考情報 |
+
 ## ID のルール
 
 - `person_姓_名`、`house_○○`、`region_国_地名` の形式で、英小文字・数字・アンダースコアのみ
@@ -42,3 +55,6 @@
 - 大江広元の鎌倉下向の月（現在は1184年6月を仮設定・B）
 - 泰時・公暁の誕生月（年のみ確認。シナリオ上は1月に設定し、通知は年単位）
 - 泰時の元服（建久5年2月・頼時と名乗る）の確度
+- 姫の前・伊賀の方の登場時期（現在は1190年・1200年を仮設定・C）
+- 梶原景時の頼朝への臣従時期（1181年正月を仮設定・B）
+- 家格の数値（すべてゲーム仮説）

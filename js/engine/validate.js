@@ -35,9 +35,6 @@ export function validateWorld(w) {
     for (const ref of ['fatherId', 'motherId']) {
       if (p[ref] && !w.persons[p[ref]]) errors.push(`人物 ${id} の ${ref} が存在しない人物を参照: ${p[ref]}`);
     }
-    for (const s of p.spouseIds ?? []) {
-      if (!w.persons[s]) errors.push(`人物 ${id} の配偶者が存在しない人物を参照: ${s}`);
-    }
     if (p.houseId && !w.houses[p.houseId]) errors.push(`人物 ${id} の家が存在しない: ${p.houseId}`);
     if (p.status === 'dead' && !p.death) errors.push(`人物 ${id} は死亡状態だが死亡情報がない`);
     if (!p.stats) errors.push(`人物 ${id} の能力値がない`);
@@ -46,6 +43,21 @@ export function validateWorld(w) {
     if (h.id !== id) errors.push(`家IDの不一致: ${id}`);
     if (h.headId && !w.persons[h.headId]) errors.push(`家 ${id} の当主が存在しない: ${h.headId}`);
     if (h.branchOf && !w.houses[h.branchOf]) errors.push(`家 ${id} の本家が存在しない: ${h.branchOf}`);
+  }
+  for (const m of w.marriages ?? []) {
+    if (!w.persons[m.husbandId] || !w.persons[m.wifeId]) errors.push(`婚姻 ${m.id} が存在しない人物を参照`);
+  }
+  for (const a of w.allegiances ?? []) {
+    if (!w.persons[a.vassalId]) errors.push(`主従 ${a.id} の家臣が存在しない`);
+    if (a.kind === 'personal' && !w.persons[a.lordId]) errors.push(`主従 ${a.id} の主君が存在しない`);
+    if (a.kind === 'house' && !w.houses[a.houseId]) errors.push(`主従 ${a.id} の家が存在しない`);
+  }
+  for (const key of Object.keys(w.relationships ?? {})) {
+    const [a, b] = key.split('>');
+    if (!w.persons[a] || !w.persons[b]) errors.push(`関係 ${key} が存在しない人物を参照`);
+  }
+  for (const r of w.player?.reservedActions ?? []) {
+    if (typeof r !== 'object' || !r.actionId) errors.push('予定行動の形式が不正です');
   }
   const pl = w.player && w.persons[w.player.personId];
   if (!pl) errors.push('操作人物が存在しません');

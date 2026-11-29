@@ -1,0 +1,12 @@
+[
+  {
+    "id": "alleg_adachi_yoritomo",
+    "vassalId": "person_adachi_morinaga",
+    "lordId": "person_minamoto_yoritomo",
+    "kind": "personal",
+    "since": null,
+    "role": "近侍",
+    "certainty": "A",
+    "note": "流人時代から頼朝に仕える"
+  }
+]

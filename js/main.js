@@ -5,7 +5,10 @@ import { formatDate, monthKey } from './engine/calendar.js';
 import { loadScenario, browserReadJson } from './engine/scenario.js';
 import { createWorld, visiblePersons, player } from './engine/world.js';
 import { advanceMonth } from './engine/monthly.js';
-import { ACTIONS, reserveAction, cancelAction, canAct } from './engine/actions.js';
+import { ACTIONS, reserveAction, cancelAction, canAct, actionBlocker, describeReserved, reservedCost, GIFT_COST, MAX_PERSONAL_RETAINERS, RETAINER_UPKEEP } from './engine/actions.js';
+import { getRelation, kinshipLabel, REL_LABELS, MEMORY_LABELS, marriagesOf, spouseIdOf, activeSpouses, vassalsOf, lordsOf, lordOf, willingness } from './engine/relations.js';
+import { currentCandidates, guardianOf, proposalBlocker } from './engine/marriage.js';
+import { successionCandidates, designateHeir } from './engine/houses.js';
 import { createSaveManager, wrapLocalStorage } from './engine/save.js';
 import { formatAge, displayName, fullDisplayName, birthText, ageAt } from './engine/persons.js';
 
@@ -40,7 +43,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家督', era: '改元', action: '行動', system: '記録' };
+const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -64,7 +67,7 @@ async function boot() {
     return;
   }
   try {
-    state.saves = createSaveManager(wrapLocalStorage(window.localStorage));
+    state.saves = createSaveManager(wrapLocalStorage(window.localStorage), { scenario: state.scenario });
   } catch {
     toast('ブラウザの保存領域を使えません。セーブ機能が無効です。', true);
   }
@@ -93,7 +96,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 1：時間・人物・誕生と死・セーブ）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 2：人間関係・婚姻・家督・被官）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -128,13 +131,13 @@ function loadSlot(slot) {
 // ---------- ゲーム画面 ----------
 const TABS = [
   { id: 'home', label: '本拠' },
+  { id: 'family', label: '家・婚姻' },
   { id: 'people', label: '人物一覧' },
   { id: 'timeline', label: '年表・記録' },
   { id: 'saves', label: 'セーブ管理' },
   { sep: true },
   { id: 'map', label: '地図', phase: 7 },
   { id: 'politics', label: '政治', phase: 4 },
-  { id: 'family', label: '家・婚姻', phase: 2 },
   { id: 'intel', label: '情報', phase: 6 },
 ];
 
@@ -148,6 +151,7 @@ function render() {
     <header class="topbar">
       <span class="game-name">北条義時</span>
       <span class="date">${esc(formatDate(w.calendar))}</span>
+      <span class="ap">資金 ${w.player.wealth ?? 0}貫${reservedCost(w) ? `<small>（予定 −${reservedCost(w)}）</small>` : ''}</span>
       <span class="ap">行動可能数<span class="ap-dots">${Array.from({ length: max }, (_, i) => `<i class="${i < ap ? 'on' : ''}"></i>`).join('')}</span></span>
       <span class="spacer"></span>
       <button class="btn btn-small" data-act="to-title">タイトルへ</button>
@@ -176,6 +180,7 @@ function renderTab() {
     case 'people': return renderPeople();
     case 'timeline': return renderTimeline();
     case 'saves': return renderSaves();
+    case 'family': return renderFamily();
     default: return renderHome();
   }
 }
@@ -220,16 +225,158 @@ function renderHome() {
       <section class="card">
         <div class="card-head"><h3>今月の行動</h3><span class="muted">残り ${w.player.actionPoints} / ${w.player.maxActionPoints}</span></div>
         ${act.ok ? '' : `<div class="locked">${esc(act.reason)}</div>`}
-        <div class="actions">${Object.values(ACTIONS).map((a) => `
-          <button class="action" data-action="${a.id}" ${!act.ok || w.player.actionPoints <= 0 ? 'disabled' : ''}>
-            <b>${esc(a.name)}</b><span>${esc(a.description)}</span></button>`).join('')}
-        </div>
-        <div class="reserved">${w.player.reservedActions.map((id, i) => `<span class="chip">${esc(ACTIONS[id].name)}<button data-cancel="${i}" title="取り消す">×</button></span>`).join('') || '<span class="muted">予定された行動はありません。「次の月へ」で実行されます。</span>'}</div>
-        <p class="tiny" style="margin-top:.8rem">交渉・婚姻・諜報・軍事などの行動は今後の開発段階（Phase 2〜8）で追加されます。</p>
+        ${actionGroups(w, act)}
+        <div class="reserved">${w.player.reservedActions.map((r, i) => `<span class="chip">${esc(describeReserved(w, r))}<button data-cancel="${i}" title="取り消す">×</button></span>`).join('') || '<span class="muted">予定された行動はありません。「次の月へ」で実行されます。</span>'}</div>
+        <p class="tiny" style="margin-top:.8rem">縁談の打診は「家・婚姻」から行えます。政治・諜報・軍事などの行動は今後の開発段階（Phase 3〜8）で追加されます。</p>
       </section>
       <section class="card">
         <div class="card-head"><h3>知らせ</h3><span class="muted">${esc(formatDate(w.calendar))}</span></div>
         ${noticeList(w.notifications)}
+      </section>
+    </div>
+  </div>`;
+}
+
+const GROUPS = [
+  ['self', '自己研鑽'],
+  ['social', '人との交わり'],
+  ['house', '家中'],
+  ['marriage', '縁談'],
+];
+
+function actionGroups(w, act) {
+  const noAp = !act.ok || w.player.actionPoints <= 0;
+  return GROUPS.map(([cat, label]) => {
+    const defs = Object.values(ACTIONS).filter((a) => a.category === cat && !['candidate', 'negotiation'].includes(a.target));
+    if (!defs.length) return '';
+    return `<div class="tiny" style="margin:.6rem 0 .3rem">${esc(label)}</div><div class="actions">${defs
+      .map((a) => {
+        const attr = a.target === 'person' ? `data-pick="${a.id}"` : `data-action="${a.id}"`;
+        const err = !a.target && !noAp ? actionBlocker(w, { actionId: a.id }) : null;
+        return `<button class="action" ${attr} ${noAp || err ? 'disabled' : ''} title="${esc(err ?? '')}"><b>${esc(a.name)}${a.target === 'person' ? ' …' : ''}</b><span>${esc(a.description)}</span></button>`;
+      })
+      .join('')}</div>`;
+  }).join('');
+}
+
+function relSummary(w, from, to) {
+  const r = getRelation(w, from, to);
+  return `好意${r.affection}・信頼${r.trust}${r.obligation ? `・恩義${r.obligation}` : ''}${r.grudge ? `・怨恨${r.grudge}` : ''}`;
+}
+
+/** 面会・贈答の相手を選ぶ */
+function showPicker(actionId, q = '') {
+  const w = state.world;
+  const pid = w.player.personId;
+  const def = ACTIONS[actionId];
+  const list = visiblePersons(w)
+    .filter((p) => p.status === 'alive' && p.id !== pid && p.adult)
+    .filter((p) => !q || [p.name, p.reading, p.commonName].some((s) => s && s.includes(q)))
+    .map((p) => ({ p, err: actionBlocker(w, { actionId, targetId: p.id }) }))
+    .sort((a, b) => (a.err ? 1 : 0) - (b.err ? 1 : 0) || (a.p.houseId < b.p.houseId ? -1 : 1));
+  openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
+    <h2>${esc(def.name)}の相手を選ぶ</h2>
+    <p class="muted">${esc(def.description)}</p>
+    <div class="filters"><input type="search" placeholder="名前で絞り込み" value="${esc(q)}" data-picker-q="${actionId}"></div>
+    <table class="list"><thead><tr><th>人物</th><th>家・続柄</th><th>義時への感情</th><th></th></tr></thead><tbody>
+    ${list.map(({ p, err }) => `<tr>
+      <td class="name-cell">${esc(fullDisplayName(p))}${p.fictional ? '<span class="tag">架空</span>' : ''}<div class="tiny">${esc(regionName(p.location))}</div></td>
+      <td>${esc(w.houses[p.houseId]?.name ?? '—')}<div class="tiny">${esc(kinshipLabel(w, pid, p.id) ?? '')}</div></td>
+      <td class="tiny">${esc(relSummary(w, p.id, pid))}</td>
+      <td>${err ? `<span class="tiny">${esc(err)}</span>` : `<button class="btn btn-small" data-reserve="${actionId}" data-target="${p.id}">選ぶ</button>`}</td>
+    </tr>`).join('')}
+    </tbody></table>`);
+}
+
+function showProposal(brideId) {
+  const w = state.world;
+  const pid = w.player.personId;
+  const bride = w.persons[brideId];
+  const g = guardianOf(w, brideId);
+  const inters = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && p.id !== pid && p.id !== brideId && !p.fictionalRetainer);
+  inters.sort((a, b) => willingness(w, b.id, pid) - willingness(w, a.id, pid));
+  const wealth = (w.player.wealth ?? 0) - reservedCost(w);
+  openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
+    <h2>縁談を打診する</h2>
+    <dl class="kv">
+      <dt>相手</dt><dd>${esc(fullDisplayName(bride))}（${esc(formatAge(bride, w.calendar))}・${esc(w.houses[bride.houseId]?.name ?? '')}）${bride.fictional ? '<span class="tag">架空</span>' : ''}</dd>
+      <dt>後見人</dt><dd>${g ? `${personLink(g)}　<span class="tiny">${esc(relSummary(w, g, pid))}</span>` : '<span class="muted">なし（本人が判断）</span>'}</dd>
+      ${bride.historicalHint ? `<dt>史実</dt><dd class="tiny">${esc(bride.historicalHint)}</dd>` : ''}
+    </dl>
+    <div class="section" style="margin-top:1rem"><h4>仲介者</h4>
+      <select data-proposal="intermediary" style="width:100%;padding:.4rem">
+        <option value="">立てない</option>
+        ${inters.slice(0, 40).map((p) => `<option value="${p.id}">${esc(displayName(p))}（義時への意向 ${willingness(w, p.id, pid)}／後見人の信頼 ${g ? getRelation(w, g, p.id).trust : '—'}）</option>`).join('')}
+      </select>
+      <p class="tiny">義時に好意的で、相手方から信頼されている人物ほど効果的です。</p></div>
+    <div class="section"><h4>贈答</h4>
+      <select data-proposal="gift" style="padding:.4rem">${[0, 10, 20, 30].map((v) => `<option value="${v}" ${v > wealth ? 'disabled' : ''}>${v}貫</option>`).join('')}</select>
+      <span class="tiny">使える資金 ${wealth}貫</span></div>
+    <p class="tiny">家長の同意、家格の釣り合い、陣営、相手方の義時への感情、仲介者、贈答で判定されます。</p>
+    <div style="text-align:right"><button class="btn btn-primary" data-propose="${brideId}">今月の行動として予定する</button></div>`, 'narrow');
+}
+
+function familyTree(w, rootId, depth = 0) {
+  const p = w.persons[rootId];
+  if (!p || p.status === 'unborn' || depth > 4) return '';
+  const kids = Object.values(w.persons).filter((c) => c.fatherId === rootId && c.status !== 'unborn');
+  const sp = marriagesOf(w, rootId).map((m) => w.persons[spouseIdOf(m, rootId)]).filter((x) => x && x.status !== 'unborn');
+  return `<li><span class="${p.status === 'dead' ? 'muted' : ''}">${personLink(p.id) || esc(p.name)}${p.status === 'dead' ? '（故）' : ''}</span>
+    ${sp.length ? `<span class="tiny">　妻：${sp.map((x) => personLink(x.id)).join('、')}</span>` : ''}
+    ${kids.length ? `<ul class="tree">${kids.map((k) => familyTree(w, k.id, depth + 1)).join('')}</ul>` : ''}</li>`;
+}
+
+function renderFamily() {
+  const w = state.world;
+  const pid = w.player.personId;
+  const me = w.persons[pid];
+  const house = w.houses[me.houseId];
+  const head = w.persons[house.headId];
+  const isHead = house.headId === pid;
+  const roots = Object.values(w.persons).filter((p) => p.houseId === house.id && p.status !== 'unborn' && !p.fatherId && !p.fictionalRetainer && p.sex !== 'female');
+  const myMarriages = marriagesOf(w, pid);
+  const cands = currentCandidates(w, w.calendar);
+  const negs = (w.player.negotiations ?? []).slice().reverse();
+  const vassals = vassalsOf(w, pid, 'personal');
+  const succ = successionCandidates(w, house, house.headId).slice(0, 4);
+  const act = canAct(w);
+  const noAp = !act.ok || w.player.actionPoints <= 0;
+  const statusLabel = { accepted: '成立', married: '成立', conditional: '条件付き', rejected: '断られた', vetoed: '家長が反対' };
+
+  return `<h2>家・婚姻</h2>
+  <div class="grid-home">
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>${esc(house.name)}</h3><span class="muted">家格 ${house.prestige ?? '—'}${cert('D')}</span></div>
+        <dl class="kv"><dt>当主</dt><dd>${head ? personLink(head.id) : '不在'}</dd>
+        <dt>指名された後継</dt><dd>${house.heirId ? personLink(house.heirId) : '<span class="muted">なし</span>'}</dd></dl>
+        <div class="section" style="margin-top:.8rem"><h4>当主が亡くなった場合の家督の見込み</h4>
+          <ul class="notices">${succ.map((c) => `<li>${personLink(c.personId)}　<span class="tiny">評価 ${c.score}（${esc(c.why.join('・') || '—')}）</span>
+            ${isHead && c.personId !== pid ? `<button class="btn btn-small" data-heir="${c.personId}">後継に指名</button>` : ''}</li>`).join('')}</ul>
+          <p class="tiny">血縁順位だけでなく、当主の指名・成人か否か・一族の支持・器量で決まります。${isHead ? '' : '後継の指名は当主になると行えます。'}</p></div>
+        <div class="section"><h4>家系</h4><ul class="tree">${roots.map((r) => familyTree(w, r.id)).join('')}</ul></div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>義時の婚姻</h3></div>
+        ${myMarriages.length ? `<ul class="notices">${myMarriages.map((m) => `<li>${personLink(spouseIdOf(m, pid))}　<span class="tiny">${m.start ? esc(formatDate(m.start)) : ''}〜${m.end ? `${esc(formatDate(m.end))}（${m.end.reason === 'death' ? '死別' : '離別'}）` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">正室はいません。</p>'}
+        <div class="section" style="margin-top:.8rem"><h4>縁談の候補</h4>
+          ${cands.length ? `<ul class="notices">${cands.map((c) => {
+            const b = w.persons[c.personId];
+            const g = guardianOf(w, b.id);
+            return `<li>${personLink(b.id)}${b.fictional ? '<span class="tag">架空</span>' : ''}　<span class="tiny">${esc(formatAge(b, w.calendar))}・${esc(w.houses[b.houseId]?.name ?? '')}${g ? `・後見 ${esc(displayName(w.persons[g]))}` : ''}</span>
+              <button class="btn btn-small" data-proposal-open="${b.id}" ${noAp ? 'disabled' : ''} style="float:right">打診…</button>
+              ${b.historicalHint ? `<div class="tiny">${esc(b.historicalHint)}</div>` : ''}</li>`;
+          }).join('')}</ul>` : '<p class="muted">候補はまだいません。「本拠」の「縁談を探す」で調べられます。</p>'}
+        </div>
+        ${negs.length ? `<div class="section"><h4>縁談の経過</h4><ul class="notices">${negs.slice(0, 8).map((n) => `<li>${esc(formatDate(n.date))}　${personLink(n.brideId)}：<b>${esc(statusLabel[n.status] ?? n.status)}</b>
+          ${n.status === 'conditional' ? `（${n.requiredGift}貫の贈答を要求）<button class="btn btn-small" data-accept-terms="${n.id}" ${noAp ? 'disabled' : ''}>条件をのむ</button>` : ''}
+          <div class="tiny">${esc((n.reasons ?? []).join('／'))}</div></li>`).join('')}</ul></div>` : ''}
+      </section>
+      <section class="card"><div class="card-head"><h3>義時の被官</h3><span class="muted">${vassals.length} / ${MAX_PERSONAL_RETAINERS}人・扶持 毎月${vassals.length * RETAINER_UPKEEP}貫</span></div>
+        ${vassals.length ? `<table class="list"><thead><tr><th>名前</th><th>義時への忠誠</th><th>当主への忠誠</th><th>役目</th></tr></thead><tbody>
+          ${vassals.map((a) => `<tr><td>${personLink(a.vassalId)}</td><td>${getRelation(w, a.vassalId, pid).loyalty}</td><td>${head && head.id !== pid ? getRelation(w, a.vassalId, head.id).loyalty : '—'}</td><td class="tiny">未配置（Phase 6〜）</td></tr>`).join('')}
+        </tbody></table>` : '<p class="muted">義時個人に仕える被官はいません。</p>'}
+        <p class="tiny">北条家の家臣とは別に、義時個人に仕える郎党です。忠誠は義時個人と北条家当主に対して別々に持ちます。</p>
       </section>
     </div>
   </div>`;
@@ -269,7 +416,7 @@ function renderPeople() {
     <thead><tr><th>名前</th><th>家</th><th>年齢</th><th>身分</th><th>所在</th><th>状態</th></tr></thead>
     <tbody>${list.map((p) => `
       <tr class="row ${p.status}" data-person="${p.id}">
-        <td class="name-cell">${esc(fullDisplayName(p))}<div class="tiny">${esc(p.reading ?? '')}</div></td>
+        <td class="name-cell">${esc(fullDisplayName(p))}${p.fictional ? '<span class="tag">架空</span>' : ''}<div class="tiny">${esc(p.reading ?? '')}</div></td>
         <td>${esc(w.houses[p.houseId]?.name ?? '—')}</td>
         <td>${esc(formatAge(p, w.calendar))}</td>
         <td>${esc(p.rank ?? '')}</td>
@@ -293,7 +440,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['move', '動向'], ['house', '家督'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -384,10 +531,11 @@ function showPerson(id) {
         <div class="section"><h4>家族</h4><dl class="kv">
           <dt>父</dt><dd>${p.fatherId ? personLink(p.fatherId) : '<span class="muted">未登録</span>'}</dd>
           <dt>母</dt><dd>${p.motherId ? personLink(p.motherId) : '<span class="muted">未登録</span>'}</dd>
-          ${p.spouseIds?.length ? `<dt>配偶者</dt><dd>${p.spouseIds.map(personLink).join('、')}</dd>` : ''}
+          ${marriagesOf(w, id).length ? `<dt>配偶者</dt><dd>${marriagesOf(w, id).map((m) => `${personLink(spouseIdOf(m, id))}${m.end ? `<span class="tiny">（${m.end.reason === 'death' ? '死別' : '離別'}）</span>` : ''}${cert(m.certainty)}`).join('、')}</dd>` : ''}
           ${sibs.length ? `<dt>兄弟姉妹</dt><dd>${sibs.map((s) => personLink(s.id)).join('、')}</dd>` : ''}
           ${kids.length ? `<dt>子</dt><dd>${kids.map((s) => personLink(s.id)).join('、')}</dd>` : ''}
         </dl>${p.familyNote ? `<p class="tiny">${esc(p.familyNote)}</p>` : ''}</div>
+        ${relationSection(w, p)}
       </div>
       <div>
         <div class="section"><h4>能力 ${cert('D')}</h4>${statBars(p.stats, ABILITY_LABELS)}<p class="tiny">${esc(p.statsSource ?? '')}</p></div>
@@ -397,6 +545,29 @@ function showPerson(id) {
         ${src.length ? `<div class="section"><h4>参考資料</h4><ul class="tiny" style="margin:0;padding-left:1.1rem">${src.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul></div>` : ''}
       </div>
     </div>`);
+}
+
+function relationSection(w, p) {
+  const pid = w.player.personId;
+  const lords = lordsOf(w, p.id).map((a) => lordOf(w, a)).filter(Boolean);
+  const vass = vassalsOf(w, p.id).map((a) => a.vassalId);
+  const allegiance = `${lords.length ? `<dt>主君</dt><dd>${lords.map(personLink).join('、')}</dd>` : ''}${vass.length ? `<dt>家臣・被官</dt><dd>${vass.map(personLink).join('、')}</dd>` : ''}`;
+  if (p.id === pid) return allegiance ? `<div class="section"><h4>主従</h4><dl class="kv">${allegiance}</dl></div>` : '';
+  const toMe = getRelation(w, p.id, pid);
+  const fromMe = getRelation(w, pid, p.id);
+  const mems = [...(p.memory ?? []).filter((m) => m.aboutId === pid), ...(w.persons[pid].memory ?? []).filter((m) => m.aboutId === p.id).map((m) => ({ ...m, mine: true }))]
+    .sort((a, b) => (a.date.year * 12 + a.date.month) - (b.date.year * 12 + b.date.month)).slice(-8).reverse();
+  const bars = (r) => `<div class="bars">${Object.entries(REL_LABELS).map(([k, l]) => `<div class="bar rel"><span>${l}</span><span class="track"><span class="fill" style="width:${r[k]}%"></span></span><span class="v">${r[k]}</span></div>`).join('')}</div>`;
+  const kin = kinshipLabel(w, pid, p.id);
+  return `<div class="section"><h4>義時との関係</h4>
+    <dl class="kv">${kin ? `<dt>続柄</dt><dd>義時の${esc(kin)}</dd>` : ''}${allegiance}</dl>
+    <div class="detail-grid" style="gap:.8rem;margin-top:.5rem">
+      <div><div class="tiny">${esc(displayName(p))} → 義時${toMe.stored ? '' : '（基準値）'}</div>${bars(toMe)}</div>
+      <div><div class="tiny">義時 → ${esc(displayName(p))}${fromMe.stored ? '' : '（基準値）'}</div>${bars(fromMe)}</div>
+    </div>
+    ${mems.length ? `<div class="tiny" style="margin-top:.6rem">記憶</div><ul class="tiny" style="margin:.2rem 0 0;padding-left:1.1rem">${mems.map((m) => `<li>${esc(formatDate(m.date))}　[${esc(MEMORY_LABELS[m.kind] ?? m.kind)}] ${esc(m.text)}${m.mine ? '（義時の記憶）' : ''}</li>`).join('')}</ul>` : ''}
+    <p class="tiny">関係値は開発用の表示です。Phase 6 以降は情報収集で得た範囲だけが見えるようになります。</p>
+  </div>`;
 }
 
 function showEnding() {
@@ -415,7 +586,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house'].includes(n.type));
+  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action'].includes(n.type));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -476,6 +647,48 @@ document.addEventListener('click', (ev) => {
     return render();
   }
   if (d.person) return showPerson(d.person);
+  if (d.pick) return showPicker(d.pick);
+  if (d.reserve) {
+    try {
+      reserveAction(state.world, d.reserve, { targetId: d.target });
+      closeModal();
+      toast(`${ACTIONS[d.reserve].name}を予定しました`);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.proposalOpen) return showProposal(d.proposalOpen);
+  if (d.propose) {
+    const inter = document.querySelector('[data-proposal="intermediary"]')?.value || null;
+    const gift = Number(document.querySelector('[data-proposal="gift"]')?.value || 0);
+    try {
+      reserveAction(state.world, 'propose', { targetId: d.propose, intermediaryId: inter, gift });
+      closeModal();
+      toast('縁談の打診を予定しました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.acceptTerms) {
+    try {
+      reserveAction(state.world, 'accept_terms', { targetId: d.acceptTerms });
+      toast('条件をのむことを予定しました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.heir) {
+    try {
+      designateHeir(state.world, state.world.persons[state.world.player.personId].houseId, d.heir);
+      toast('後継者を指名しました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
   if (d.action) {
     try {
       reserveAction(state.world, d.action);
@@ -546,6 +759,14 @@ function openSavesModal() {
 
 document.addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.dataset.pickerQ) {
+    const pos = el.selectionStart;
+    showPicker(el.dataset.pickerQ, el.value);
+    const again = document.querySelector('[data-picker-q]');
+    again?.focus();
+    try { again?.setSelectionRange(pos, pos); } catch { /* noop */ }
+    return;
+  }
   if (el.dataset.filter) {
     state.filters[el.dataset.filter] = el.value;
     const pos = el.selectionStart;

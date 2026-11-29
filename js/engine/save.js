@@ -104,7 +104,7 @@ export function createSaveManager(storage, opts = {}) {
   const now = opts.now ?? (() => new Date().toISOString());
   const autosaveKeep = opts.autosaveKeep ?? 24;
   const manualSlots = opts.manualSlots ?? 5;
-  const migrationOpts = { migrations: opts.migrations, targetVersion: opts.targetVersion };
+  const migrationOpts = { migrations: opts.migrations, targetVersion: opts.targetVersion, scenario: opts.scenario };
 
   const k = (name) => PREFIX + name;
 

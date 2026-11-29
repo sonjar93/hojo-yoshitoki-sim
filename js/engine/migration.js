@@ -1,12 +1,103 @@
 // セーブデータの互換性処理（仕様書 2-3）
-// MIGRATIONS[n] は schemaVersion n のワールドを n+1 に変換する関数。
+// MIGRATIONS[n] は schemaVersion n のワールドを n+1 に変換する関数 (world, ctx) => world。
+// ctx.scenario があれば、旧セーブに無いシナリオ上の人物・家の項目・史実の婚姻を補う。
 // 変換は必ず複製に対して行い、元データは保存層がバックアップしてから渡す。
 
 import { SCHEMA_VERSION } from './constants.js';
-import { deepClone } from './world.js';
+import { applyScenarioStructures, deepClone, instantiatePerson } from './world.js';
+import { compareMonth } from './calendar.js';
+
+const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
+const RULE_DEFAULTS = { startingWealth: 20, monthlyAllowance: 4, monthlyAllowanceHead: 10 };
+
+/** schema 1 → 2：婚姻・主従・関係値・人物の記憶（Phase 2） */
+function migrate1to2(w, ctx = {}) {
+  const sc = ctx.scenario;
+  // 婚姻：人物ごとの spouseIds を婚姻レコードに変換
+  w.marriages = [];
+  const seen = new Set();
+  for (const p of Object.values(w.persons)) {
+    for (const s of p.spouseIds ?? []) {
+      const key = [p.id, s].sort().join('|');
+      if (seen.has(key) || !w.persons[s]) continue;
+      seen.add(key);
+      const husband = p.sex === 'female' ? s : p.id;
+      const wife = husband === p.id ? s : p.id;
+      const def = sc?.marriages?.find((m) => m.husbandId === husband && m.wifeId === wife);
+      w.marriages.push({
+        id: def?.id ?? `marriage_migrated_${seen.size}`,
+        husbandId: husband,
+        wifeId: wife,
+        start: def?.start ?? null,
+        end: null,
+        certainty: def?.certainty ?? 'B',
+        historical: true,
+        inGame: false,
+        note: def?.note ?? '旧セーブから移行',
+      });
+    }
+    delete p.spouseIds;
+    p.memory ??= [];
+  }
+  w.relationships ??= {};
+  w.allegiances ??= [];
+
+  w.rules = { ...RULE_DEFAULTS, ...(sc?.meta?.rules ?? {}), ...w.rules };
+  w.player.reservedActions = (w.player.reservedActions ?? []).map((r) => (typeof r === 'string' ? { actionId: r } : r));
+  w.player.wealth ??= w.rules.startingWealth;
+  w.player.negotiations ??= [];
+  w.player.marriageCandidates ??= [];
+
+  // 家：新しい項目を補う
+  for (const h of Object.values(w.houses)) {
+    const def = sc?.houses?.find((x) => x.id === h.id) ?? {};
+    for (const [k, v] of Object.entries(HOUSE_DEFAULTS)) if (h[k] === undefined) h[k] = def[k] ?? v;
+    if (h.stanceChanges === undefined && def.stanceChanges) h.stanceChanges = deepClone(def.stanceChanges);
+  }
+
+  if (sc) {
+    // 旧セーブに無い家・人物を、現在の年月に合わせた状態で追加
+    for (const h of sc.houses) if (!w.houses[h.id]) w.houses[h.id] = deepClone(h);
+    const added = [];
+    for (const src of sc.persons) {
+      if (w.persons[src.id]) continue;
+      w.persons[src.id] = instantiatePerson(src, w.calendar, w.rules);
+      added.push(src.id);
+    }
+    applyScenarioStructures(w, sc, w.calendar);
+    for (const id of added) {
+      const src = sc.persons.find((x) => x.id === id);
+      if (src.birthCondition) w.persons[id] = instantiatePerson(src, w.calendar, w.rules, w);
+    }
+    w.scenarioMarriages = deepClone((sc.marriages ?? []).filter((m) => m.start && compareMonth(m.start, w.calendar) > 0));
+    // 既存人物にも、新しく追加されたシナリオ項目（移動予定など）を補う
+    for (const src of sc.persons) {
+      const p = w.persons[src.id];
+      if (!p) continue;
+      for (const k of ['scheduledMoves', 'birthCondition', 'appearance', 'historicalHint', 'knownAliveUntil']) {
+        if (p[k] === undefined && src[k] !== undefined) p[k] = deepClone(src[k]);
+      }
+      if (src.familyNote && p.familyNote !== src.familyNote) p.familyNote = src.familyNote;
+    }
+    // 過去の移動予定は「処理済み」とみなす（移行で過去の通知を出さない）
+    for (const p of Object.values(w.persons)) {
+      for (const mv of p.scheduledMoves ?? []) {
+        const id = `move:${p.id}:${mv.year}-${mv.month}`;
+        if (compareMonth(mv, w.calendar) <= 0 && !w.eventState.fired[id]) {
+          w.eventState.fired[id] = true;
+          if (p.status === 'alive' && p.id !== w.player.personId) p.location = mv.location;
+        }
+      }
+    }
+    w.meta.scenarioVersion = sc.meta.version;
+  } else {
+    w.scenarioMarriages ??= [];
+  }
+  return w;
+}
 
 export const MIGRATIONS = {
-  // 例）1: (w) => { w.newField = ...; return w; },
+  1: migrate1to2,
 };
 
 export class MigrationError extends Error {}
@@ -26,7 +117,7 @@ export function migrateWorld(world, opts = {}) {
   for (let v = from; v < target; v++) {
     const fn = migrations[v];
     if (!fn) throw new MigrationError(`schema ${v} → ${v + 1} の移行処理がありません。`);
-    w = fn(w) ?? w;
+    w = fn(w, { scenario: opts.scenario }) ?? w;
     w.meta.schemaVersion = v + 1;
     log.push({ fromVersion: v, toVersion: v + 1, migratedAt: opts.now ?? new Date().toISOString(), result: 'ok' });
   }
@@ -41,6 +132,10 @@ export function normalizeWorld(w) {
   w.logSeq ??= w.log?.length ?? 0;
   w.sources ??= [];
   w.regions ??= {};
+  w.marriages ??= [];
+  w.allegiances ??= [];
+  w.relationships ??= {};
+  w.scenarioMarriages ??= [];
   for (const p of Object.values(w.persons ?? {})) {
     p.exp ??= {};
     p.memory ??= [];

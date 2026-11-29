@@ -4,10 +4,13 @@
 
 import { addMonths, compareMonth, eraChangeAt, formatDate, monthKey } from './calendar.js';
 import { nextRandom } from './rng.js';
-import { activationMonth, ageAt, birthNotice, displayName, fullDisplayName } from './persons.js';
-import { addLog, deepClone, isAdultAt } from './world.js';
-import { executeAction } from './actions.js';
+import { ageAt, birthNotice, displayName, fullDisplayName } from './persons.js';
+import { addLog, deepClone, isAdultAt, presenceMonth } from './world.js';
+import { executeAction, payUpkeep } from './actions.js';
 import { DEATH_KIND_LABELS } from './constants.js';
+import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
+import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
+import { resolveSuccession } from './houses.js';
 
 export class MonthProcessError extends Error {
   constructor(code, message) {
@@ -19,12 +22,12 @@ export class MonthProcessError extends Error {
 export const STEPS = [
   { id: 'snapshot', name: '月初セーブ' },
   { id: 'lifecycle', name: '年齢・出生・成長・成人・死亡判定' },
-  { id: 'economy', name: '経済更新（Phase 5で実装）' },
+  { id: 'economy', name: '経済更新（扶持の暫定処理。本格実装は Phase 5）' },
   { id: 'information', name: '情報処理（Phase 6で実装）' },
-  { id: 'npc', name: 'NPC行動（Phase 3で実装）' },
+  { id: 'npc', name: 'NPCの関係変化（意思決定は Phase 3）' },
   { id: 'playerActions', name: 'プレイヤー行動の実行' },
   { id: 'military', name: '軍事処理（Phase 7で実装）' },
-  { id: 'events', name: '歴史イベント・人物の移動' },
+  { id: 'events', name: '史実の婚姻・陣営・人物の移動' },
   { id: 'commit', name: 'ログ確定・月次処理確定' },
 ];
 
@@ -57,9 +60,9 @@ export function advanceMonth(world, opts = {}) {
   const handlers = {
     snapshot: () => opts.onSnapshot?.(world),
     lifecycle: () => stepLifecycle(w, ctx),
-    economy: () => {},
+    economy: () => payUpkeep(w, ctx.date, (text, ids) => notice(w, ctx, 'house', text, ids)),
     information: () => {},
-    npc: () => {},
+    npc: () => driftRelationships(w, ctx.date),
     playerActions: () => stepPlayerActions(w, ctx),
     military: () => {},
     events: () => stepEvents(w, ctx),
@@ -68,6 +71,10 @@ export function advanceMonth(world, opts = {}) {
 
   for (const step of STEPS) {
     if (opts.failAt === step.id) throw new MonthProcessError('TEST_FAILURE', `テスト用の失敗: ${step.id}`);
+    if (w.gameOver && !['commit'].includes(step.id) && ctx.completed.includes('lifecycle')) {
+      ctx.completed.push(step.id); // 義時が死去した月は以降の処理を省略
+      continue;
+    }
     handlers[step.id]();
     w.processing && w.processing.completedSteps.push(step.id);
     ctx.completed.push(step.id);
@@ -76,7 +83,7 @@ export function advanceMonth(world, opts = {}) {
 }
 
 function notice(w, ctx, type, text, personIds = [], extra = {}) {
-  const entry = addLog(w, ctx.date, type, text, personIds, extra);
+  const entry = addLog(w, ctx.date, type, text, personIds.filter(Boolean), extra);
   ctx.notices.push(entry);
   return entry;
 }
@@ -109,22 +116,25 @@ export function killPerson(w, ctx, p, death) {
     `${formatDate(ctx.date, { day: death.day, leap: death.leap })}、${fullDisplayName(p)}が死去しました（${death.cause ?? kindLabel}・${ageText}）。${note}`,
     [p.id]
   );
-  // 家の当主が亡くなった場合の暫定継承（本格的な相続判定は Phase 2）
+  // 死別による婚姻の終了
+  for (const m of activeMarriagesOf(w, p.id)) {
+    endMarriage(w, m, ctx.date, 'death');
+    const s = w.persons[spouseIdOf(m, p.id)];
+    if (s && (s.id === w.player.personId || p.id === w.player.personId)) {
+      notice(w, ctx, 'house', `${displayName(s)}は${displayName(p)}と死別しました。`, [s.id, p.id]);
+    }
+  }
+  // 主従の終了（個人に仕える被官）
+  for (const a of w.allegiances ?? []) {
+    if (a.end) continue;
+    if (a.vassalId === p.id || (a.kind === 'personal' && a.lordId === p.id)) {
+      a.end = { year: ctx.date.year, month: ctx.date.month, reason: 'death' };
+    }
+  }
+  // 家督相続（仕様書 4-3）
   for (const h of Object.values(w.houses)) {
     if (h.headId !== p.id) continue;
-    const nextHead = (h.successionBaseline ?? [])
-      .map((id) => w.persons[id])
-      .find((c) => c && c.status === 'alive' && c.id !== p.id);
-    h.headId = nextHead ? nextHead.id : null;
-    notice(
-      w,
-      ctx,
-      'house',
-      nextHead
-        ? `${h.name}の家督は${displayName(nextHead)}に移りました（史実基準の暫定継承）。`
-        : `${h.name}の当主が不在となりました（後継者は未登録）。`,
-      nextHead ? [nextHead.id] : []
-    );
+    for (const t of resolveSuccession(w, h, p.id, ctx.date)) notice(w, ctx, 'house', t.text, t.ids);
   }
   if (p.id === w.player.personId) {
     const natural = death.kind === 'natural';
@@ -160,17 +170,27 @@ function stepLifecycle(w, ctx) {
   const date = ctx.date;
   const persons = Object.values(w.persons);
 
-  // 出生
+  // 出生・登場
   for (const p of persons) {
-    if (p.status !== 'unborn') continue;
-    const act = activationMonth(p);
-    if (act && compareMonth(act, date) <= 0) {
-      p.status = 'alive';
+    if (p.status !== 'unborn' || p.birthCancelled) continue;
+    const pres = presenceMonth(p);
+    if (!pres || compareMonth(pres, date) > 0) continue;
+    if (!birthConditionMet(w, p)) {
+      p.birthCancelled = true; // 前提の婚姻がないため、この歴史では生まれない
+      continue;
+    }
+    p.status = 'alive';
+    p.location = p.residence ?? p.location;
+    if (p.birth?.kind === 'unknown' && p.appearance) {
+      p.adult = true;
+      notice(w, ctx, 'move', p.appearance.text ?? `${fullDisplayName(p)}が記録に現れます。`, [p.id], { certainty: p.appearance.certainty });
+    } else {
       p.adult = false;
-      p.location = p.residence ?? p.location;
-      notice(w, ctx, 'birth', birthNotice(p, parentLabel(w, p)), [p.id, p.fatherId, p.motherId].filter(Boolean));
+      notice(w, ctx, 'birth', birthNotice(p, parentLabel(w, p)), [p.id, p.fatherId, p.motherId]);
     }
   }
+  // ゲーム内で成立した婚姻からの出生（架空人物）
+  processFertility(w, date, (child, text) => notice(w, ctx, 'birth', text, [child.id, child.fatherId, child.motherId]));
 
   // 成人（元服・裳着）
   for (const p of persons) {
@@ -179,9 +199,17 @@ function stepLifecycle(w, ctx) {
       p.adult = true;
       const coa = p.comingOfAge;
       const label = p.sex === 'female' ? '成人' : '元服';
-      const nameText = coa?.name ? `し、${coa.name}と名乗りました` : 'しました';
+      let nameText = coa?.name ? `し、${coa.name}と名乗りました` : 'しました';
+      const before = p.childName ?? p.name;
+      if (p.pendingAdultName) {
+        nameText = `し、${p.pendingAdultName}と名乗りました`;
+        p.aliases = [...(p.aliases ?? []), p.name];
+        p.name = p.pendingAdultName;
+        p.childName = null;
+        delete p.pendingAdultName;
+      }
       const cert = coa?.certainty ? '' : '（時期はゲーム上の規則による）';
-      notice(w, ctx, 'adult', `${formatDate(date)}、${p.childName ?? p.name}が${label}${nameText}${cert}。`, [p.id]);
+      notice(w, ctx, 'adult', `${formatDate(date)}、${before}が${label}${nameText}${cert}。`, [p.id]);
     }
   }
 
@@ -203,6 +231,8 @@ function stepLifecycle(w, ctx) {
       }
       continue; // 史実の死亡予定がある人物は、それまで自然死判定をしない
     }
+    // 史料で後年の活動が確認できる人物は、その年までは自然死させない
+    if (p.knownAliveUntil && date.year <= p.knownAliveUntil.year) continue;
     const age = ageAt(p, date)?.value ?? null;
     if (nextRandom(w.random) < monthlyDeathChance(age, p.stats?.health)) {
       killPerson(w, ctx, p, { kind: 'natural', cause: '病死', historical: false });
@@ -218,9 +248,9 @@ function stepPlayerActions(w, ctx) {
     notice(w, ctx, 'action', '予定していた行動は実行されませんでした。', []);
     return;
   }
-  for (const actionId of reserved) {
-    for (const text of executeAction(w, actionId, ctx.date)) {
-      notice(w, ctx, 'action', text, [p.id]);
+  for (const entry of reserved) {
+    for (const r of executeAction(w, entry, ctx.date)) {
+      notice(w, ctx, r.type ?? 'action', r.text, r.ids ?? [p.id]);
     }
   }
 }
@@ -228,6 +258,32 @@ function stepPlayerActions(w, ctx) {
 function stepEvents(w, ctx) {
   const era = eraChangeAt(ctx.date);
   if (era) notice(w, ctx, 'era', `改元：元号が「${era.name}」に改められました。`, []);
+
+  // 史実の婚姻（義時が当事者のものは自動成立させない）
+  for (const m of w.scenarioMarriages ?? []) {
+    const id = `marriage:${m.id}`;
+    if (m.playerChoice || w.eventState.fired[id] || compareMonth(m.start, ctx.date) > 0) continue;
+    w.eventState.fired[id] = true;
+    const h = w.persons[m.husbandId];
+    const f = w.persons[m.wifeId];
+    if (h?.status !== 'alive' || f?.status !== 'alive') continue;
+    if (activeMarriagesOf(w, f.id).length) continue;
+    const created = formMarriage(w, h.id, f.id, ctx.date, { historical: true, certainty: m.certainty, note: m.note });
+    created.id = m.id;
+    notice(w, ctx, 'house', `${displayName(f)}が${displayName(h)}に嫁ぎました（史実準拠）。`, [h.id, f.id], { certainty: m.certainty });
+  }
+
+  // 陣営の変化（史実準拠。条件分岐は Phase 3・8）
+  for (const h of Object.values(w.houses)) {
+    for (const c of h.stanceChanges ?? []) {
+      const id = `stance:${h.id}:${c.year}-${c.month}`;
+      if (w.eventState.fired[id] || compareMonth(c, ctx.date) > 0) continue;
+      w.eventState.fired[id] = true;
+      if (!h.headId || w.persons[h.headId]?.status !== 'alive') continue;
+      h.stance = c.stance;
+      notice(w, ctx, 'move', c.text, [h.headId], { certainty: c.certainty });
+    }
+  }
 
   // 史実基準の人物の移動・登場（例：大江広元の鎌倉下向）
   for (const p of Object.values(w.persons)) {
@@ -237,9 +293,10 @@ function stepEvents(w, ctx) {
       if (w.eventState.fired[id]) continue;
       if (compareMonth(mv, ctx.date) <= 0) {
         w.eventState.fired[id] = true;
+        if (p.id === w.player.personId && mv.skipForPlayer) continue;
         p.location = mv.location;
         if (mv.role) p.role = mv.role;
-        notice(w, ctx, 'move', mv.text, [p.id], { certainty: mv.certainty });
+        if (mv.text) notice(w, ctx, 'move', mv.text, [p.id], { certainty: mv.certainty });
       }
     }
   }

@@ -231,3 +231,13 @@ table.list tr.dead td { color: var(--sumi-3); }
   .grid-home, .detail-grid { grid-template-columns: 1fr; }
   .topbar { flex-wrap: wrap; }
 }
+
+.bar.rel { grid-template-columns: 2.6em 1fr 2em; font-size: .8rem; }
+.bar.rel .fill { background: var(--matsu); }
+ul.tree { list-style: none; margin: .2rem 0 0; padding-left: 1.1rem; border-left: 1px dashed var(--paper-line); }
+.section > ul.tree { border-left: none; padding-left: 0; }
+ul.tree li { margin: .25rem 0; font-size: .92rem; }
+.notices li.marriage { border-left-color: var(--shu); }
+.tag.marriage { background: #f3d9d2; color: var(--shu-dark); }
+.topbar .ap small { color: #c9b98f; margin-left: .2rem; }
+.nav button.active:hover:not(:disabled) { background: var(--sumi); }
