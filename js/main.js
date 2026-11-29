@@ -13,7 +13,9 @@ import { activeFactions, factionName, factionsOf, factionLedBy, activeAlliances,
 import { knows, playerStanding } from './engine/npc.js';
 import { setOfferChoice } from './engine/actions.js';
 import { RIGHT_LABELS, ESTATE_TYPE_LABELS, CERTAINTY_STAGE, rightsOf, effectiveRight, holderName, holdingsOf, annualIncomeOf, bakufuPool, contestableEstates, inspectableEstates, judgeLawsuit } from './engine/economy.js';
-import { retainerCap } from './engine/actions.js';
+import { retainerCap, setRetainerRole } from './engine/actions.js';
+import { known, FIELD_LABELS, SOURCE_LABELS, ROLE_LABELS, describeValue, confidence, confidenceLabel, freshnessMonths } from './engine/intel.js';
+import { estimatedActionSupport } from './engine/politics.js';
 import { influence, judgeCommand, COMMANDS, LEVELS, officesHeld, politicalSupport, distrustSummary, appointer, kamakuraDono, isRestrained } from './engine/politics.js';
 import { createSaveManager, wrapLocalStorage } from './engine/save.js';
 import { formatAge, displayName, fullDisplayName, birthText, ageAt } from './engine/persons.js';
@@ -45,11 +47,22 @@ function toast(msg, isError = false) {
   setTimeout(() => el.remove(), isError ? 6000 : 2600);
 }
 
+/** 義時が知っている情報の表示（確度と鮮度つき） */
+function knowTag(k) {
+  if (!k) return '<span class="tiny muted">情報なし</span>';
+  if (k.label === '開発用') return '<span class="kt dev">開発用表示</span>';
+  return `<span class="kt c${k.label}" title="情報源：${esc(SOURCE_LABELS[k.rec?.source?.type] ?? '')}">確度${k.label}・${k.months ? `${k.months}か月前` : '今月'}${k.rec?.contradictedBy?.length ? '・矛盾あり' : ''}</span>`;
+}
+
+function knownDisposition(w, id) {
+  return known(w, id, 'disposition');
+}
+
 function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
+const TYPE_LABEL = { intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -102,7 +115,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 5：所領・経済・屋敷・守護）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 6：情報収集・諜報・偽情報）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -140,12 +153,12 @@ const TABS = [
   { id: 'family', label: '家・婚姻' },
   { id: 'politics', label: '政治・派閥' },
   { id: 'land', label: '所領・経済' },
+  { id: 'intel', label: '情報' },
   { id: 'people', label: '人物一覧' },
   { id: 'timeline', label: '年表・記録' },
   { id: 'saves', label: 'セーブ管理' },
   { sep: true },
   { id: 'map', label: '地図', phase: 7 },
-  { id: 'intel', label: '情報', phase: 6 },
 ];
 
 function render() {
@@ -191,6 +204,7 @@ function renderTab() {
     case 'family': return renderFamily();
     case 'politics': return renderPolitics();
     case 'land': return renderLand();
+    case 'intel': return renderIntel();
     default: return renderHome();
   }
 }
@@ -254,6 +268,7 @@ const GROUPS = [
   ['marriage', '縁談'],
   ['politics', '政治'],
   ['land', '所領'],
+  ['intel', '情報'],
   ['command', '処分（実行判定つき）'],
 ];
 
@@ -273,8 +288,14 @@ function actionGroups(w, act) {
 }
 
 function relSummary(w, from, to) {
-  const r = getRelation(w, from, to);
-  return `好意${r.affection}・信頼${r.trust}${r.obligation ? `・恩義${r.obligation}` : ''}${r.grudge ? `・怨恨${r.grudge}` : ''}`;
+  if (from === w.player.personId) {
+    const r = getRelation(w, from, to);
+    return `好意${r.affection}・信頼${r.trust}`;
+  }
+  const k = knownDisposition(w, from);
+  if (!k) return '本心は不明';
+  const r = k.value;
+  return `好意${r.affection}・信頼${r.trust}${r.grudge ? `・怨恨${r.grudge}` : ''}（確度${k.label}）`;
 }
 
 /** 面会・贈答の相手を選ぶ */
@@ -307,7 +328,7 @@ function showProposal(brideId) {
   const bride = w.persons[brideId];
   const g = guardianOf(w, brideId);
   const inters = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && p.id !== pid && p.id !== brideId && !p.fictionalRetainer);
-  inters.sort((a, b) => willingness(w, b.id, pid) - willingness(w, a.id, pid));
+  inters.sort((a, b) => (knownDisposition(w, b.id)?.value.affection ?? 0) - (knownDisposition(w, a.id)?.value.affection ?? 0));
   const wealth = (w.player.wealth ?? 0) - reservedCost(w);
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>縁談を打診する</h2>
@@ -319,7 +340,7 @@ function showProposal(brideId) {
     <div class="section" style="margin-top:1rem"><h4>仲介者</h4>
       <select data-proposal="intermediary" style="width:100%;padding:.4rem">
         <option value="">立てない</option>
-        ${inters.slice(0, 40).map((p) => `<option value="${p.id}">${esc(displayName(p))}（義時への意向 ${willingness(w, p.id, pid)}／後見人の信頼 ${g ? getRelation(w, g, p.id).trust : '—'}）</option>`).join('')}
+        ${inters.slice(0, 40).map((p) => `<option value="${p.id}">${esc(displayName(p))}（${esc(relSummary(w, p.id, pid))}）</option>`).join('')}
       </select>
       <p class="tiny">義時に好意的で、相手方から信頼されている人物ほど効果的です。</p></div>
     <div class="section"><h4>贈答</h4>
@@ -459,6 +480,75 @@ function renderLand() {
   </div>`;
 }
 
+/** 義時の見立てによる支持・反発（集めた情報にもとづく） */
+function estimatedSupport(w) {
+  const pid = w.player.personId;
+  const res = { supporters: [], opponents: [], fearful: [], unknown: 0 };
+  for (const n of Object.values(w.persons)) {
+    if (n.status !== 'alive' || !n.adult || n.id === pid || n.fictional || isRestrained(n)) continue;
+    if (!knows(w, n.id, pid)) continue;
+    const k = known(w, n.id, 'disposition');
+    if (!k || k.confidence < 15) {
+      res.unknown++;
+      continue;
+    }
+    const v = k.value;
+    const will = v.affection * 0.45 + v.trust * 0.3 - v.wariness * 0.25 - v.grudge * 0.6 + 10;
+    if (will >= 50) res.supporters.push(n.id);
+    else if (will <= 25 || v.grudge >= 40) res.opponents.push(n.id);
+  }
+  return res;
+}
+
+function renderIntel() {
+  const w = state.world;
+  const pid = w.player.personId;
+  const act = canAct(w);
+  const noAp = !act.ok || w.player.actionPoints <= 0;
+  const f = state.intelFilter ?? '';
+  const recs = (w.info ?? []).filter((r) => (f ? r.subjectId === f : r.source.type !== 'family')).slice().sort((a, b) => (b.acquired.year * 12 + b.acquired.month) - (a.acquired.year * 12 + a.acquired.month)).slice(0, 40);
+  const subjects = [...new Set((w.info ?? []).map((r) => r.subjectId))].filter((id) => w.persons[id]);
+  const vassals = vassalsOf(w, pid, 'personal').filter((a) => w.persons[a.vassalId]?.status === 'alive');
+  const rumors = w.log.filter((l) => l.type === 'intel' || (l.type === 'npc' && /噂|告げ/.test(l.text))).slice(-8).reverse();
+  return `<h2>情報</h2>
+  <div class="grid-home">
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>情報を集める・操る</h3></div>
+        <div class="actions">
+          <button class="action" data-pick="spy" ${noAp ? 'disabled' : ''}><b>密偵を放つ …</b><span>${esc(ACTIONS.spy.description)}</span></button>
+          <button class="action" data-action="gather_rumors" ${noAp ? 'disabled' : ''}><b>噂を集める</b><span>${esc(ACTIONS.gather_rumors.description)}</span></button>
+          <button class="action" data-action="detect_meetings" ${noAp || actionBlocker(w, { actionId: 'detect_meetings' }) ? 'disabled' : ''}><b>密談を探る</b><span>${esc(actionBlocker(w, { actionId: 'detect_meetings' }) ?? ACTIONS.detect_meetings.description)}</span></button>
+          <button class="action" data-pick="spread_rumor" ${noAp ? 'disabled' : ''}><b>偽情報を流す …</b><span>${esc(ACTIONS.spread_rumor.description)}</span></button>
+        </div>
+        <p class="tiny">面会すると相手の本心や性格の一端が分かります。役目「報告」の被官は、毎月周辺の人物の動静を伝えます。京に親しい者がいれば、京の動きも届きます。</p>
+      </section>
+      <section class="card"><div class="card-head"><h3>被官の役目</h3></div>
+        ${vassals.length ? `<table class="list"><thead><tr><th>被官</th><th>諜報</th><th>忠誠</th><th>役目</th></tr></thead><tbody>${vassals.map((a) => {
+          const v = w.persons[a.vassalId];
+          return `<tr><td>${personLink(v.id)}</td><td>${v.stats.intelligence}</td><td>${getRelation(w, v.id, pid).loyalty}</td><td><select data-role="${v.id}">${Object.entries(ROLE_LABELS).map(([k, l]) => `<option value="${k}" ${(a.role ?? 'report') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td></tr>`;
+        }).join('')}</tbody></table>` : '<p class="muted">被官がいません。「本拠」の「被官を召し抱える」から。</p>'}
+        <p class="tiny">報告：周辺の動静を毎月伝える／密偵：密偵・密談探りに優先して使う／使者：遠方の人物にも面会（使者を送る）できる／護衛：刺客から身を守る／家政：義時の所領の取り立てをよくする。忠誠の低い被官は、いい加減な報告や偽りを伝えることがあります。</p>
+      </section>
+      <section class="card"><div class="card-head"><h3>最近の噂・報告</h3></div>${noticeList(rumors)}</section>
+    </div>
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>集めた情報</h3>
+        <select data-intel-filter><option value="">すべての人物</option>${subjects.map((id) => `<option value="${id}" ${id === f ? 'selected' : ''}>${esc(displayName(w.persons[id]))}</option>`).join('')}</select></div>
+        <table class="list"><thead><tr><th>人物・項目</th><th>内容</th><th>情報源・確度</th></tr></thead><tbody>
+        ${recs.map((r) => {
+          const c = confidence(r, w.calendar);
+          const src = r.source.id ? w.persons[r.source.id] : null;
+          return `<tr class="${r.exposed ? 'dead' : ''}"><td>${personLink(r.subjectId)}<div class="tiny">${esc(FIELD_LABELS[r.field])}</div></td>
+            <td class="tiny">${r.exposed ? '<b>偽りと判明</b>：' : ''}${esc(describeValue(w, r.field, r.value))}</td>
+            <td class="tiny">${esc(SOURCE_LABELS[r.source.type])}${src ? `（${esc(displayName(src))}）` : ''}<br><span class="kt c${confidenceLabel(c)}">確度${confidenceLabel(c)}</span> ${esc(formatDate(r.acquired))}・${freshnessMonths(r, w.calendar)}か月前${r.corroborations ? `・裏付け${r.corroborations}` : ''}${r.contradictedBy.length ? '・<b style="color:var(--shu)">矛盾あり</b>' : ''}</td></tr>`;
+        }).join('') || '<tr><td colspan="3" class="muted">まだ情報がありません。</td></tr>'}
+        </tbody></table>
+        <p class="tiny">${f ? '' : '一族としての付き合いで知っていることは、人物を選ぶと表示されます。新しい順に40件まで。'}確度は情報源の信頼度・鮮度・裏付け・矛盾から算出する目安です。実際の真偽とは限りません。古い情報は消さずに残し、「○か月前」と表示します。</p>
+      </section>
+    </div>
+  </div>`;
+}
+
 function renderPolitics() {
   const w = state.world;
   const pid = w.player.personId;
@@ -468,14 +558,19 @@ function renderPolitics() {
   const mine = factionsOf(w, pid);
   const led = factionLedBy(w, pid);
   const followers = potentialFollowers(w, pid);
-  const allies = activeAlliances(w).filter((a) => !a.secret && (knows(w, pid, a.aId) || knows(w, pid, a.bId)));
+  const secretKnown = new Set();
+  for (const p of Object.values(w.persons)) {
+    const k = known(w, p.id, 'alliances');
+    for (const x of k?.value ?? []) if (x.secret) secretKnown.add([p.id, x.with].sort().join('|'));
+  }
+  const allies = activeAlliances(w).filter((a) => (w.devReveal || !a.secret || secretKnown.has([a.aId, a.bId].sort().join('|'))) && (knows(w, pid, a.aId) || knows(w, pid, a.bId)));
   const lord = campLeader(w, w.houses[w.persons[pid].houseId]?.stance);
   const recent = w.log.filter((l) => ['faction', 'npc'].includes(l.type)).slice(-12).reverse();
-  const keyNpcs = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && !p.fictional && p.id !== pid && knows(w, pid, p.id) && w.npcState?.[p.id]?.goals && (w.houses[p.houseId]?.headId === p.id || factionLedBy(w, p.id)));
+  const keyNpcs = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && !p.fictional && p.id !== pid && known(w, p.id, 'goals'));
   const lastLabel = { visit: '面会', gift: '贈答', ally: '同盟', break: '同盟破棄', speak_ill: '悪評', offer_marriage: '縁談の申し入れ', wait: '静観' };
 
   const inf = influence(w);
-  const sup = politicalSupport(w, pid);
+  const sup = w.devReveal ? politicalSupport(w, pid) : estimatedSupport(w);
   const dist = distrustSummary(w);
   const ap = appointer(w);
   const kd = kamakuraDono(w);
@@ -494,6 +589,7 @@ function renderPolitics() {
         <dl class="kv">
           <dt>支持</dt><dd>${sup.supporters.length}人 <span class="tiny">${sup.supporters.slice(0, 8).map((id) => esc(displayName(w.persons[id]))).join('・')}</span></dd>
           <dt>反発</dt><dd>${sup.opponents.length}人 <span class="tiny">${sup.opponents.slice(0, 8).map((id) => esc(displayName(w.persons[id]))).join('・')}</span></dd>
+          ${sup.unknown != null ? `<dt>本心不明</dt><dd>${sup.unknown}人 <span class="tiny">（情報を集めると見立てが立ちます）</span></dd>` : ''}
           <dt>恐れて従う</dt><dd>${sup.fearful.length}人 <span class="tiny">（恐怖による服従は、恨みと重なると離反・暗殺の危険になります）</span></dd>
         </dl>
         ${dist.houses.filter((h) => h.distrust >= 25 || h.fear >= 30).length ? `<div class="tiny" style="margin-top:.6rem">義時への不信が強い家</div><ul class="notices">${dist.houses.filter((h) => h.distrust >= 25 || h.fear >= 30).sort((a, b) => b.distrust - a.distrust).slice(0, 6).map((h) => `<li>${esc(h.name)}　<span class="tiny">不信 ${h.distrust}・恐怖 ${h.fear}</span></li>`).join('')}</ul>` : '<p class="tiny">目立った不信を抱く家はありません。</p>'}
@@ -523,7 +619,7 @@ function renderPolitics() {
             <dt>結束</dt><dd>${f.cohesion}</dd>
             ${f.rivalIds.length ? `<dt>対立</dt><dd>${f.rivalIds.map((id) => esc(factionName(w, w.factions.find((x) => x.id === id)))).join('、')}</dd>` : ''}
             ${isMember || isLeader ? `<dt>秘密の合意</dt><dd>${f.secretAgreements.length}件</dd>` : ''}
-            ${!isLeader ? `<dt>義時への意向</dt><dd>中心人物 ${willingness(w, f.leaderId, pid)}　<span class="tiny">（50以上で加入を受け入れる）</span></dd>` : ''}</dl>
+            ${!isLeader ? `<dt>中心人物の本心</dt><dd class="tiny">${esc(relSummary(w, f.leaderId, pid))}　（好意的なら加入を受け入れる）</dd>` : ''}</dl>
             <div style="margin-top:.4rem">${isLeader ? '' : isMember
               ? `<button class="btn btn-small" data-reserve-f="leave_faction" data-target="${f.id}" ${noAp ? 'disabled' : ''}>派閥を離れる</button>`
               : `<button class="btn btn-small" data-reserve-f="join_faction" data-target="${f.id}" ${noAp ? 'disabled' : ''}>加わる</button>`}</div></div>`;
@@ -534,14 +630,14 @@ function renderPolitics() {
       <section class="card"><div class="card-head"><h3>知られている同盟</h3></div>
         ${allies.length ? `<ul class="notices">${allies.map((a) => `<li>${personLink(a.aId)} ― ${personLink(a.bId)}　<span class="tiny">${esc(formatDate(a.since))}〜・${esc(a.terms)}</span></li>`).join('')}</ul>` : '<p class="muted">義時の知る同盟はありません。ひそかな同盟は表に出ません。</p>'}
       </section>
-      <section class="card"><div class="card-head"><h3>有力者の思惑</h3></div>
+      <section class="card"><div class="card-head"><h3>つかんでいる思惑</h3></div>
         <table class="list"><thead><tr><th>人物</th><th>目標</th><th>直近の動き</th></tr></thead><tbody>
         ${keyNpcs.map((p) => {
-          const st = w.npcState[p.id];
-          const last = st.last;
-          return `<tr><td>${personLink(p.id)}</td><td class="tiny">${esc(st.goals.map((g) => g.label).join('・'))}</td><td class="tiny">${last ? `${esc(lastLabel[last.type] ?? last.type)}${last.targetId ? `：${esc(displayName(w.persons[last.targetId]))}` : ''}` : '—'}</td></tr>`;
-        }).join('')}</tbody></table>
-        <p class="tiny">開発用の表示です。Phase 6（情報収集）以降は、密偵や噂で得た範囲だけが見えるようになります。</p>
+          const kg = known(w, p.id, 'goals');
+          const last = w.devReveal ? w.npcState?.[p.id]?.last : null;
+          return `<tr><td>${personLink(p.id)}</td><td class="tiny">${esc(describeValue(w, 'goals', kg.value))}<br>${knowTag(kg)}</td><td class="tiny">${last ? `${esc(lastLabel[last.type] ?? last.type)}${last.targetId ? `：${esc(displayName(w.persons[last.targetId]))}` : ''}` : '—'}</td></tr>`;
+        }).join('') || '<tr><td colspan="3" class="muted">まだ誰の思惑もつかめていません。面会・密偵・噂で探れます。</td></tr>'}</tbody></table>
+        <p class="tiny">義時がつかんだ範囲の思惑です（直近の動きは開発用表示のときのみ）。</p>
       </section>
       <section class="card"><div class="card-head"><h3>最近の人の動き</h3></div>${noticeList(recent)}</section>
     </div>
@@ -663,7 +759,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -710,6 +806,9 @@ function renderSaves() {
         <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
       </div>
     </section>
+    ${state.world ? `<section class="card"><h3>開発用の設定</h3>
+      <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" data-dev-reveal ${state.world.devReveal ? 'checked' : ''}> すべての情報を表示する（NPC の本心・目標・密約などを、集めた情報によらず表示。確認用）</label>
+      <p class="tiny">オンにしている間は、命令の判定も実際の値で行われます。この設定はセーブに保存されます。</p></section>` : ''}
     <section class="card"><h3>バージョン情報</h3>
       <dl class="kv"><dt>ゲーム</dt><dd>${esc(GAME_VERSION)}</dd><dt>セーブ形式</dt><dd>schema ${SCHEMA_VERSION}</dd>
       <dt>シナリオ</dt><dd>${esc(state.scenario.meta.title)}（${esc(state.scenario.meta.version)}）</dd>
@@ -761,9 +860,14 @@ function showPerson(id) {
         ${relationSection(w, p)}
       </div>
       <div>
-        <div class="section"><h4>能力 ${cert('D')}</h4>${statBars(p.stats, ABILITY_LABELS)}<p class="tiny">${esc(p.statsSource ?? '')}</p></div>
-        <div class="section"><h4>性格 ${cert('D')}</h4>${statBars(p.personality ?? {}, PERSONALITY_LABELS, 'personality')}
-          <p class="tiny">開発用の表示です。情報収集（Phase 6）実装後は、義時が知り得た範囲だけを表示します。</p></div>
+        ${(() => {
+          const me = id === w.player.personId;
+          const ks = me ? { value: p.stats, label: '自分', months: 0 } : known(w, id, 'stats');
+          const kp = me ? { value: p.personality, label: '自分', months: 0 } : known(w, id, 'personality');
+          return `<div class="section"><h4>能力 ${cert('D')} ${me ? '' : knowTag(ks)}</h4>${ks ? statBars(ks.value, ABILITY_LABELS) : '<p class="muted">よく知らない人物です。面会や密偵で分かることがあります。</p>'}<p class="tiny">${esc(p.statsSource ?? '')}</p></div>
+          <div class="section"><h4>性格 ${cert('D')} ${me ? '' : knowTag(kp)}</h4>${kp ? statBars(kp.value, PERSONALITY_LABELS, 'personality') : '<p class="muted">情報なし</p>'}
+          <p class="tiny">義時が見聞き・報告で得た範囲の見立てです（実際とずれていることがあります）。</p></div>`;
+        })()}
         ${p.behaviorNote ? `<div class="section"><h4>行動原理（ゲーム上の仮説）</h4><p style="margin:0">${esc(p.behaviorNote)}</p></div>` : ''}
         ${src.length ? `<div class="section"><h4>参考資料</h4><ul class="tiny" style="margin:0;padding-left:1.1rem">${src.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul></div>` : ''}
       </div>
@@ -776,24 +880,25 @@ function relationSection(w, p) {
   const vass = vassalsOf(w, p.id).map((a) => a.vassalId);
   const allegiance = `${lords.length ? `<dt>主君</dt><dd>${lords.map(personLink).join('、')}</dd>` : ''}${vass.length ? `<dt>家臣・被官</dt><dd>${vass.map(personLink).join('、')}</dd>` : ''}`;
   if (p.id === pid) return allegiance ? `<div class="section"><h4>主従</h4><dl class="kv">${allegiance}</dl></div>` : '';
-  const toMe = getRelation(w, p.id, pid);
+  const kd = knownDisposition(w, p.id);
+  const toMe = kd ? { ...kd.value, fear: '?', obligation: '?' } : null;
   const fromMe = getRelation(w, pid, p.id);
-  const mems = [...(p.memory ?? []).filter((m) => m.aboutId === pid), ...(w.persons[pid].memory ?? []).filter((m) => m.aboutId === p.id).map((m) => ({ ...m, mine: true }))]
+  const mems = [...(w.devReveal ? (p.memory ?? []).filter((m) => m.aboutId === pid) : []), ...(w.persons[pid].memory ?? []).filter((m) => m.aboutId === p.id).map((m) => ({ ...m, mine: true }))]
     .sort((a, b) => (a.date.year * 12 + a.date.month) - (b.date.year * 12 + b.date.month)).slice(-8).reverse();
-  const bars = (r) => `<div class="bars">${Object.entries(REL_LABELS).map(([k, l]) => `<div class="bar rel"><span>${l}</span><span class="track"><span class="fill" style="width:${r[k]}%"></span></span><span class="v">${r[k]}</span></div>`).join('')}</div>`;
+  const bars = (r) => `<div class="bars">${Object.entries(REL_LABELS).filter(([k]) => r[k] !== '?' && r[k] != null).map(([k, l]) => `<div class="bar rel"><span>${l}</span><span class="track"><span class="fill" style="width:${r[k]}%"></span></span><span class="v">${r[k]}</span></div>`).join('')}</div>`;
   const kin = kinshipLabel(w, pid, p.id);
   const st = w.npcState?.[p.id];
   const pf = factionsOf(w, p.id);
   const offs = officesHeld(w, p.id);
-  const extra = `${offs.length ? `<dt>役職</dt><dd>${offs.map((o) => esc(o.name)).join('・')}</dd>` : ''}${p.exiled ? '<dt>状態</dt><dd>追放中</dd>' : ''}${p.confined ? '<dt>状態</dt><dd>幽閉中</dd>' : ''}${pf.length ? `<dt>派閥</dt><dd>${pf.map((f) => esc(factionName(w, f))).join('、')}</dd>` : ''}${st?.goals ? `<dt>目標</dt><dd class="tiny">${esc(st.goals.map((g) => g.label).join('・'))}</dd>` : ''}`;
+  const extra = `${offs.length ? `<dt>役職</dt><dd>${offs.map((o) => esc(o.name)).join('・')}</dd>` : ''}${p.exiled ? '<dt>状態</dt><dd>追放中</dd>' : ''}${p.confined ? '<dt>状態</dt><dd>幽閉中</dd>' : ''}${pf.length ? `<dt>派閥</dt><dd>${pf.map((f) => esc(factionName(w, f))).join('、')}</dd>` : ''}${(() => { const kg = known(w, p.id, 'goals'); return kg ? `<dt>目標</dt><dd class="tiny">${esc(describeValue(w, 'goals', kg.value))} ${knowTag(kg)}</dd>` : ''; })()}${(() => { const ka = known(w, p.id, 'alliances'); return ka && ka.value.length ? `<dt>同盟・密約</dt><dd class="tiny">${esc(describeValue(w, 'alliances', ka.value))} ${knowTag(ka)}</dd>` : ''; })()}${(() => { const kp = known(w, p.id, 'plot'); return kp?.value ? `<dt>害意</dt><dd class="tiny"><b style="color:var(--shu)">義時への害意あり</b> ${knowTag(kp)}</dd>` : ''; })()}`;
   return `<div class="section"><h4>義時との関係</h4>
     <dl class="kv">${kin ? `<dt>続柄</dt><dd>義時の${esc(kin)}</dd>` : ''}${allegiance}${extra}</dl>
     <div class="detail-grid" style="gap:.8rem;margin-top:.5rem">
-      <div><div class="tiny">${esc(displayName(p))} → 義時${toMe.stored ? '' : '（基準値）'}</div>${bars(toMe)}</div>
+      <div><div class="tiny">${esc(displayName(p))} → 義時（見立て） ${knowTag(kd)}</div>${toMe ? bars(toMe) : '<p class="muted tiny">本心は分かりません。</p>'}</div>
       <div><div class="tiny">義時 → ${esc(displayName(p))}${fromMe.stored ? '' : '（基準値）'}</div>${bars(fromMe)}</div>
     </div>
     ${mems.length ? `<div class="tiny" style="margin-top:.6rem">記憶</div><ul class="tiny" style="margin:.2rem 0 0;padding-left:1.1rem">${mems.map((m) => `<li>${esc(formatDate(m.date))}　[${esc(MEMORY_LABELS[m.kind] ?? m.kind)}] ${esc(m.text)}${m.mine ? '（義時の記憶）' : ''}</li>`).join('')}</ul>` : ''}
-    <p class="tiny">関係値は開発用の表示です。Phase 6 以降は情報収集で得た範囲だけが見えるようになります。</p>
+    <p class="tiny">相手の本心は、面会・家臣の報告・密偵・噂などで得た見立てです。情報は時がたつほど当てにならなくなります。</p>
   </div>`;
 }
 
@@ -813,7 +918,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
+  const important = notices.filter((n) => ['intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -1067,7 +1172,21 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('change', (ev) => {
   const el = ev.target;
-  if (el.matches('[data-land-filter]')) {
+  if (el.matches('[data-intel-filter]')) {
+    state.intelFilter = el.value;
+    render();
+  } else if (el.matches('[data-role]')) {
+    try {
+      setRetainerRole(state.world, el.dataset.role, el.value);
+      toast('役目を改めました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    render();
+  } else if (el.matches('[data-dev-reveal]')) {
+    state.world.devReveal = el.checked;
+    render();
+  } else if (el.matches('[data-land-filter]')) {
     state.landFilter = el.value;
     render();
   } else if (el.matches('[data-tl]')) {

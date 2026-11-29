@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
@@ -8,6 +8,7 @@
     "js/engine/economy.js",
     "js/engine/factions.js",
     "js/engine/houses.js",
+    "js/engine/intel.js",
     "js/engine/marriage.js",
     "js/engine/migration.js",
     "js/engine/monthly.js",

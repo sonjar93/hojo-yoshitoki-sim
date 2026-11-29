@@ -6,6 +6,7 @@ import { createRandomState, seedFrom } from './rng.js';
 import { activationMonth, ageAt } from './persons.js';
 import { instantiateOffices } from './politics.js';
 import { instantiateLand } from './economy.js';
+import { seedKnowledge } from './intel.js';
 
 export function deepClone(v) {
   return typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
@@ -164,6 +165,9 @@ export function createWorld(scenario, opts = {}) {
   }
   instantiateOffices(scenario, start, world);
   instantiateLand(scenario, start, world);
+  world.info = [];
+  world.devReveal = false;
+  seedKnowledge(world, start);
   world.scenarioMarriages = deepClone((scenario.marriages ?? []).filter((m) => m.start && compareMonth(m.start, start) > 0));
 
   addLog(world, start, 'system', meta.openingText ?? 'ゲームを開始しました。', [meta.playerPersonId]);

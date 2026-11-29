@@ -260,3 +260,10 @@ ul.tree li { margin: .25rem 0; font-size: .92rem; }
 .tag.office { background: #dfe7d8; color: var(--matsu); }
 .notices li.land { border-left-color: #8a6d3b; }
 .tag.land { background: #ece1cb; color: #6d5326; }
+.kt { display: inline-block; font-size: .7rem; padding: 0 .4rem; border-radius: 2px; background: var(--washi-2); color: var(--sumi-2); white-space: nowrap; }
+.kt.c高 { background: #dfe7d8; color: var(--matsu); }
+.kt.c中 { background: #dde5ec; color: var(--ai); }
+.kt.c低 { background: #f3e3d0; color: #8a5a1a; }
+.kt.dev { background: var(--sumi); color: var(--washi); }
+.notices li.intel { border-left-color: var(--ai); }
+.tag.intel { background: #dde5ec; color: var(--ai); }

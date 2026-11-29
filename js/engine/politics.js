@@ -22,6 +22,7 @@ import { activeFactions, alliancesOf, factionLedBy, factionsOf, campLeader } fro
 import { knows } from './npc.js';
 import { deepClone } from './world.js';
 import { confiscateHolder, holdingsOf, annualIncomeOf } from './economy.js';
+import { infoLevelAbout, known } from './intel.js';
 
 export const LEVELS = [
   { level: 1, label: '一御家人', scope: '個人交渉、家臣獲得、私的な贈答' },
@@ -302,11 +303,10 @@ export const COMMANDS = {
 };
 
 function infoAccuracy(w, pid, tid) {
-  if (!knows(w, pid, tid)) return { level: 'なし', ok: false };
-  const stored = w.relationships?.[`${pid}>${tid}`] || w.relationships?.[`${tid}>${pid}`];
-  const mem = (w.persons[pid].memory ?? []).some((m) => m.aboutId === tid);
-  if (stored || mem || bloodRelation(w, pid, tid)) return { level: '高', ok: true };
-  return { level: '中', ok: true };
+  if (pid !== w.player.personId) return knows(w, pid, tid) ? { level: '中', ok: true } : { level: 'なし', ok: false };
+  // 義時が集めた情報の確度と鮮度（仕様書 10章）
+  const lv = infoLevelAbout(w, tid);
+  return { level: lv.level, ok: lv.level !== 'なし', score: lv.score };
 }
 
 function isShogunFamily(w, tid) {
@@ -339,8 +339,8 @@ export function judgeCommand(w, actionId, targetId, actorId = w.player.personId)
   const offs = officesHeld(w, actorId).map((o) => o.name);
   f('authority', '①正式な権限', hasAuth, hasAuth ? `${offs.join('・') || '裁可者'}の権限で行える` : def.covertOnly ? '正式な手続きでは行えない' : `${def.name}を命じる権限がない`);
 
-  const sup = actionSupport(w, actorId, targetId);
-  f('support', '②政治的支持', sup.for >= sup.against, `賛成とみられる者 ${sup.for}・反対とみられる者 ${sup.against}`);
+  const sup = actorId === w.player.personId && !w.devReveal ? estimatedActionSupport(w, actorId, targetId) : actionSupport(w, actorId, targetId);
+  f('support', '②政治的支持', sup.for >= sup.against, `賛成とみられる者 ${sup.for}・反対とみられる者 ${sup.against}${sup.unknown != null ? `・本心の分からない者 ${sup.unknown}（義時の見立て）` : ''}`);
 
   const ms = militaryStrength(w, actorId);
   const ts = militaryStrength(w, targetId);
@@ -383,7 +383,7 @@ export function judgeCommand(w, actionId, targetId, actorId = w.player.personId)
   // 判定
   if (def.covertOnly) {
     if (national || isShogunFamily(w, targetId)) return { mode: 'impossible', factors, reason: reactionText };
-    if (!info.ok) return { mode: 'impossible', factors, reason: '相手の動静がわからない' };
+    if (!info.ok || info.level === '低') return { mode: 'impossible', factors, reason: '相手の動静（所在・警護）が十分にわかっていない（情報の確度「中」以上が必要）' };
     if (!exOk) return { mode: 'impossible', factors, reason: '実行を任せられる忠実な被官がいない' };
     if (wealth < def.cost) return { mode: 'impossible', factors, reason: '資金が足りない' };
     return { mode: 'covert', factors, reason: '非公式工作として試みる（発覚の危険あり）', executorId: ex.id };
@@ -399,6 +399,29 @@ export function judgeCommand(w, actionId, targetId, actorId = w.player.personId)
     return { mode: 'proposal', factors, reason: `${displayName(w.persons[ap])}への提案に留まる（裁可は相手次第）` };
   }
   return { mode: 'impossible', factors, reason: lvl < 2 ? '影響力が足りず、提案する立場にもない（第2段階以上が必要）' : '提案する相手がいない' };
+}
+
+/** 義時の見立てによる賛否（集めた情報にもとづく。本心の分からない者は数えない） */
+export function estimatedActionSupport(w, actorId, targetId) {
+  let pro = 0;
+  let con = 0;
+  let unknown = 0;
+  for (const n of Object.values(w.persons)) {
+    if (n.status !== 'alive' || !n.adult || n.fictional || isRestrained(n) || n.id === actorId || n.id === targetId) continue;
+    if (stanceOf(w, n.id) !== stanceOf(w, actorId)) continue;
+    if (!knows(w, n.id, actorId) && !knows(w, n.id, targetId)) continue;
+    const k = known(w, n.id, 'disposition');
+    if (!k || k.confidence < 15) {
+      unknown++;
+      continue;
+    }
+    const v = k.value;
+    const toMe = v.affection * 0.45 + v.trust * 0.3 - v.wariness * 0.25 - v.grudge * 0.6 + 10;
+    const toT = getRelation(w, n.id, targetId).affection * 0.45 + 15; // 相手への感情はおおまかな推測
+    if (toMe - toT >= 10) pro++;
+    else if (toMe - toT <= -10) con++;
+  }
+  return { for: pro, against: con, unknown };
 }
 
 /** 処分への賛否：義時と相手のどちらに好意的か */
@@ -432,7 +455,14 @@ function evidenceAgainst(w, judgeId, targetId) {
 export function decideProposal(w, actionId, actorId, targetId) {
   const ap = appointer(w);
   const sup = actionSupport(w, actorId, targetId);
+  // 義時が示す証拠：相手の害意についての情報（偽りでも、裁可者がそれを信じれば通る）
+  let shown = 0;
+  if (actorId === w.player.personId) {
+    const k = known(w, targetId, 'plot');
+    if (k?.value) shown = Math.min(25, k.confidence * 0.35);
+  }
   const score =
+    shown +
     willingness(w, ap, actorId) * 0.5 -
     willingness(w, ap, targetId) * 0.5 +
     (sup.for - sup.against) * 3 +

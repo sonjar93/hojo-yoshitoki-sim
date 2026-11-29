@@ -7,6 +7,7 @@ import { SCHEMA_VERSION } from './constants.js';
 import { applyScenarioStructures, deepClone, instantiatePerson } from './world.js';
 import { instantiateOffices } from './politics.js';
 import { instantiateLand } from './economy.js';
+import { seedKnowledge } from './intel.js';
 import { compareMonth } from './calendar.js';
 
 const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
@@ -165,11 +166,23 @@ function migrate4to5(w, ctx = {}) {
   return w;
 }
 
+/** schema 5 → 6：情報レコード・被官の役目（Phase 6） */
+function migrate5to6(w) {
+  if (!w.info) {
+    w.info = [];
+    seedKnowledge(w, w.calendar);
+  }
+  w.devReveal ??= false;
+  for (const a of w.allegiances ?? []) if (a.kind === 'personal' && a.lordId === w.player.personId) a.role ??= 'report';
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
   3: migrate3to4,
   4: migrate4to5,
+  5: migrate5to6,
 };
 
 export class MigrationError extends Error {}
@@ -220,6 +233,7 @@ export function normalizeWorld(w) {
   w.estates ??= {};
   w.landRights ??= [];
   w.bakufu ??= { treasury: 0 };
+  w.info ??= [];
   for (const p of Object.values(w.persons ?? {})) {
     p.exp ??= {};
     p.memory ??= [];

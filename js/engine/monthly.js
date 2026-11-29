@@ -11,6 +11,7 @@ import { runNpcs, checkDefections } from './npc.js';
 import { updateFactions } from './factions.js';
 import { establishOffices, releaseConfined, appointer } from './politics.js';
 import { runEconomy, annualRewards } from './economy.js';
+import { runInformation } from './intel.js';
 import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
@@ -27,7 +28,7 @@ export const STEPS = [
   { id: 'snapshot', name: '月初セーブ' },
   { id: 'lifecycle', name: '年齢・出生・成長・成人・死亡判定' },
   { id: 'economy', name: '収入・支出・所領・治安・凶作' },
-  { id: 'information', name: '情報処理（Phase 6で実装）' },
+  { id: 'information', name: '情報の取得・風聞・偽情報の露見' },
   { id: 'npc', name: 'NPCの意思決定・派閥・離反' },
   { id: 'playerActions', name: 'プレイヤー行動の実行' },
   { id: 'military', name: '軍事処理（Phase 7で実装）' },
@@ -72,7 +73,7 @@ export function advanceMonth(world, opts = {}) {
       annualRewards(w, ctx.date, n, ap);
       w.player.ledger = [...(w.player.ledger ?? []), { date: { ...ctx.date }, items }].slice(-12);
     },
-    information: () => {},
+    information: () => runInformation(w, ctx.date, (text, ids) => notice(w, ctx, 'intel', text, ids ?? [])),
     npc: () => {
       driftRelationships(w, ctx.date);
       const n = (text, ids, type) => notice(w, ctx, type ?? 'npc', text, ids ?? []);

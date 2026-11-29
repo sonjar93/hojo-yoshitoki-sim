@@ -36,6 +36,7 @@ import {
 } from './politics.js';
 import { formAlliance, allianceBetween } from './factions.js';
 import { bakufuPool, contestableEstates, grantJitou, inspectableEstates, resolveLawsuit } from './economy.js';
+import { learnFromMeeting, runSpyMission, gatherRumors, detectMeetings, spreadFalseRumor, pickRetainer, retainersWithRole, ROLE_LABELS } from './intel.js';
 
 /** 個人の被官の上限：基本3人、影響力の段階と屋敷で増える */
 export function retainerCap(w) {
@@ -148,6 +149,22 @@ export const ACTIONS = {
     id: 'build_residence', category: 'land', name: '鎌倉に屋敷を構える', cost: 50,
     description: '鎌倉に屋敷を構える（50貫）。被官を2人多く置け、警護が厚くなり、密談がしやすくなる。',
   },
+  spy: {
+    id: 'spy', category: 'intel', name: '密偵を放つ', target: 'person', cost: 10,
+    description: '被官を密偵として送り、相手の本心・目標・派閥・密約・害意を探る（10貫）。見つかれば警戒される。',
+  },
+  gather_rumors: {
+    id: 'gather_rumors', category: 'intel', name: '噂を集める', cost: 5,
+    description: '商人・僧侶・旅人から諸国の噂を集める（5貫）。遠方のことも分かるが、誤りや偽りが混じる。',
+  },
+  detect_meetings: {
+    id: 'detect_meetings', category: 'intel', name: '密談を探る',
+    description: '被官にひそかな同盟（密約）や、二つの派閥に通じる者を探らせる。誤報もある。',
+  },
+  spread_rumor: {
+    id: 'spread_rumor', category: 'intel', name: '偽情報を流す', target: 'person', cost: 5,
+    description: '相手について不穏な噂を流し、周囲と裁可者の警戒を強める（5貫）。露見すれば義時の信用が傷つく。',
+  },
   guard: {
     id: 'guard', category: 'politics', name: '身辺を固める', cost: 10,
     description: '半年のあいだ警護を厚くし、暗殺の危険を減らす（10貫）。',
@@ -219,7 +236,7 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
     if (t.id === pid) return '自分自身は選べません。';
     if (!t.adult) return '幼少の人物とは交渉できません。';
     if (r.actionId === 'visit') {
-      if (!inBando(w, t.id) || !inBando(w, pid)) return '遠方のため面会できません（坂東にいる人物のみ）。';
+      if ((!inBando(w, t.id) || !inBando(w, pid)) && !retainersWithRole(w, 'envoy').length) return '遠方のため面会できません（坂東にいる人物のみ。役目「使者」の被官がいれば使者を送れます）。';
       if (isHostileStance(stanceOf(w, pid), stanceOf(w, t.id))) return '敵対する陣営の人物とは面会できません。';
     }
   }
@@ -265,6 +282,7 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
   }
   if (r.actionId === 'oath' && allianceBetween(w, pid, r.targetId)) return '既に誓約・同盟を結んでいます。';
   if (r.actionId === 'reconcile' && getRelation(w, r.targetId, pid).grudge <= 0 && getRelation(w, r.targetId, pid).wariness <= 30) return '相手は義時を恨んでいません。';
+  if (['spy', 'detect_meetings'].includes(r.actionId) && !pickRetainer(w, 'spy')) return '被官がいなければ行えません（被官を召し抱えてください）。';
   if (r.actionId === 'join_faction') {
     const f = activeFactions(w).find((x) => x.id === r.targetId);
     if (!f) return '派閥がありません。';
@@ -395,8 +413,10 @@ export function executeAction(w, entry, date) {
       const base = (2 + (p.stats.negotiation ?? 35) / 25 + nextRandom(w.random) * 3) * coop;
       const aff = Math.max(1, Math.round(base / (1 + recent)));
       const tr = Math.max(0, Math.round((1 + nextRandom(w.random) * 2) / (1 + recent)));
-      addMemory(w, t.id, p.id, 'met', `${me}が訪ねてきた`, date, { affection: aff, trust: tr });
+      const remote = !inBando(w, t.id) || !inBando(w, p.id);
+      addMemory(w, t.id, p.id, 'met', `${me}が${remote ? '使者を送ってきた' : '訪ねてきた'}`, date, { affection: remote ? Math.ceil(aff / 2) : aff, trust: tr });
       addMemory(w, p.id, t.id, 'met', `${displayName(t)}を訪ねた`, date, { affection: 1 });
+      learnFromMeeting(w, t.id, date);
       const ups = grow(w, p, { negotiation: 15 }, factor);
       return [{ text: `${me}は${displayName(t)}を訪ね、語らった（好意+${aff}・信頼+${tr}）。${ups.length ? upsText(ups) : ''}`, ids: [t.id] }];
     }
@@ -511,6 +531,17 @@ export function executeAction(w, entry, date) {
       w.player.residence = { regionId: 'region_sagami_kamakura', since: { year: date.year, month: date.month } };
       return [{ text: `${me}は鎌倉に屋敷を構えた。`, ids: [] }];
     }
+    case 'spy':
+      w.player.wealth -= cost;
+      return runSpyMission(w, r.targetId, date);
+    case 'gather_rumors':
+      w.player.wealth -= cost;
+      return gatherRumors(w, date);
+    case 'detect_meetings':
+      return detectMeetings(w, date);
+    case 'spread_rumor':
+      w.player.wealth -= cost;
+      return spreadFalseRumor(w, r.targetId, date, appointer(w));
     case 'guard': {
       w.player.wealth -= cost;
       w.player.guardUntil = toIndex(date) + 6;
@@ -649,7 +680,7 @@ export function createRetainer(w, lord, date) {
   w.allegiances ??= [];
   w.allegiances.push({
     id: `alleg_${w.allegianceSeq}`, vassalId: id, lordId: lord.id, kind: 'personal',
-    since: { year: date.year, month: date.month }, role: null, end: null,
+    since: { year: date.year, month: date.month }, role: 'report', end: null,
   });
   // 義時個人への忠誠と、北条家当主への忠誠を別々に持つ（仕様書 4-4）
   setRelation(w, id, lord.id, { affection: 55, trust: 50, loyalty: randomInt(w.random, 55, 70) }, date);
@@ -725,4 +756,12 @@ export function processOffers(w, date) {
     }
   }
   return out;
+}
+
+/** 被官に役目を与える（行動可能数を使わない） */
+export function setRetainerRole(w, vassalId, role) {
+  if (!ROLE_LABELS[role]) throw new Error('役目が不正です。');
+  const a = vassalsOf(w, w.player.personId, 'personal').find((x) => x.vassalId === vassalId);
+  if (!a) throw new Error('義時の被官ではありません。');
+  a.role = role;
 }

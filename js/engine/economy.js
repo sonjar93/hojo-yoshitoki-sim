@@ -161,7 +161,11 @@ export function bakufuPool(w) {
 function collectRate(w, r, apId) {
   const pid = holderPerson(w, r.holderType, r.holderId, apId);
   const admin = pid ? w.persons[pid]?.stats?.administration ?? 40 : 60;
-  return Math.min(1, 0.6 + admin / 250);
+  // 義時個人の所領は、役目「家政」の被官がいれば取り立てがよくなる
+  const steward = r.holderType === 'person' && r.holderId === w.player.personId
+    ? (w.allegiances ?? []).filter((a) => !a.end && a.lordId === w.player.personId && a.role === 'steward').length * 0.08
+    : 0;
+  return Math.min(1, 0.6 + admin / 250 + steward);
 }
 
 /** 1か月分の収入の配分。戻り値 [{ right, amount }] と、押領分 */

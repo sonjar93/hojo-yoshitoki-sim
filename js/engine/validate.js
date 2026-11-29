@@ -68,6 +68,9 @@ export function validateWorld(w) {
     if (r.holderType === 'house' && !w.houses[r.holderId]) errors.push(`権利 ${r.id} の家が存在しない`);
     if (r.holderType === 'person' && !w.persons[r.holderId]) errors.push(`権利 ${r.id} の人物が存在しない`);
   }
+  for (const r of w.info ?? []) {
+    if (!w.persons[r.subjectId]) errors.push(`情報 ${r.id} の対象が存在しない`);
+  }
   for (const r of w.player?.reservedActions ?? []) {
     if (typeof r !== 'object' || !r.actionId) errors.push('予定行動の形式が不正です');
   }

@@ -21,6 +21,8 @@ import { candidateActions, updateGoals, executeNpcAction } from '../js/engine/np
 import { validateWorld } from '../js/engine/validate.js';
 
 const Y = 'person_hojo_yoshitoki';
+/** Phase 4・5 の判定を検証するため、情報の制限（Phase 6）を外す */
+const reveal = (w) => { w.devReveal = true; return w; };
 const step = (w) => advanceMonth(w, { expectedMonthKey: monthKey(w.calendar) });
 const sink = () => {};
 
@@ -52,7 +54,7 @@ test('⑧ 権限なしで全国規模の追討（平家・朝廷方）は命じ�
 });
 
 test('権限不足 → 提案に留まる／影響力不足 → 不可能、を区別する', async () => {
-  const w = advanceTo(await newWorld(), 1185, 1).world;
+  const w = reveal(advanceTo(await newWorld(), 1185, 1).world);
   w.player.wealth = 100;
   const T = 'person_kajiwara_kagetoki';
   // 第1段階：提案もできない
@@ -68,7 +70,7 @@ test('権限不足 → 提案に留まる／影響力不足 → 不可能、を�
 });
 
 test('職権・支持・鎌倉殿の意向がそろえば命令として実行できる。支持が足りなければ提案に留まる', async () => {
-  const w = makeShikken(advanceTo(await newWorld(), 1205, 1).world);
+  const w = makeShikken(reveal(advanceTo(await newWorld(), 1205, 1).world));
   const T = 'person_hatakeyama_shigetada';
   const ap = appointer(w);
   setRelation(w, ap, Y, { affection: 80, trust: 80 }, w.calendar);
@@ -90,12 +92,12 @@ test('職権・支持・鎌倉殿の意向がそろえば命令として実行�
 });
 
 test('将軍家への露骨な介入は許されない', async () => {
-  const w = makeShikken(advanceTo(await newWorld(), 1205, 1).world);
+  const w = makeShikken(reveal(advanceTo(await newWorld(), 1205, 1).world));
   assert.equal(judgeCommand(w, 'exile', 'person_minamoto_sanetomo').mode, 'impossible');
 });
 
 test('追放：役職を失い、派閥から外れ、動けなくなる。一族は義時を恨み、周囲は警戒する', async () => {
-  let w = makeShikken(advanceTo(await newWorld(), 1205, 1).world);
+  let w = makeShikken(reveal(advanceTo(await newWorld(), 1205, 1).world));
   const T = 'person_wada_yoshimori';
   const ap = appointer(w);
   setRelation(w, ap, Y, { affection: 90, trust: 90 }, w.calendar);
@@ -114,7 +116,7 @@ test('追放：役職を失い、派閥から外れ、動けなくなる。一�
 });
 
 test('粛清が続くほど、周囲の警戒と恐怖は大きくなる（不信の蓄積）', async () => {
-  const w = makeShikken(advanceTo(await newWorld(), 1205, 1).world);
+  const w = makeShikken(reveal(advanceTo(await newWorld(), 1205, 1).world));
   const W = 'person_chiba_tsunetane' in w.persons && w.persons.person_chiba_tsunetane.status === 'alive' ? 'person_chiba_tsunetane' : 'person_miura_yoshimura';
   const r0 = getRelation(w, 'person_oe_hiromoto', Y);
   recordPurge(w, Y, 'person_hojo_tokifusa', 'exile', w.calendar);
@@ -128,7 +130,7 @@ test('粛清が続くほど、周囲の警戒と恐怖は大きくなる（不�
 });
 
 test('提案は裁可者が判断する：裁可者の意向が相手寄りなら退けられ、進言は相手に漏れる', async () => {
-  const w = advanceTo(await newWorld(), 1190, 1).world;
+  const w = reveal(advanceTo(await newWorld(), 1190, 1).world);
   w.houses.house_hojo_main.headId = Y;
   w.player.wealth = 100;
   for (const id of ['person_miura_yoshizumi', 'person_wada_yoshimori', 'person_chiba_tsunetane', 'person_adachi_morinaga']) setRelation(w, id, Y, { affection: 80, trust: 70 }, w.calendar);
@@ -144,7 +146,7 @@ test('提案は裁可者が判断する：裁可者の意向が相手寄りな�
 });
 
 test('暗殺は非公式工作。忠実な被官がいなければ不可能、発覚すれば裁可者の信任を失う', async () => {
-  const w = advanceTo(await newWorld(77), 1190, 1).world;
+  const w = reveal(advanceTo(await newWorld(77), 1190, 1).world);
   w.player.wealth = 100;
   const T = 'person_kajiwara_kagetoki';
   assert.equal(judgeCommand(w, 'assassinate', T).mode, 'impossible');
@@ -168,7 +170,7 @@ test('暗殺は非公式工作。忠実な被官がいなければ不可能、�
 });
 
 test('影響力が高まった義時に強い恨みを持つ者は、暗殺を企てる（噂・露見・身辺警護）', async () => {
-  let w = makeShikken(advanceTo(await newWorld(5), 1205, 1).world);
+  let w = makeShikken(reveal(advanceTo(await newWorld(5), 1205, 1).world));
   const P = 'person_miura_yoshimura';
   setRelation(w, P, Y, { grudge: 90, affection: 0, fear: 0 }, w.calendar);
   w.persons[P].personality.riskTolerance = 80;
@@ -183,7 +185,7 @@ test('影響力が高まった義時に強い恨みを持つ者は、暗殺を�
 });
 
 test('出仕で功績を積み、恩賞を願い出られる。功績が足りなければ不興を買う', async () => {
-  let w = advanceTo(await newWorld(3), 1186, 1).world;
+  let w = reveal(advanceTo(await newWorld(3), 1186, 1).world);
   const ap = appointer(w);
   reserveAction(w, 'request_reward');
   w = step(w).world;
@@ -202,7 +204,7 @@ test('出仕で功績を積み、恩賞を願い出られる。功績が足り�
 });
 
 test('推挙した人物が空席の役職に任じられやすくなり、推挙された者は恩義を感じる', async () => {
-  let w = advanceTo(await newWorld(), 1184, 9).world;
+  let w = reveal(advanceTo(await newWorld(), 1184, 9).world);
   w.houses.house_hojo_main.headId = Y; // 推挙には第2段階以上
   setRelation(w, appointer(w), Y, { trust: 90, affection: 80 }, w.calendar);
   for (const id of ['person_miura_yoshizumi', 'person_chiba_tsunetane', 'person_adachi_morinaga']) setRelation(w, id, Y, { affection: 80, trust: 70 }, w.calendar);
@@ -218,7 +220,7 @@ test('推挙した人物が空席の役職に任じられやすくなり、推�
 });
 
 test('人事は史実を基準に行われる（侍所別当＝和田義盛、公文所別当＝大江広元、執権＝北条時政）', async () => {
-  const w = advanceTo(await newWorld(), 1203, 10).world;
+  const w = reveal(advanceTo(await newWorld(), 1203, 10).world);
   const first = (o) => w.offices[o].history[0]?.personId;
   assert.equal(first('office_samurai_betto'), 'person_wada_yoshimori');
   assert.equal(first('office_kumonjo_betto'), 'person_oe_hiromoto');
@@ -228,7 +230,7 @@ test('人事は史実を基準に行われる（侍所別当＝和田義盛、�
 });
 
 test('支持を約束した者は政治的支持に数えられる', async () => {
-  let w = advanceTo(await newWorld(), 1181, 1).world;
+  let w = reveal(advanceTo(await newWorld(), 1181, 1).world);
   const T = 'person_chiba_tsunetane';
   setRelation(w, T, Y, { affection: 70, trust: 60 }, w.calendar);
   reserveAction(w, 'request_support', { targetId: T });

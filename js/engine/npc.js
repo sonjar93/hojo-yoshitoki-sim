@@ -39,6 +39,7 @@ import {
 } from './factions.js';
 import { proposalBlocker } from './marriage.js';
 import { influence, isRestrained, appointer, kamakuraDono } from './politics.js';
+import { addInfo, informantReport, retainersWithRole } from './intel.js';
 
 const NPC_LOG_MAX = 150;
 
@@ -211,6 +212,17 @@ export function candidateActions(w, npcId, date) {
     out.push({ type: 'plot', targetId: pid, value: rp.grudge * 0.5 + ((pers.riskTolerance ?? 50) - 50) * 0.3 - rp.fear * 0.2, why: '義時の排除' });
   }
 
+  // 義時への告げ口：義時に好意的で、ある人物を恨む者は「あの者に害意あり」と吹き込む（偽りのこともある）
+  if (knows(w, npcId, pid) && willingness(w, npcId, pid) >= 50) {
+    for (const [key, r] of Object.entries(w.relationships ?? {})) {
+      if (!key.startsWith(`${npcId}>`) || r.grudge < 40) continue;
+      const t = key.split('>')[1];
+      if (t === pid || w.persons[t]?.status !== 'alive') continue;
+      if ((w.npcState?.[npcId]?.whispered ?? {})[t]) continue;
+      out.push({ type: 'whisper', targetId: t, value: r.grudge * 0.3 + (willingness(w, npcId, pid) - 50) * 0.2 - (pers.honor ?? 50) * 0.1, why: '告げ口' });
+    }
+  }
+
   // 義時への縁談の持ちかけ：当主で、義時が独身で、義時を知り、声望を評価している
   if (
     knows(w, npcId, pid) &&
@@ -332,8 +344,19 @@ export function executeNpcAction(w, npcId, act, date, notify) {
         }
       }
       const text = t.id === pid ? `${name}が${tn}の悪評を広めているという噂があります。` : `${name}が${tn}を悪く言っているという噂がある。`;
-      if (t.id === pid) notify(text, [npcId, ...heard]);
+      if (t.id === pid) {
+        notify(text, [npcId, ...heard]);
+        const r0 = getRelation(w, npcId, pid);
+        addInfo(w, { subjectId: npcId, field: 'disposition', value: { affection: r0.affection, trust: r0.trust, wariness: r0.wariness, grudge: r0.grudge, loyalty: r0.loyalty }, source: { type: 'rumor' }, reliability: 35, accuracy: 70 }, date);
+      }
       else npcLog(w, date, text, ids, vis, notify);
+      return;
+    }
+    case 'whisper': {
+      const st = w.npcState[npcId];
+      st.whispered = { ...(st.whispered ?? {}), [act.targetId]: true };
+      informantReport(w, npcId, act.targetId, date);
+      notify(`${name}がひそかに「${tn}には${displayName(w.persons[pid])}への害意がある」と告げてきました。真偽は分かりません。`, [npcId, act.targetId], 'npc');
       return;
     }
     case 'plot': {
@@ -344,10 +367,11 @@ export function executeNpcAction(w, npcId, act, date, notify) {
       if (nextRandom(w.random) < hearChance) {
         notify(`噂：${name}が${displayName(w.persons[pid])}に害意を抱き、ひそかに人を集めているといいます。`, [npcId], 'npc');
         st.plot.rumored = true;
+        addInfo(w, { subjectId: npcId, field: 'plot', value: true, source: { type: 'rumor' }, reliability: 40, accuracy: 70 }, date);
       }
       if (st.plot.progress >= 3) {
         const guarded = (w.player.guardUntil ?? -1) > toIndex(date);
-        const pSuccess = Math.max(0.03, 0.25 - (guarded ? 0.15 : 0) - retainers * 0.03 - (w.player.residence ? 0.05 : 0));
+        const pSuccess = Math.max(0.03, 0.25 - (guarded ? 0.15 : 0) - retainers * 0.03 - (w.player.residence ? 0.05 : 0) - retainersWithRole(w, 'guard').length * 0.05);
         if (nextRandom(w.random) < pSuccess) {
           w.pendingKills ??= [];
           w.pendingKills.push({ personId: pid, death: { kind: 'assassination', cause: `${name}の手の者に襲われる`, historical: false } });

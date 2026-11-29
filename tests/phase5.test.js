@@ -22,6 +22,8 @@ import { setRelation, addMemory } from '../js/engine/relations.js';
 import { validateWorld } from '../js/engine/validate.js';
 
 const Y = 'person_hojo_yoshitoki';
+/** Phase 4・5 の判定を検証するため、情報の制限（Phase 6）を外す */
+const reveal = (w) => { w.devReveal = true; return w; };
 const step = (w) => advanceMonth(w, { expectedMonthKey: monthKey(w.calendar) });
 const sink = () => {};
 const OCT = { year: 1181, month: 10 }; // 年貢の月
@@ -41,7 +43,7 @@ test('土地は国→郡・地域→荘園・郷の階層で、家単位の一�
 });
 
 test('本所の取り分は現地の武士には入らない', async () => {
-  const w = advanceTo(await newWorld(), 1180, 9).world; // 大庭景親はまだ存命
+  const w = reveal(advanceTo(await newWorld(), 1180, 9).world); // 大庭景親はまだ存命
   const res = estateIncome(w, w.estates.estate_sagami_oba, OCT);
   const honjo = res.find((x) => x.right.kind === 'honjo');
   const local = res.filter((x) => x.right.holderId === 'house_oba').reduce((s, x) => s + x.amount, 0);
@@ -101,7 +103,7 @@ test('義時の手当は、当主（時政）の義時への信頼で変わる',
 });
 
 test('滅んだ敵対勢力の所領は没収され（没官領）、恩賞として与えられる', async () => {
-  const w = advanceTo(await newWorld(), 1180, 11).world;
+  const w = reveal(advanceTo(await newWorld(), 1180, 11).world);
   // 大庭景親（1180年10月に斬首）の大庭御厨は幕府の預かり
   assert.ok(rightsOf(w, 'estate_sagami_oba').some((r) => r.holderType === 'bakufu'));
   assert.ok(rightsOf(w, 'estate_sagami_oba').some((r) => r.kind === 'honjo'), '本所の権利は残る');
@@ -112,12 +114,12 @@ test('滅んだ敵対勢力の所領は没収され（没官領）、恩賞と�
 });
 
 test('病死で後継者が未登録なだけの源氏方の家は、所領を失わない', async () => {
-  const w = advanceTo(await newWorld(), 1201, 6).world; // 千葉常胤は1201年3月に病死
+  const w = reveal(advanceTo(await newWorld(), 1201, 6).world); // 千葉常胤は1201年3月に病死
   assert.ok(holdingsOf(w, 'house', 'house_chiba').some((r) => r.kind === 'effective'));
 });
 
 test('平家没官領は1184年に幕府のものになる', async () => {
-  const before = advanceTo(await newWorld(), 1184, 2).world;
+  const before = reveal(advanceTo(await newWorld(), 1184, 2).world);
   assert.ok(!before.estates.estate_mokkan_1);
   const after = advanceTo(before, 1184, 3).world;
   assert.ok(after.estates.estate_mokkan_1);
@@ -125,7 +127,7 @@ test('平家没官領は1184年に幕府のものになる', async () => {
 });
 
 test('訴訟：権利の確度と裁く者の意向で、現地の支配を取り戻せる', async () => {
-  let w = advanceTo(await newWorld(), 1185, 1).world;
+  let w = reveal(advanceTo(await newWorld(), 1185, 1).world);
   const e = 'estate_sagami_wada';
   w.landRights.push({ id: 'right_t', estateId: e, kind: 'jitou', holderType: 'person', holderId: Y, certainty: 'A', note: '', since: w.calendar, end: null });
   const judge = w.offices.office_monchujo_shitsuji.holderId;
@@ -138,7 +140,7 @@ test('訴訟：権利の確度と裁く者の意向で、現地の支配を取�
 });
 
 test('所領没収は実行判定を経て行われ、没収地は幕府の預かりになる', async () => {
-  const w = advanceTo(await newWorld(), 1205, 1).world;
+  const w = reveal(advanceTo(await newWorld(), 1205, 1).world);
   w.houses.house_hojo_main.headId = Y;
   w.offices.office_shikken.active = true;
   w.offices.office_shikken.holderId = Y;
@@ -153,7 +155,7 @@ test('所領没収は実行判定を経て行われ、没収地は幕府の預�
 });
 
 test('鎌倉に屋敷を構えると被官を多く置ける', async () => {
-  let w = advanceTo(await newWorld(), 1180, 11).world; // 義時は10月に鎌倉へ
+  let w = reveal(advanceTo(await newWorld(), 1180, 11).world); // 義時は10月に鎌倉へ
   w.player.wealth = 100;
   const cap = retainerCap(w);
   reserveAction(w, 'build_residence');
@@ -163,7 +165,7 @@ test('鎌倉に屋敷を構えると被官を多く置ける', async () => {
 });
 
 test('守護は1185年11月に置かれ、史実の守護が任じられる', async () => {
-  const w = advanceTo(await newWorld(), 1185, 11).world;
+  const w = reveal(advanceTo(await newWorld(), 1185, 11).world);
   assert.equal(w.offices.office_shugo_sagami.holderId, 'person_miura_yoshizumi');
   assert.equal(w.offices.office_shugo_shimousa.holderId, 'person_chiba_tsunetane');
   assert.equal(w.offices.office_shugo_izu.holderId, 'person_hojo_tokimasa');
