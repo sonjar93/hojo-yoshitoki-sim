@@ -177,12 +177,30 @@ function migrate5to6(w) {
   return w;
 }
 
+/** schema 6 → 7：地図・軍勢（Phase 7） */
+function migrate6to7(w, ctx = {}) {
+  w.units ??= [];
+  if (ctx.scenario?.map) {
+    for (const r of ctx.scenario.regions) {
+      if (!w.regions[r.id]) w.regions[r.id] = deepClone(r);
+      else Object.assign(w.regions[r.id], { ...deepClone(r), name: w.regions[r.id].name ?? r.name });
+    }
+    w.mapEdges = deepClone(ctx.scenario.map.edges);
+    w.mapImage = deepClone(ctx.scenario.map.image);
+    w.meta.scenarioVersion = ctx.scenario.meta.version;
+  } else {
+    w.mapEdges ??= [];
+  }
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
   3: migrate3to4,
   4: migrate4to5,
   5: migrate5to6,
+  6: migrate6to7,
 };
 
 export class MigrationError extends Error {}

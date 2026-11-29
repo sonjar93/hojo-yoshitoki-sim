@@ -23,6 +23,7 @@ import { knows } from './npc.js';
 import { deepClone } from './world.js';
 import { confiscateHolder, holdingsOf, annualIncomeOf } from './economy.js';
 import { infoLevelAbout, known } from './intel.js';
+import { launchCampaign } from './military.js';
 
 export const LEVELS = [
   { level: 1, label: '一御家人', scope: '個人交渉、家臣獲得、私的な贈答' },
@@ -561,22 +562,13 @@ export function executeCommand(w, actionId, targetId, date, actorId = w.player.p
     confinePerson(w, targetId, date, byId);
     out.push({ text: `${tn}は幽閉されました（1年）。`, ids: [targetId] });
   } else if (actionId === 'tsuitou') {
-    const att = militaryStrength(w, actorId) + (byId !== actorId ? militaryStrength(w, byId) : 0) + actionSupport(w, actorId, targetId).for * 15;
-    const def2 = militaryStrength(w, targetId);
-    const p = att / (att + def2);
-    if (nextRandom(w.random) < p) {
-      t.historyDiverged = true;
-      w.pendingKills ??= [];
-      w.pendingKills.push({ personId: targetId, death: { kind: 'battle', cause: '追討を受けて討たれる', historical: false } });
-      out.push({ text: `追討軍は${tn}を攻め滅ぼした（兵力 ${att} 対 ${def2}。合戦の詳細は Phase 7 で実装）。`, ids: [targetId] });
-    } else {
-      const h = w.houses[t.houseId];
-      if (h && h.headId === targetId && h.stance === 'genji') h.stance = 'neutral';
-      addMemory(w, targetId, actorId, 'humiliation', `${me}に追討された`, date, { grudge: 40, affection: -30 });
-      out.push({ text: `追討は失敗し、${tn}は兵を保ったまま抵抗を続けています（兵力 ${att} 対 ${def2}）。`, ids: [targetId] });
-      recordPurge(w, actorId, targetId, actionId, date);
-      return out;
-    }
+    // 追討軍を起こす。合戦は地図上で月ごとに進む（仕様書 11章）
+    t.historyDiverged = true;
+    const c = launchCampaign(w, targetId, byId, date);
+    out.push({
+      text: `追討軍（兵力 ${c.army.troops}、大将 ${displayName(w.persons[c.army.commanderId])}）が鎌倉を発ち、${tn}のいる${w.regions?.[t.location]?.name ?? '地'}へ向かいます${c.path ? `（およそ${c.path.days}日）` : ''}。${c.helpers.length ? `${c.helpers.map((id) => displayName(w.persons[id])).join('・')}が${tn}に味方しています。` : ''}`,
+      ids: [targetId, c.army.commanderId, ...c.helpers],
+    });
   }
   addMemory(w, targetId, actorId, 'humiliation', `${me}によって${def.name}された`, date, { grudge: 50, affection: -40 });
   recordPurge(w, actorId, targetId, actionId, date);

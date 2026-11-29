@@ -60,8 +60,8 @@ test('関係値の変化がNPCの判断（縁談の諾否）に反映される',
   modifyRelation(good, guardian, Y, { affection: 60, trust: 60, obligation: 70 }, good.calendar);
   const bad = structuredClone(base);
   modifyRelation(bad, guardian, Y, { affection: -30, trust: -30, grudge: 60 }, bad.calendar);
-  const g = evaluateProposal(good, { suitorId: Y, brideId: bride }, good.calendar);
-  const b = evaluateProposal(bad, { suitorId: Y, brideId: bride }, bad.calendar);
+  const g = evaluateProposal(good, { suitorId: Y, brideId: bride, gift: 20 }, good.calendar);
+  const b = evaluateProposal(bad, { suitorId: Y, brideId: bride, gift: 20 }, bad.calendar);
   assert.equal(g.result, 'accepted');
   assert.equal(b.result, 'rejected');
   assert.ok(g.score > b.score + 30);

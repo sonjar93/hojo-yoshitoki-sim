@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
@@ -11,6 +11,7 @@
     "js/engine/intel.js",
     "js/engine/marriage.js",
     "js/engine/migration.js",
+    "js/engine/military.js",
     "js/engine/monthly.js",
     "js/engine/npc.js",
     "js/engine/persons.js",
@@ -21,6 +22,7 @@
     "js/engine/scenario.js",
     "js/engine/validate.js",
     "js/engine/world.js",
-    "js/main.js"
+    "js/main.js",
+    "js/ui/map.js"
   ]
 }

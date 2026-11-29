@@ -36,6 +36,7 @@ import {
 } from './politics.js';
 import { formAlliance, allianceBetween } from './factions.js';
 import { bakufuPool, contestableEstates, grantJitou, inspectableEstates, resolveLawsuit } from './economy.js';
+import { mobilize, personalTroops, houseTroops, playerStance } from './military.js';
 import { learnFromMeeting, runSpyMission, gatherRumors, detectMeetings, spreadFalseRumor, pickRetainer, retainersWithRole, ROLE_LABELS } from './intel.js';
 
 /** 個人の被官の上限：基本3人、影響力の段階と屋敷で増える */
@@ -149,6 +150,10 @@ export const ACTIONS = {
     id: 'build_residence', category: 'land', name: '鎌倉に屋敷を構える', cost: 50,
     description: '鎌倉に屋敷を構える（50貫）。被官を2人多く置け、警護が厚くなり、密談がしやすくなる。',
   },
+  mobilize: {
+    id: 'mobilize', category: 'war', name: '兵を集める', target: 'mobilize',
+    description: '義時直属の兵、北条家の兵（当主の許しが要る）、協力する御家人の兵を集める。御家人は意向しだいで断ったり遅れたりする。',
+  },
   spy: {
     id: 'spy', category: 'intel', name: '密偵を放つ', target: 'person', cost: 10,
     description: '被官を密偵として送り、相手の本心・目標・派閥・密約・害意を探る（10貫）。見つかれば警戒される。',
@@ -225,7 +230,7 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
     if (!c.ok) return c.reason;
     if (w.player.actionPoints <= 0) return '今月の行動可能数を使い切りました。';
     if ((w.player.wealth ?? 0) - reservedCost(w) < actionCost(w, r)) return '資金が足りません。';
-    const dup = w.player.reservedActions.map(normalize).some(
+    const dup = r.actionId !== 'mobilize' && w.player.reservedActions.map(normalize).some(
       (x) => x.actionId === r.actionId && (x.targetId ?? null) === (r.targetId ?? null) && def.category !== 'self'
     );
     if (dup) return '同じ行動は今月すでに予定しています。';
@@ -282,6 +287,19 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
   }
   if (r.actionId === 'oath' && allianceBetween(w, pid, r.targetId)) return '既に誓約・同盟を結んでいます。';
   if (r.actionId === 'reconcile' && getRelation(w, r.targetId, pid).grudge <= 0 && getRelation(w, r.targetId, pid).wariness <= 30) return '相手は義時を恨んでいません。';
+  if (r.actionId === 'mobilize') {
+    if (!['personal', 'house', 'ally'].includes(r.source)) return '兵の出どころを選んでください。';
+    if (r.source === 'personal' && personalTroops(w) < 5) return '義時直属の兵が足りません（被官や所領が必要）。';
+    if (r.source === 'house' && houseTroops(w, w.persons[pid].houseId) < 5) return '北条家に動かせる兵が残っていません。';
+    if (r.source === 'ally') {
+      const h = w.houses[r.houseId];
+      if (!h || h.id === w.persons[pid].houseId) return '頼む家を選んでください。';
+      if (!h.headId || w.persons[h.headId]?.status !== 'alive') return 'その家には当主がいません。';
+      if (isHostileStance(h.stance, playerStance(w))) return '敵方の家です。';
+    }
+    const dup = w.player.reservedActions.some((x) => x.actionId === 'mobilize' && x.source === r.source && (x.houseId ?? null) === (r.houseId ?? null));
+    if (dup && !forExecution) return '同じ動員は今月すでに予定しています。';
+  }
   if (['spy', 'detect_meetings'].includes(r.actionId) && !pickRetainer(w, 'spy')) return '被官がいなければ行えません（被官を召し抱えてください）。';
   if (r.actionId === 'join_faction') {
     const f = activeFactions(w).find((x) => x.id === r.targetId);
@@ -328,6 +346,7 @@ export function describeReserved(w, entry) {
     const inter = r.intermediaryId ? `・仲介 ${displayName(w.persons[r.intermediaryId])}` : '';
     return `${def.name}：${fullDisplayName(t)}${inter}${r.gift ? `・贈答${r.gift}貫` : ''}`;
   }
+  if (r.actionId === 'mobilize') return `${def.name}：${r.source === 'personal' ? '義時直属' : r.source === 'house' ? '北条家' : w.houses[r.houseId]?.name ?? ''}`;
   if (def.target === 'estate') return `${def.name}：${w.estates?.[r.targetId]?.name ?? ''}`;
   if (r.actionId === 'recommend') return `${def.name}：${fullDisplayName(t)}を${w.offices?.[r.officeId]?.name ?? ''}に`;
   if (def.target === 'faction') {
@@ -531,6 +550,8 @@ export function executeAction(w, entry, date) {
       w.player.residence = { regionId: 'region_sagami_kamakura', since: { year: date.year, month: date.month } };
       return [{ text: `${me}は鎌倉に屋敷を構えた。`, ids: [] }];
     }
+    case 'mobilize':
+      return mobilize(w, r.source, r.houseId, date);
     case 'spy':
       w.player.wealth -= cost;
       return runSpyMission(w, r.targetId, date);

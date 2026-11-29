@@ -12,6 +12,7 @@ import { updateFactions } from './factions.js';
 import { establishOffices, releaseConfined, appointer } from './politics.js';
 import { runEconomy, annualRewards } from './economy.js';
 import { runInformation } from './intel.js';
+import { stepMilitary } from './military.js';
 import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
@@ -31,7 +32,7 @@ export const STEPS = [
   { id: 'information', name: '情報の取得・風聞・偽情報の露見' },
   { id: 'npc', name: 'NPCの意思決定・派閥・離反' },
   { id: 'playerActions', name: 'プレイヤー行動の実行' },
-  { id: 'military', name: '軍事処理（Phase 7で実装）' },
+  { id: 'military', name: '軍勢の移動・補給・戦闘・一時占拠' },
   { id: 'events', name: '史実の婚姻・陣営・人物の移動' },
   { id: 'commit', name: 'ログ確定・月次処理確定' },
 ];
@@ -93,7 +94,16 @@ export function advanceMonth(world, opts = {}) {
       }
       w.pendingKills = [];
     },
-    military: () => {},
+    military: () => {
+      const kills = stepMilitary(w, ctx.date, (text, ids, type) => notice(w, ctx, type ?? 'war', text, (ids ?? []).filter(Boolean)));
+      for (const k of kills) {
+        const p = w.persons[k.personId];
+        if (p?.status === 'alive') {
+          p.historyDiverged = true;
+          killPerson(w, ctx, p, k.death);
+        }
+      }
+    },
     events: () => stepEvents(w, ctx),
     commit: () => stepCommit(w, ctx),
   };

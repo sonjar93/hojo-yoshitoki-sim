@@ -165,6 +165,9 @@ export function createWorld(scenario, opts = {}) {
   }
   instantiateOffices(scenario, start, world);
   instantiateLand(scenario, start, world);
+  world.mapEdges = deepClone(scenario.map?.edges ?? []);
+  world.mapImage = deepClone(scenario.map?.image ?? null);
+  world.units = [];
   world.info = [];
   world.devReveal = false;
   seedKnowledge(world, start);

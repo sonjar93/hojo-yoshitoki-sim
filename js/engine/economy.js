@@ -81,8 +81,10 @@ export function rightsOf(w, estateId) {
   return (w.landRights ?? []).filter((r) => r.estateId === estateId && !r.end);
 }
 
+/** 現地を実際に押さえている者。軍勢による一時占拠があれば、そちらが優先する */
 export function effectiveRight(w, estateId) {
-  return rightsOf(w, estateId).find((r) => r.kind === 'effective' || r.kind === 'occupation') ?? null;
+  const rs = rightsOf(w, estateId);
+  return rs.find((r) => r.kind === 'occupation') ?? rs.find((r) => r.kind === 'effective') ?? null;
 }
 
 export function holdingsOf(w, holderType, holderId) {

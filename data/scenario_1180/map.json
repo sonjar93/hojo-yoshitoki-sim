@@ -1,0 +1,3320 @@
+{
+ "image": {
+  "src": "assets/basemap.png",
+  "width": 2550,
+  "height": 2350,
+  "projection": "mercator",
+  "coef": {
+   "A": 171.13,
+   "B": -21936.93,
+   "C": -9882.96,
+   "D": 7934.96
+  },
+  "note": "下絵はプレイヤー提供の画像。海岸の目印から投影係数を推定（誤差はおおむね10px以内）"
+ },
+ "nodes": [
+  {
+   "id": "prov_yamashiro",
+   "name": "山城国",
+   "province": "山城国",
+   "level": "province",
+   "circuit": "畿内",
+   "lon": 135.76,
+   "lat": 35.02,
+   "x": 1295.7,
+   "y": 1478.8,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_yamato",
+   "name": "大和国",
+   "province": "大和国",
+   "level": "province",
+   "circuit": "畿内",
+   "lon": 135.83,
+   "lat": 34.5,
+   "x": 1307.7,
+   "y": 1588.0,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_kawachi",
+   "name": "河内国",
+   "province": "河内国",
+   "level": "province",
+   "circuit": "畿内",
+   "lon": 135.62,
+   "lat": 34.6,
+   "x": 1271.7,
+   "y": 1567.0,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_izumi",
+   "name": "和泉国",
+   "province": "和泉国",
+   "level": "province",
+   "circuit": "畿内",
+   "lon": 135.42,
+   "lat": 34.45,
+   "x": 1237.5,
+   "y": 1598.4,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_settsu",
+   "name": "摂津国",
+   "province": "摂津国",
+   "level": "province",
+   "circuit": "畿内",
+   "lon": 135.4,
+   "lat": 34.78,
+   "x": 1234.1,
+   "y": 1529.3,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_iga",
+   "name": "伊賀国",
+   "province": "伊賀国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 136.15,
+   "lat": 34.75,
+   "x": 1362.4,
+   "y": 1535.6,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_ise",
+   "name": "伊勢国",
+   "province": "伊勢国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 136.5,
+   "lat": 34.7,
+   "x": 1422.3,
+   "y": 1546.1,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_shima",
+   "name": "志摩国",
+   "province": "志摩国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 136.83,
+   "lat": 34.38,
+   "x": 1478.8,
+   "y": 1613.1,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_owari",
+   "name": "尾張国",
+   "province": "尾張国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 136.88,
+   "lat": 35.22,
+   "x": 1487.3,
+   "y": 1436.6,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_mikawa",
+   "name": "三河国",
+   "province": "三河国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 137.3,
+   "lat": 34.9,
+   "x": 1559.2,
+   "y": 1504.0,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_totomi",
+   "name": "遠江国",
+   "province": "遠江国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 137.85,
+   "lat": 34.8,
+   "x": 1653.3,
+   "y": 1525.1,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_suruga",
+   "name": "駿河国",
+   "province": "駿河国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 138.38,
+   "lat": 34.98,
+   "x": 1744.0,
+   "y": 1487.2,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 11
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_izu",
+   "name": "伊豆国",
+   "province": "伊豆国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 138.92,
+   "lat": 35.12,
+   "x": 1836.4,
+   "y": 1457.7,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_kai",
+   "name": "甲斐国",
+   "province": "甲斐国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 138.58,
+   "lat": 35.66,
+   "x": 1778.3,
+   "y": 1343.5,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_sagami",
+   "name": "相模国",
+   "province": "相模国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 139.32,
+   "lat": 35.43,
+   "x": 1904.9,
+   "y": 1392.2,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_musashi",
+   "name": "武蔵国",
+   "province": "武蔵国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 139.5,
+   "lat": 35.95,
+   "x": 1935.7,
+   "y": 1281.8,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_awa_boso",
+   "name": "安房国",
+   "province": "安房国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 139.95,
+   "lat": 35.05,
+   "x": 2012.7,
+   "y": 1472.5,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_kazusa",
+   "name": "上総国",
+   "province": "上総国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 140.15,
+   "lat": 35.33,
+   "x": 2046.9,
+   "y": 1413.4,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_shimousa",
+   "name": "下総国",
+   "province": "下総国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 140.2,
+   "lat": 35.85,
+   "x": 2055.5,
+   "y": 1303.1,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_hitachi",
+   "name": "常陸国",
+   "province": "常陸国",
+   "level": "province",
+   "circuit": "東海道",
+   "lon": 140.3,
+   "lat": 36.35,
+   "x": 2072.6,
+   "y": 1196.3,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1180,
+      "month": 12
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_omi",
+   "name": "近江国",
+   "province": "近江国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 136.1,
+   "lat": 35.2,
+   "x": 1353.9,
+   "y": 1440.8,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_mino",
+   "name": "美濃国",
+   "province": "美濃国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 136.85,
+   "lat": 35.55,
+   "x": 1482.2,
+   "y": 1366.8,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_hida",
+   "name": "飛騨国",
+   "province": "飛騨国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 137.25,
+   "lat": 36.15,
+   "x": 1550.7,
+   "y": 1239.1,
+   "terrain": "mountain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_shinano",
+   "name": "信濃国",
+   "province": "信濃国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 138.15,
+   "lat": 36.2,
+   "x": 1704.7,
+   "y": 1228.4,
+   "terrain": "mountain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_kozuke",
+   "name": "上野国",
+   "province": "上野国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 139.05,
+   "lat": 36.4,
+   "x": 1858.7,
+   "y": 1185.6,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_shimotsuke",
+   "name": "下野国",
+   "province": "下野国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 139.8,
+   "lat": 36.55,
+   "x": 1987.0,
+   "y": 1153.4,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_mutsu",
+   "name": "陸奥国",
+   "province": "陸奥国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 140.9,
+   "lat": 38.3,
+   "x": 2175.3,
+   "y": 773.3,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    },
+    {
+     "from": {
+      "year": 1189,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_dewa",
+   "name": "出羽国",
+   "province": "出羽国",
+   "level": "province",
+   "circuit": "東山道",
+   "lon": 140.15,
+   "lat": 38.95,
+   "x": 2046.9,
+   "y": 629.8,
+   "terrain": "mountain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    },
+    {
+     "from": {
+      "year": 1189,
+      "month": 10
+     },
+     "stance": "genji"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_wakasa",
+   "name": "若狭国",
+   "province": "若狭国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 135.85,
+   "lat": 35.47,
+   "x": 1311.1,
+   "y": 1383.7,
+   "terrain": "coast",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_echizen",
+   "name": "越前国",
+   "province": "越前国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 136.25,
+   "lat": 35.95,
+   "x": 1379.5,
+   "y": 1281.8,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_kaga",
+   "name": "加賀国",
+   "province": "加賀国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 136.55,
+   "lat": 36.4,
+   "x": 1430.9,
+   "y": 1185.6,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_noto",
+   "name": "能登国",
+   "province": "能登国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 136.85,
+   "lat": 37.05,
+   "x": 1482.2,
+   "y": 1045.7,
+   "terrain": "coast",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_etchu",
+   "name": "越中国",
+   "province": "越中国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 137.2,
+   "lat": 36.65,
+   "x": 1542.1,
+   "y": 1132.0,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_echigo",
+   "name": "越後国",
+   "province": "越後国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 138.75,
+   "lat": 37.55,
+   "x": 1807.4,
+   "y": 937.3,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1181,
+      "month": 7
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_sado",
+   "name": "佐渡国",
+   "province": "佐渡国",
+   "level": "province",
+   "circuit": "北陸道",
+   "lon": 138.4,
+   "lat": 38.0,
+   "x": 1747.5,
+   "y": 839.1,
+   "terrain": "coast",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "neutral"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_tanba",
+   "name": "丹波国",
+   "province": "丹波国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 135.3,
+   "lat": 35.15,
+   "x": 1217.0,
+   "y": 1451.4,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_tango",
+   "name": "丹後国",
+   "province": "丹後国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 135.15,
+   "lat": 35.58,
+   "x": 1191.3,
+   "y": 1360.4,
+   "terrain": "coast",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_tajima",
+   "name": "但馬国",
+   "province": "但馬国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 134.8,
+   "lat": 35.4,
+   "x": 1131.4,
+   "y": 1398.6,
+   "terrain": "mountain",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_inaba",
+   "name": "因幡国",
+   "province": "因幡国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 134.22,
+   "lat": 35.42,
+   "x": 1032.1,
+   "y": 1394.3,
+   "terrain": "coast",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_hoki",
+   "name": "伯耆国",
+   "province": "伯耆国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 133.55,
+   "lat": 35.38,
+   "x": 917.5,
+   "y": 1402.8,
+   "terrain": "coast",
+   "snowy": true,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_izumo",
+   "name": "出雲国",
+   "province": "出雲国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 132.85,
+   "lat": 35.32,
+   "x": 797.7,
+   "y": 1415.5,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_iwami",
+   "name": "石見国",
+   "province": "石見国",
+   "level": "province",
+   "circuit": "山陰道",
+   "lon": 132.15,
+   "lat": 34.88,
+   "x": 677.9,
+   "y": 1508.3,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_harima",
+   "name": "播磨国",
+   "province": "播磨国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 134.7,
+   "lat": 34.88,
+   "x": 1114.3,
+   "y": 1508.3,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_mimasaka",
+   "name": "美作国",
+   "province": "美作国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 134.0,
+   "lat": 35.08,
+   "x": 994.5,
+   "y": 1466.1,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_bizen",
+   "name": "備前国",
+   "province": "備前国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 134.05,
+   "lat": 34.72,
+   "x": 1003.0,
+   "y": 1541.9,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_bitchu",
+   "name": "備中国",
+   "province": "備中国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 133.65,
+   "lat": 34.75,
+   "x": 934.6,
+   "y": 1535.6,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_bingo",
+   "name": "備後国",
+   "province": "備後国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 133.15,
+   "lat": 34.68,
+   "x": 849.0,
+   "y": 1550.3,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_aki",
+   "name": "安芸国",
+   "province": "安芸国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 132.5,
+   "lat": 34.48,
+   "x": 737.8,
+   "y": 1592.2,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_suo",
+   "name": "周防国",
+   "province": "周防国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 131.75,
+   "lat": 34.1,
+   "x": 609.4,
+   "y": 1671.5,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_nagato",
+   "name": "長門国",
+   "province": "長門国",
+   "level": "province",
+   "circuit": "山陽道",
+   "lon": 131.1,
+   "lat": 34.25,
+   "x": 498.2,
+   "y": 1640.2,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_kii",
+   "name": "紀伊国",
+   "province": "紀伊国",
+   "level": "province",
+   "circuit": "南海道",
+   "lon": 135.45,
+   "lat": 33.95,
+   "x": 1242.6,
+   "y": 1702.7,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_awaji",
+   "name": "淡路国",
+   "province": "淡路国",
+   "level": "province",
+   "circuit": "南海道",
+   "lon": 134.82,
+   "lat": 34.38,
+   "x": 1134.8,
+   "y": 1613.1,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_awa_shikoku",
+   "name": "阿波国",
+   "province": "阿波国",
+   "level": "province",
+   "circuit": "南海道",
+   "lon": 134.3,
+   "lat": 33.95,
+   "x": 1045.8,
+   "y": 1702.7,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_sanuki",
+   "name": "讃岐国",
+   "province": "讃岐国",
+   "level": "province",
+   "circuit": "南海道",
+   "lon": 133.95,
+   "lat": 34.23,
+   "x": 985.9,
+   "y": 1644.4,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_iyo",
+   "name": "伊予国",
+   "province": "伊予国",
+   "level": "province",
+   "circuit": "南海道",
+   "lon": 132.85,
+   "lat": 33.75,
+   "x": 797.7,
+   "y": 1744.2,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_tosa",
+   "name": "土佐国",
+   "province": "土佐国",
+   "level": "province",
+   "circuit": "南海道",
+   "lon": 133.45,
+   "lat": 33.55,
+   "x": 900.4,
+   "y": 1785.7,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_buzen",
+   "name": "豊前国",
+   "province": "豊前国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.98,
+   "lat": 33.65,
+   "x": 477.7,
+   "y": 1765.0,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_bungo",
+   "name": "豊後国",
+   "province": "豊後国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 131.45,
+   "lat": 33.15,
+   "x": 558.1,
+   "y": 1868.3,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_chikuzen",
+   "name": "筑前国",
+   "province": "筑前国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.55,
+   "lat": 33.58,
+   "x": 404.1,
+   "y": 1779.5,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_chikugo",
+   "name": "筑後国",
+   "province": "筑後国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.6,
+   "lat": 33.25,
+   "x": 412.6,
+   "y": 1847.7,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_hizen",
+   "name": "肥前国",
+   "province": "肥前国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.05,
+   "lat": 33.25,
+   "x": 318.5,
+   "y": 1847.7,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_higo",
+   "name": "肥後国",
+   "province": "肥後国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.8,
+   "lat": 32.65,
+   "x": 446.9,
+   "y": 1971.0,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_hyuga",
+   "name": "日向国",
+   "province": "日向国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 131.35,
+   "lat": 32.25,
+   "x": 541.0,
+   "y": 2052.8,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_osumi",
+   "name": "大隅国",
+   "province": "大隅国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.9,
+   "lat": 31.55,
+   "x": 464.0,
+   "y": 2195.0,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "prov_satsuma",
+   "name": "薩摩国",
+   "province": "薩摩国",
+   "level": "province",
+   "circuit": "西海道",
+   "lon": 130.4,
+   "lat": 31.65,
+   "x": 378.4,
+   "y": 2174.7,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "国",
+   "stanceTimeline": [
+    {
+     "from": {
+      "year": 1180,
+      "month": 1
+     },
+     "stance": "heike"
+    },
+    {
+     "from": {
+      "year": 1185,
+      "month": 4
+     },
+     "stance": "court"
+    }
+   ],
+   "certainty": "C"
+  },
+  {
+   "id": "region_izu_hojo",
+   "name": "北条",
+   "province": "伊豆国",
+   "parent": "prov_izu",
+   "level": "region",
+   "lon": 138.95,
+   "lat": 35.045,
+   "x": 1841.6,
+   "y": 1473.5,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "館",
+   "certainty": "A",
+   "labelDir": "down"
+  },
+  {
+   "id": "region_izu_hirugakojima",
+   "name": "蛭ヶ小島（頼朝配所）",
+   "province": "伊豆国",
+   "parent": "prov_izu",
+   "level": "region",
+   "lon": 138.935,
+   "lat": 35.06,
+   "x": 1839.0,
+   "y": 1470.4,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "配所",
+   "certainty": "B",
+   "labelDir": "left"
+  },
+  {
+   "id": "region_izu_yamaki",
+   "name": "山木",
+   "province": "伊豆国",
+   "parent": "prov_izu",
+   "level": "region",
+   "lon": 138.965,
+   "lat": 35.075,
+   "x": 1844.2,
+   "y": 1467.2,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "館",
+   "certainty": "A",
+   "labelDir": "up"
+  },
+  {
+   "id": "region_izu_ito",
+   "name": "伊東",
+   "province": "伊豆国",
+   "parent": "prov_izu",
+   "level": "region",
+   "lon": 139.1,
+   "lat": 34.965,
+   "x": 1867.3,
+   "y": 1490.4,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "館",
+   "certainty": "A"
+  },
+  {
+   "id": "region_sagami_ishibashi",
+   "name": "石橋山",
+   "province": "相模国",
+   "parent": "prov_sagami",
+   "level": "region",
+   "lon": 139.13,
+   "lat": 35.225,
+   "x": 1872.4,
+   "y": 1435.6,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "戦場",
+   "certainty": "A"
+  },
+  {
+   "id": "region_sagami_oba",
+   "name": "大庭御厨",
+   "province": "相模国",
+   "parent": "prov_sagami",
+   "level": "region",
+   "lon": 139.46,
+   "lat": 35.37,
+   "x": 1928.9,
+   "y": 1404.9,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "御厨",
+   "certainty": "A"
+  },
+  {
+   "id": "region_sagami_kamakura",
+   "name": "鎌倉",
+   "province": "相模国",
+   "parent": "prov_sagami",
+   "level": "region",
+   "lon": 139.55,
+   "lat": 35.32,
+   "x": 1944.3,
+   "y": 1415.5,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "都市",
+   "certainty": "A"
+  },
+  {
+   "id": "region_sagami_kinugasa",
+   "name": "衣笠",
+   "province": "相模国",
+   "parent": "prov_sagami",
+   "level": "region",
+   "lon": 139.66,
+   "lat": 35.255,
+   "x": 1963.1,
+   "y": 1429.2,
+   "terrain": "castle",
+   "snowy": false,
+   "kind": "城",
+   "certainty": "A"
+  },
+  {
+   "id": "region_sagami_wada",
+   "name": "和田郷",
+   "province": "相模国",
+   "parent": "prov_sagami",
+   "level": "region",
+   "lon": 139.625,
+   "lat": 35.185,
+   "x": 1957.1,
+   "y": 1444.0,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "郷",
+   "certainty": "B",
+   "labelDir": "left"
+  },
+  {
+   "id": "region_ashigara",
+   "name": "足柄峠",
+   "province": "相模国",
+   "parent": "prov_sagami",
+   "level": "region",
+   "lon": 138.98,
+   "lat": 35.335,
+   "x": 1846.7,
+   "y": 1412.3,
+   "terrain": "mountain",
+   "snowy": false,
+   "kind": "峠",
+   "certainty": "A"
+  },
+  {
+   "id": "region_suruga_kisegawa",
+   "name": "黄瀬川",
+   "province": "駿河国",
+   "parent": "prov_suruga",
+   "level": "region",
+   "lon": 138.875,
+   "lat": 35.14,
+   "x": 1828.7,
+   "y": 1453.5,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "宿",
+   "certainty": "A",
+   "labelDir": "up"
+  },
+  {
+   "id": "region_suruga_fujikawa",
+   "name": "富士川",
+   "province": "駿河国",
+   "parent": "prov_suruga",
+   "level": "region",
+   "lon": 138.62,
+   "lat": 35.14,
+   "x": 1785.1,
+   "y": 1453.5,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "渡河点",
+   "certainty": "A"
+  },
+  {
+   "id": "region_musashi_fuchu",
+   "name": "武蔵国府",
+   "province": "武蔵国",
+   "parent": "prov_musashi",
+   "level": "region",
+   "lon": 139.478,
+   "lat": 35.67,
+   "x": 1931.9,
+   "y": 1341.3,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国府",
+   "certainty": "A"
+  },
+  {
+   "id": "region_musashi_hiki",
+   "name": "比企郡",
+   "province": "武蔵国",
+   "parent": "prov_musashi",
+   "level": "region",
+   "lon": 139.39,
+   "lat": 36.03,
+   "x": 1916.9,
+   "y": 1264.7,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "郡",
+   "certainty": "B",
+   "labelDir": "left"
+  },
+  {
+   "id": "region_musashi_hatakeyama",
+   "name": "畠山",
+   "province": "武蔵国",
+   "parent": "prov_musashi",
+   "level": "region",
+   "lon": 139.23,
+   "lat": 36.115,
+   "x": 1889.5,
+   "y": 1246.6,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "館",
+   "certainty": "B"
+  },
+  {
+   "id": "region_shimousa_kokufu",
+   "name": "下総国府",
+   "province": "下総国",
+   "parent": "prov_shimousa",
+   "level": "region",
+   "lon": 139.92,
+   "lat": 35.74,
+   "x": 2007.6,
+   "y": 1326.5,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "国府",
+   "certainty": "A",
+   "labelDir": "up"
+  },
+  {
+   "id": "region_shimousa_chiba",
+   "name": "千葉",
+   "province": "下総国",
+   "parent": "prov_shimousa",
+   "level": "region",
+   "lon": 140.12,
+   "lat": 35.61,
+   "x": 2041.8,
+   "y": 1354.1,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "館",
+   "certainty": "A"
+  },
+  {
+   "id": "region_kazusa",
+   "name": "上総国（本拠の詳細は推定）",
+   "province": "上総国",
+   "parent": "prov_kazusa",
+   "level": "region",
+   "lon": 140.23,
+   "lat": 35.47,
+   "x": 2060.6,
+   "y": 1383.7,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "郡",
+   "certainty": "C"
+  },
+  {
+   "id": "region_awa_ryoshima",
+   "name": "猟島（安房）",
+   "province": "安房国",
+   "parent": "prov_awa_boso",
+   "level": "region",
+   "lon": 139.835,
+   "lat": 35.065,
+   "x": 1993.0,
+   "y": 1469.3,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "港",
+   "certainty": "A"
+  },
+  {
+   "id": "region_hitachi_kanasa",
+   "name": "金砂城",
+   "province": "常陸国",
+   "parent": "prov_hitachi",
+   "level": "region",
+   "lon": 140.43,
+   "lat": 36.625,
+   "x": 2094.9,
+   "y": 1137.3,
+   "terrain": "castle",
+   "snowy": false,
+   "kind": "城",
+   "certainty": "A"
+  },
+  {
+   "id": "region_usui",
+   "name": "碓氷峠",
+   "province": "上野国",
+   "parent": "prov_kozuke",
+   "level": "region",
+   "lon": 138.64,
+   "lat": 36.35,
+   "x": 1788.5,
+   "y": 1196.3,
+   "terrain": "mountain",
+   "snowy": true,
+   "kind": "峠",
+   "certainty": "A"
+  },
+  {
+   "id": "region_shirakawa",
+   "name": "白河関",
+   "province": "陸奥国",
+   "parent": "prov_mutsu",
+   "level": "region",
+   "lon": 140.215,
+   "lat": 37.175,
+   "x": 2058.1,
+   "y": 1018.7,
+   "terrain": "mountain",
+   "snowy": true,
+   "kind": "関",
+   "certainty": "A"
+  },
+  {
+   "id": "region_mutsu_hiraizumi",
+   "name": "平泉",
+   "province": "陸奥国",
+   "parent": "prov_mutsu",
+   "level": "region",
+   "lon": 141.13,
+   "lat": 38.99,
+   "x": 2214.6,
+   "y": 620.9,
+   "terrain": "plain",
+   "snowy": true,
+   "kind": "都市",
+   "certainty": "A"
+  },
+  {
+   "id": "region_kyoto",
+   "name": "京",
+   "province": "山城国",
+   "parent": "prov_yamashiro",
+   "level": "region",
+   "lon": 135.76,
+   "lat": 35.01,
+   "x": 1295.7,
+   "y": 1480.9,
+   "terrain": "plain",
+   "snowy": false,
+   "kind": "都",
+   "certainty": "A"
+  },
+  {
+   "id": "region_settsu_fukuhara",
+   "name": "福原",
+   "province": "摂津国",
+   "parent": "prov_settsu",
+   "level": "region",
+   "lon": 135.17,
+   "lat": 34.68,
+   "x": 1194.7,
+   "y": 1550.3,
+   "terrain": "coast",
+   "snowy": false,
+   "kind": "都市",
+   "certainty": "A"
+  }
+ ],
+ "edges": [
+  {
+   "a": "region_izu_hojo",
+   "b": "region_izu_hirugakojima",
+   "kind": "road",
+   "name": "",
+   "km": 3,
+   "days": 1
+  },
+  {
+   "a": "region_izu_hojo",
+   "b": "region_izu_yamaki",
+   "kind": "road",
+   "name": "",
+   "km": 5,
+   "days": 1
+  },
+  {
+   "a": "region_izu_hojo",
+   "b": "prov_izu",
+   "kind": "road",
+   "name": "",
+   "km": 11,
+   "days": 1
+  },
+  {
+   "a": "region_izu_ito",
+   "b": "prov_izu",
+   "kind": "pass",
+   "name": "伊豆の山道",
+   "km": 30,
+   "days": 3
+  },
+  {
+   "a": "prov_izu",
+   "b": "region_suruga_kisegawa",
+   "kind": "road",
+   "name": "東海道",
+   "km": 6,
+   "days": 1
+  },
+  {
+   "a": "prov_izu",
+   "b": "region_sagami_ishibashi",
+   "kind": "pass",
+   "name": "箱根路",
+   "km": 28,
+   "days": 3
+  },
+  {
+   "a": "region_sagami_ishibashi",
+   "b": "prov_sagami",
+   "kind": "road",
+   "name": "東海道",
+   "km": 36,
+   "days": 1
+  },
+  {
+   "a": "prov_sagami",
+   "b": "region_sagami_oba",
+   "kind": "road",
+   "name": "",
+   "km": 18,
+   "days": 1
+  },
+  {
+   "a": "region_sagami_oba",
+   "b": "region_sagami_kamakura",
+   "kind": "road",
+   "name": "",
+   "km": 12,
+   "days": 1
+  },
+  {
+   "a": "region_sagami_kamakura",
+   "b": "region_sagami_kinugasa",
+   "kind": "road",
+   "name": "",
+   "km": 15,
+   "days": 1
+  },
+  {
+   "a": "region_sagami_kinugasa",
+   "b": "region_sagami_wada",
+   "kind": "road",
+   "name": "",
+   "km": 11,
+   "days": 1
+  },
+  {
+   "a": "region_sagami_kinugasa",
+   "b": "region_awa_ryoshima",
+   "kind": "sea",
+   "name": "浦賀水道",
+   "km": 26,
+   "days": 1
+  },
+  {
+   "a": "region_izu_ito",
+   "b": "region_awa_ryoshima",
+   "kind": "sea",
+   "name": "相模湾",
+   "km": 68,
+   "days": 2
+  },
+  {
+   "a": "region_awa_ryoshima",
+   "b": "prov_awa_boso",
+   "kind": "road",
+   "name": "",
+   "km": 13,
+   "days": 1
+  },
+  {
+   "a": "prov_sagami",
+   "b": "region_ashigara",
+   "kind": "pass",
+   "name": "足柄路",
+   "km": 41,
+   "days": 4
+  },
+  {
+   "a": "region_ashigara",
+   "b": "region_suruga_kisegawa",
+   "kind": "pass",
+   "name": "足柄路",
+   "km": 30,
+   "days": 3
+  },
+  {
+   "a": "region_suruga_kisegawa",
+   "b": "region_suruga_fujikawa",
+   "kind": "road",
+   "name": "東海道",
+   "km": 29,
+   "days": 1
+  },
+  {
+   "a": "region_suruga_fujikawa",
+   "b": "prov_suruga",
+   "kind": "river",
+   "name": "富士川",
+   "km": 35,
+   "days": 3
+  },
+  {
+   "a": "region_sagami_kamakura",
+   "b": "region_musashi_fuchu",
+   "kind": "road",
+   "name": "鎌倉道",
+   "km": 49,
+   "days": 2
+  },
+  {
+   "a": "region_musashi_fuchu",
+   "b": "prov_musashi",
+   "kind": "road",
+   "name": "",
+   "km": 39,
+   "days": 1
+  },
+  {
+   "a": "prov_musashi",
+   "b": "region_musashi_hiki",
+   "kind": "road",
+   "name": "",
+   "km": 17,
+   "days": 1
+  },
+  {
+   "a": "prov_musashi",
+   "b": "region_musashi_hatakeyama",
+   "kind": "road",
+   "name": "",
+   "km": 38,
+   "days": 1
+  },
+  {
+   "a": "region_musashi_fuchu",
+   "b": "region_shimousa_kokufu",
+   "kind": "river",
+   "name": "隅田川",
+   "km": 51,
+   "days": 4
+  },
+  {
+   "a": "region_shimousa_kokufu",
+   "b": "region_shimousa_chiba",
+   "kind": "road",
+   "name": "",
+   "km": 29,
+   "days": 1
+  },
+  {
+   "a": "region_shimousa_kokufu",
+   "b": "prov_shimousa",
+   "kind": "road",
+   "name": "",
+   "km": 35,
+   "days": 1
+  },
+  {
+   "a": "region_shimousa_chiba",
+   "b": "region_kazusa",
+   "kind": "road",
+   "name": "",
+   "km": 23,
+   "days": 1
+  },
+  {
+   "a": "region_kazusa",
+   "b": "prov_kazusa",
+   "kind": "road",
+   "name": "",
+   "km": 21,
+   "days": 1
+  },
+  {
+   "a": "prov_kazusa",
+   "b": "prov_awa_boso",
+   "kind": "road",
+   "name": "",
+   "km": 45,
+   "days": 2
+  },
+  {
+   "a": "prov_shimousa",
+   "b": "prov_hitachi",
+   "kind": "river",
+   "name": "常陸川",
+   "km": 70,
+   "days": 5
+  },
+  {
+   "a": "prov_hitachi",
+   "b": "region_hitachi_kanasa",
+   "kind": "road",
+   "name": "",
+   "km": 41,
+   "days": 1
+  },
+  {
+   "a": "prov_hitachi",
+   "b": "prov_shimotsuke",
+   "kind": "road",
+   "name": "",
+   "km": 62,
+   "days": 2
+  },
+  {
+   "a": "prov_musashi",
+   "b": "prov_kozuke",
+   "kind": "road",
+   "name": "東山道",
+   "km": 80,
+   "days": 3
+  },
+  {
+   "a": "prov_musashi",
+   "b": "prov_shimotsuke",
+   "kind": "river",
+   "name": "利根川",
+   "km": 90,
+   "days": 5
+  },
+  {
+   "a": "prov_kozuke",
+   "b": "prov_shimotsuke",
+   "kind": "road",
+   "name": "東山道",
+   "km": 86,
+   "days": 3
+  },
+  {
+   "a": "prov_kozuke",
+   "b": "region_usui",
+   "kind": "pass",
+   "name": "碓氷峠",
+   "km": 46,
+   "days": 4
+  },
+  {
+   "a": "region_usui",
+   "b": "prov_shinano",
+   "kind": "pass",
+   "name": "東山道",
+   "km": 59,
+   "days": 5
+  },
+  {
+   "a": "prov_shimotsuke",
+   "b": "region_shirakawa",
+   "kind": "pass",
+   "name": "東山道",
+   "km": 98,
+   "days": 7
+  },
+  {
+   "a": "region_shirakawa",
+   "b": "prov_mutsu",
+   "kind": "road",
+   "name": "東山道",
+   "km": 174,
+   "days": 6
+  },
+  {
+   "a": "prov_mutsu",
+   "b": "region_mutsu_hiraizumi",
+   "kind": "road",
+   "name": "奥大道",
+   "km": 99,
+   "days": 3
+  },
+  {
+   "a": "prov_mutsu",
+   "b": "prov_dewa",
+   "kind": "pass",
+   "name": "",
+   "km": 122,
+   "days": 9
+  },
+  {
+   "a": "prov_kai",
+   "b": "prov_musashi",
+   "kind": "pass",
+   "name": "甲斐路",
+   "km": 111,
+   "days": 8
+  },
+  {
+   "a": "prov_kai",
+   "b": "prov_suruga",
+   "kind": "pass",
+   "name": "中道往還",
+   "km": 97,
+   "days": 7
+  },
+  {
+   "a": "prov_kai",
+   "b": "prov_shinano",
+   "kind": "road",
+   "name": "",
+   "km": 89,
+   "days": 3
+  },
+  {
+   "a": "prov_suruga",
+   "b": "prov_totomi",
+   "kind": "river",
+   "name": "大井川",
+   "km": 65,
+   "days": 5
+  },
+  {
+   "a": "prov_totomi",
+   "b": "prov_mikawa",
+   "kind": "road",
+   "name": "東海道",
+   "km": 64,
+   "days": 2
+  },
+  {
+   "a": "prov_mikawa",
+   "b": "prov_owari",
+   "kind": "road",
+   "name": "東海道",
+   "km": 65,
+   "days": 2
+  },
+  {
+   "a": "prov_owari",
+   "b": "prov_mino",
+   "kind": "river",
+   "name": "木曽川",
+   "km": 46,
+   "days": 4
+  },
+  {
+   "a": "prov_owari",
+   "b": "prov_ise",
+   "kind": "sea",
+   "name": "伊勢湾",
+   "km": 67,
+   "days": 2
+  },
+  {
+   "a": "prov_ise",
+   "b": "prov_shima",
+   "kind": "road",
+   "name": "",
+   "km": 58,
+   "days": 2
+  },
+  {
+   "a": "prov_ise",
+   "b": "prov_iga",
+   "kind": "pass",
+   "name": "",
+   "km": 41,
+   "days": 4
+  },
+  {
+   "a": "prov_ise",
+   "b": "prov_omi",
+   "kind": "pass",
+   "name": "鈴鹿峠",
+   "km": 83,
+   "days": 6
+  },
+  {
+   "a": "prov_iga",
+   "b": "prov_yamato",
+   "kind": "pass",
+   "name": "",
+   "km": 50,
+   "days": 4
+  },
+  {
+   "a": "prov_mino",
+   "b": "prov_omi",
+   "kind": "pass",
+   "name": "不破関",
+   "km": 98,
+   "days": 7
+  },
+  {
+   "a": "prov_mino",
+   "b": "prov_shinano",
+   "kind": "pass",
+   "name": "神坂峠",
+   "km": 172,
+   "days": 12
+  },
+  {
+   "a": "prov_mino",
+   "b": "prov_hida",
+   "kind": "pass",
+   "name": "",
+   "km": 95,
+   "days": 7
+  },
+  {
+   "a": "prov_omi",
+   "b": "prov_yamashiro",
+   "kind": "road",
+   "name": "逢坂関",
+   "km": 46,
+   "days": 2
+  },
+  {
+   "a": "region_kyoto",
+   "b": "prov_yamashiro",
+   "kind": "road",
+   "name": "",
+   "km": 1,
+   "days": 1
+  },
+  {
+   "a": "prov_omi",
+   "b": "prov_wakasa",
+   "kind": "pass",
+   "name": "",
+   "km": 47,
+   "days": 4
+  },
+  {
+   "a": "prov_omi",
+   "b": "prov_echizen",
+   "kind": "pass",
+   "name": "愛発関",
+   "km": 106,
+   "days": 8
+  },
+  {
+   "a": "prov_wakasa",
+   "b": "prov_echizen",
+   "kind": "road",
+   "name": "",
+   "km": 81,
+   "days": 3
+  },
+  {
+   "a": "prov_echizen",
+   "b": "prov_kaga",
+   "kind": "road",
+   "name": "北陸道",
+   "km": 71,
+   "days": 2
+  },
+  {
+   "a": "prov_kaga",
+   "b": "prov_noto",
+   "kind": "road",
+   "name": "",
+   "km": 96,
+   "days": 3
+  },
+  {
+   "a": "prov_kaga",
+   "b": "prov_etchu",
+   "kind": "pass",
+   "name": "倶利伽羅峠",
+   "km": 80,
+   "days": 6
+  },
+  {
+   "a": "prov_etchu",
+   "b": "prov_echigo",
+   "kind": "road",
+   "name": "北陸道",
+   "km": 213,
+   "days": 7
+  },
+  {
+   "a": "prov_etchu",
+   "b": "prov_hida",
+   "kind": "pass",
+   "name": "",
+   "km": 70,
+   "days": 5
+  },
+  {
+   "a": "prov_echigo",
+   "b": "prov_shinano",
+   "kind": "pass",
+   "name": "",
+   "km": 199,
+   "days": 13
+  },
+  {
+   "a": "prov_echigo",
+   "b": "prov_kozuke",
+   "kind": "pass",
+   "name": "三国峠",
+   "km": 163,
+   "days": 11
+  },
+  {
+   "a": "prov_echigo",
+   "b": "prov_dewa",
+   "kind": "road",
+   "name": "",
+   "km": 247,
+   "days": 8
+  },
+  {
+   "a": "prov_echigo",
+   "b": "prov_sado",
+   "kind": "sea",
+   "name": "",
+   "km": 59,
+   "days": 2
+  },
+  {
+   "a": "prov_yamashiro",
+   "b": "prov_yamato",
+   "kind": "road",
+   "name": "",
+   "km": 73,
+   "days": 2
+  },
+  {
+   "a": "prov_yamashiro",
+   "b": "prov_settsu",
+   "kind": "road",
+   "name": "",
+   "km": 53,
+   "days": 2
+  },
+  {
+   "a": "prov_yamashiro",
+   "b": "prov_tanba",
+   "kind": "pass",
+   "name": "",
+   "km": 55,
+   "days": 4
+  },
+  {
+   "a": "prov_settsu",
+   "b": "region_settsu_fukuhara",
+   "kind": "road",
+   "name": "",
+   "km": 30,
+   "days": 1
+  },
+  {
+   "a": "prov_settsu",
+   "b": "prov_kawachi",
+   "kind": "road",
+   "name": "",
+   "km": 35,
+   "days": 1
+  },
+  {
+   "a": "prov_kawachi",
+   "b": "prov_izumi",
+   "kind": "road",
+   "name": "",
+   "km": 31,
+   "days": 1
+  },
+  {
+   "a": "prov_kawachi",
+   "b": "prov_yamato",
+   "kind": "pass",
+   "name": "",
+   "km": 28,
+   "days": 3
+  },
+  {
+   "a": "prov_izumi",
+   "b": "prov_kii",
+   "kind": "pass",
+   "name": "",
+   "km": 70,
+   "days": 5
+  },
+  {
+   "a": "prov_yamato",
+   "b": "prov_kii",
+   "kind": "pass",
+   "name": "",
+   "km": 88,
+   "days": 7
+  },
+  {
+   "a": "prov_ise",
+   "b": "prov_kii",
+   "kind": "pass",
+   "name": "熊野道",
+   "km": 159,
+   "days": 11
+  },
+  {
+   "a": "region_settsu_fukuhara",
+   "b": "prov_harima",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 60,
+   "days": 2
+  },
+  {
+   "a": "region_settsu_fukuhara",
+   "b": "prov_awaji",
+   "kind": "sea",
+   "name": "",
+   "km": 46,
+   "days": 2
+  },
+  {
+   "a": "prov_tanba",
+   "b": "prov_tango",
+   "kind": "road",
+   "name": "",
+   "km": 62,
+   "days": 2
+  },
+  {
+   "a": "prov_tanba",
+   "b": "prov_tajima",
+   "kind": "pass",
+   "name": "",
+   "km": 67,
+   "days": 5
+  },
+  {
+   "a": "prov_tango",
+   "b": "prov_tajima",
+   "kind": "road",
+   "name": "",
+   "km": 47,
+   "days": 2
+  },
+  {
+   "a": "prov_tajima",
+   "b": "prov_inaba",
+   "kind": "pass",
+   "name": "山陰道",
+   "km": 66,
+   "days": 5
+  },
+  {
+   "a": "prov_tajima",
+   "b": "prov_harima",
+   "kind": "pass",
+   "name": "",
+   "km": 73,
+   "days": 6
+  },
+  {
+   "a": "prov_inaba",
+   "b": "prov_hoki",
+   "kind": "road",
+   "name": "山陰道",
+   "km": 76,
+   "days": 3
+  },
+  {
+   "a": "prov_hoki",
+   "b": "prov_izumo",
+   "kind": "road",
+   "name": "山陰道",
+   "km": 80,
+   "days": 3
+  },
+  {
+   "a": "prov_izumo",
+   "b": "prov_iwami",
+   "kind": "road",
+   "name": "山陰道",
+   "km": 100,
+   "days": 3
+  },
+  {
+   "a": "prov_iwami",
+   "b": "prov_nagato",
+   "kind": "road",
+   "name": "山陰道",
+   "km": 149,
+   "days": 5
+  },
+  {
+   "a": "prov_harima",
+   "b": "prov_mimasaka",
+   "kind": "pass",
+   "name": "",
+   "km": 84,
+   "days": 6
+  },
+  {
+   "a": "prov_harima",
+   "b": "prov_bizen",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 77,
+   "days": 3
+  },
+  {
+   "a": "prov_mimasaka",
+   "b": "prov_inaba",
+   "kind": "pass",
+   "name": "",
+   "km": 53,
+   "days": 4
+  },
+  {
+   "a": "prov_bizen",
+   "b": "prov_bitchu",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 46,
+   "days": 2
+  },
+  {
+   "a": "prov_bitchu",
+   "b": "prov_bingo",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 58,
+   "days": 2
+  },
+  {
+   "a": "prov_bitchu",
+   "b": "prov_hoki",
+   "kind": "pass",
+   "name": "",
+   "km": 88,
+   "days": 7
+  },
+  {
+   "a": "prov_bingo",
+   "b": "prov_aki",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 79,
+   "days": 3
+  },
+  {
+   "a": "prov_aki",
+   "b": "prov_suo",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 101,
+   "days": 3
+  },
+  {
+   "a": "prov_suo",
+   "b": "prov_nagato",
+   "kind": "road",
+   "name": "山陽道",
+   "km": 78,
+   "days": 3
+  },
+  {
+   "a": "prov_awaji",
+   "b": "prov_awa_shikoku",
+   "kind": "sea",
+   "name": "鳴門",
+   "km": 68,
+   "days": 2
+  },
+  {
+   "a": "prov_izumi",
+   "b": "prov_awaji",
+   "kind": "sea",
+   "name": "",
+   "km": 56,
+   "days": 2
+  },
+  {
+   "a": "prov_awa_shikoku",
+   "b": "prov_sanuki",
+   "kind": "road",
+   "name": "南海道",
+   "km": 56,
+   "days": 2
+  },
+  {
+   "a": "prov_awa_shikoku",
+   "b": "prov_tosa",
+   "kind": "pass",
+   "name": "",
+   "km": 113,
+   "days": 8
+  },
+  {
+   "a": "prov_sanuki",
+   "b": "prov_iyo",
+   "kind": "road",
+   "name": "南海道",
+   "km": 143,
+   "days": 5
+  },
+  {
+   "a": "prov_iyo",
+   "b": "prov_tosa",
+   "kind": "pass",
+   "name": "",
+   "km": 75,
+   "days": 6
+  },
+  {
+   "a": "prov_bizen",
+   "b": "prov_sanuki",
+   "kind": "sea",
+   "name": "備讃瀬戸",
+   "km": 55,
+   "days": 2
+  },
+  {
+   "a": "prov_nagato",
+   "b": "prov_buzen",
+   "kind": "sea",
+   "name": "関門",
+   "km": 68,
+   "days": 2
+  },
+  {
+   "a": "prov_buzen",
+   "b": "prov_chikuzen",
+   "kind": "road",
+   "name": "",
+   "km": 51,
+   "days": 2
+  },
+  {
+   "a": "prov_buzen",
+   "b": "prov_bungo",
+   "kind": "road",
+   "name": "",
+   "km": 88,
+   "days": 3
+  },
+  {
+   "a": "prov_chikuzen",
+   "b": "prov_chikugo",
+   "kind": "road",
+   "name": "",
+   "km": 46,
+   "days": 2
+  },
+  {
+   "a": "prov_chikuzen",
+   "b": "prov_hizen",
+   "kind": "road",
+   "name": "",
+   "km": 74,
+   "days": 2
+  },
+  {
+   "a": "prov_chikugo",
+   "b": "prov_hizen",
+   "kind": "river",
+   "name": "筑後川",
+   "km": 64,
+   "days": 4
+  },
+  {
+   "a": "prov_chikugo",
+   "b": "prov_higo",
+   "kind": "road",
+   "name": "",
+   "km": 87,
+   "days": 3
+  },
+  {
+   "a": "prov_higo",
+   "b": "prov_satsuma",
+   "kind": "pass",
+   "name": "",
+   "km": 147,
+   "days": 10
+  },
+  {
+   "a": "prov_higo",
+   "b": "prov_hyuga",
+   "kind": "pass",
+   "name": "",
+   "km": 85,
+   "days": 6
+  },
+  {
+   "a": "prov_bungo",
+   "b": "prov_hyuga",
+   "kind": "pass",
+   "name": "",
+   "km": 126,
+   "days": 9
+  },
+  {
+   "a": "prov_hyuga",
+   "b": "prov_osumi",
+   "kind": "road",
+   "name": "",
+   "km": 111,
+   "days": 4
+  },
+  {
+   "a": "prov_osumi",
+   "b": "prov_satsuma",
+   "kind": "road",
+   "name": "",
+   "km": 61,
+   "days": 2
+  },
+  {
+   "a": "prov_iyo",
+   "b": "prov_bungo",
+   "kind": "sea",
+   "name": "豊予海峡",
+   "km": 146,
+   "days": 3
+  }
+ ],
+ "speedNote": "移動日数＝距離÷速さ（街道30km/日・峠16km/日・渡河26km/日＋2日・海路60km/日＋1日）。冬の峠と雪国、雨、敵地で遅くなる（D）"
+}

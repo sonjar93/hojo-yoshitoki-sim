@@ -14,6 +14,7 @@ import { knows, playerStanding } from './engine/npc.js';
 import { setOfferChoice } from './engine/actions.js';
 import { RIGHT_LABELS, ESTATE_TYPE_LABELS, CERTAINTY_STAGE, rightsOf, effectiveRight, holderName, holdingsOf, annualIncomeOf, bakufuPool, contestableEstates, inspectableEstates, judgeLawsuit } from './engine/economy.js';
 import { retainerCap, setRetainerRole } from './engine/actions.js';
+import { createMapView } from './ui/map.js';
 import { known, FIELD_LABELS, SOURCE_LABELS, ROLE_LABELS, describeValue, confidence, confidenceLabel, freshnessMonths } from './engine/intel.js';
 import { estimatedActionSupport } from './engine/politics.js';
 import { influence, judgeCommand, COMMANDS, LEVELS, officesHeld, politicalSupport, distrustSummary, appointer, kamakuraDono, isRestrained } from './engine/politics.js';
@@ -33,6 +34,7 @@ const state = {
 };
 
 const $app = document.getElementById('app');
+let mapView = null;
 const $modal = document.getElementById('modal-root');
 
 // ---------- 小道具 ----------
@@ -62,7 +64,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
+const TYPE_LABEL = { war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -90,6 +92,7 @@ async function boot() {
   } catch {
     toast('ブラウザの保存領域を使えません。セーブ機能が無効です。', true);
   }
+  mapView = createMapView({ state, esc, personLink, toast, render, openModal, closeModal });
   renderTitle();
 }
 
@@ -115,12 +118,13 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 6：情報収集・諜報・偽情報）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 7：地図・軍勢・合戦）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
 
 function startNew() {
+  state.map = null;
   const seed = (crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
   state.world = createWorld(state.scenario, { seed });
   state.tab = 'home';
@@ -136,6 +140,7 @@ function loadSlot(slot) {
   try {
     const r = state.saves.load(slot);
     state.world = r.world;
+    state.map = null;
     state.tab = 'home';
     closeModal();
     render();
@@ -150,6 +155,7 @@ function loadSlot(slot) {
 // ---------- ゲーム画面 ----------
 const TABS = [
   { id: 'home', label: '本拠' },
+  { id: 'map', label: '地図' },
   { id: 'family', label: '家・婚姻' },
   { id: 'politics', label: '政治・派閥' },
   { id: 'land', label: '所領・経済' },
@@ -158,7 +164,6 @@ const TABS = [
   { id: 'timeline', label: '年表・記録' },
   { id: 'saves', label: 'セーブ管理' },
   { sep: true },
-  { id: 'map', label: '地図', phase: 7 },
 ];
 
 function render() {
@@ -190,6 +195,7 @@ function render() {
       <main class="main">${renderTab()}</main>
     </div>
   </div>`;
+  if (state.tab === 'map') mapView.attach();
   if (w.gameOver && !state.endingShown) {
     state.endingShown = true;
     showEnding();
@@ -205,6 +211,7 @@ function renderTab() {
     case 'politics': return renderPolitics();
     case 'land': return renderLand();
     case 'intel': return renderIntel();
+    case 'map': return mapView.render();
     default: return renderHome();
   }
 }
@@ -269,6 +276,7 @@ const GROUPS = [
   ['politics', '政治'],
   ['land', '所領'],
   ['intel', '情報'],
+  ['war', '軍事（移動・戦闘は「地図」で）'],
   ['command', '処分（実行判定つき）'],
 ];
 
@@ -279,7 +287,7 @@ function actionGroups(w, act) {
     if (!defs.length) return '';
     return `<div class="tiny" style="margin:.6rem 0 .3rem">${esc(label)}</div><div class="actions">${defs
       .map((a) => {
-        const attr = a.target === 'estate' ? `data-tab="land"` : a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
+        const attr = a.target === 'mobilize' ? 'data-map-mobilize="1"' : a.target === 'estate' ? `data-tab="land"` : a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
         const err = !a.target && !noAp ? actionBlocker(w, { actionId: a.id }) : null;
         return `<button class="action" ${attr} ${noAp || err ? 'disabled' : ''} title="${esc(err ?? '')}"><b>${esc(a.name)}${a.target ? ' …' : ''}</b><span>${esc(err ?? a.description)}</span></button>`;
       })
@@ -759,7 +767,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['war', '合戦'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -918,7 +926,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
+  const important = notices.filter((n) => ['war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -974,6 +982,17 @@ document.addEventListener('click', (ev) => {
   if (t.matches('[data-back], [data-close]')) return closeModal();
 
   const d = t.dataset;
+  if (mapView && Object.keys(d).some((k) => k.startsWith('map')) && mapView.handleClick(d)) return;
+  if (d.mobilize) {
+    try {
+      reserveAction(state.world, 'mobilize', { source: d.mobilize, houseId: d.house ?? null });
+      closeModal();
+      toast('動員を今月の行動として予定しました（月を進めると集まります）');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
   if (d.tab) {
     state.tab = d.tab;
     return render();
@@ -1172,6 +1191,7 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('change', (ev) => {
   const el = ev.target;
+  if (mapView && mapView.handleChange(el)) return;
   if (el.matches('[data-intel-filter]')) {
     state.intelFilter = el.value;
     render();
