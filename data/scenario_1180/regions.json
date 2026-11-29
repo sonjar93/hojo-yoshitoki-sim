@@ -1,0 +1,17 @@
+[
+  { "id": "region_izu_hojo", "province": "伊豆国", "name": "北条", "district": "田方郡", "certainty": "A" },
+  { "id": "region_izu_hirugakojima", "province": "伊豆国", "name": "蛭ヶ小島（頼朝配所）", "district": "田方郡", "certainty": "B" },
+  { "id": "region_izu_yamaki", "province": "伊豆国", "name": "山木", "district": "田方郡", "certainty": "A" },
+  { "id": "region_izu_ito", "province": "伊豆国", "name": "伊東", "district": "", "certainty": "A" },
+  { "id": "region_sagami_kinugasa", "province": "相模国", "name": "衣笠", "district": "三浦郡", "certainty": "A" },
+  { "id": "region_sagami_wada", "province": "相模国", "name": "和田郷", "district": "三浦郡", "certainty": "A" },
+  { "id": "region_sagami_kamakura", "province": "相模国", "name": "鎌倉", "district": "鎌倉郡", "certainty": "A" },
+  { "id": "region_sagami_oba", "province": "相模国", "name": "大庭御厨", "district": "高座郡", "certainty": "A" },
+  { "id": "region_musashi_hiki", "province": "武蔵国", "name": "比企郡", "district": "比企郡", "certainty": "C" },
+  { "id": "region_musashi_hatakeyama", "province": "武蔵国", "name": "畠山", "district": "男衾郡", "certainty": "B" },
+  { "id": "region_shimousa_chiba", "province": "下総国", "name": "千葉", "district": "千葉郡", "certainty": "A" },
+  { "id": "region_kazusa", "province": "上総国", "name": "上総国（本拠の詳細は推定）", "district": "", "certainty": "C" },
+  { "id": "region_mutsu_hiraizumi", "province": "陸奥国", "name": "平泉", "district": "", "certainty": "A" },
+  { "id": "region_kyoto", "province": "山城国", "name": "京", "district": "", "certainty": "A" },
+  { "id": "region_settsu_fukuhara", "province": "摂津国", "name": "福原", "district": "", "certainty": "A" }
+]

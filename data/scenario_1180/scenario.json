@@ -1,0 +1,16 @@
+{
+  "id": "scenario_1180",
+  "version": "1180.0.1",
+  "title": "治承四年 ― 坂東の一武士",
+  "start": { "year": 1180, "month": 4, "certainty": "D", "note": "開始年月はシナリオ設定値。以仁王の令旨が伊豆に届く前後を想定（仕様書7-1）" },
+  "playerPersonId": "person_hojo_yoshitoki",
+  "rules": {
+    "maxActionPoints": 2,
+    "comingOfAgeMale": 15,
+    "comingOfAgeFemale": 13,
+    "ageSystem": "kazoe",
+    "calendarNote": "月は和暦の月番号で扱う。閏月は独立した月として進行せず、データ上に記録のみ行う。"
+  },
+  "openingText": "治承4年（1180年）4月。北条義時は伊豆国北条の館にいる。北条家の当主は父・時政であり、義時には家を動かす権限はまだない。",
+  "files": ["persons.json", "houses.json", "regions.json", "sources.json"]
+}

@@ -1,0 +1,54 @@
+// ワールドの整合性検査（ロード時・マイグレーション後に実行）
+
+import { isValidMonth, monthKey } from './calendar.js';
+
+const PERSON_STATUS = new Set(['unborn', 'alive', 'dead']);
+
+export function validateWorld(w) {
+  const errors = [];
+  const warnings = [];
+  const req = (cond, msg) => {
+    if (!cond) errors.push(msg);
+  };
+
+  req(w && typeof w === 'object', 'ワールドデータがありません');
+  if (!w || typeof w !== 'object') return { ok: false, errors, warnings };
+
+  req(w.meta && w.meta.schemaVersion != null, 'meta.schemaVersion がありません');
+  req(w.meta && w.meta.gameVersion, 'meta.gameVersion がありません');
+  req(w.meta && w.meta.scenarioVersion, 'meta.scenarioVersion がありません');
+  req(isValidMonth(w.calendar), '年月（calendar）が不正です');
+  req(w.random && Number.isInteger(w.random.state), '乱数状態がありません');
+  req(w.persons && typeof w.persons === 'object', '人物データがありません');
+  req(w.houses && typeof w.houses === 'object', '家データがありません');
+  req(Array.isArray(w.log), 'ログがありません');
+  if (errors.length) return { ok: false, errors, warnings };
+
+  if (w.lastCommittedMonth !== monthKey(w.calendar)) {
+    errors.push(`月次処理の確定月（${w.lastCommittedMonth}）と現在月（${monthKey(w.calendar)}）が一致しません`);
+  }
+  if (w.processing) errors.push('月次処理の途中状態が保存されています');
+
+  for (const [id, p] of Object.entries(w.persons)) {
+    if (p.id !== id) errors.push(`人物IDの不一致: ${id}`);
+    if (!PERSON_STATUS.has(p.status)) errors.push(`人物 ${id} の状態が不正: ${p.status}`);
+    for (const ref of ['fatherId', 'motherId']) {
+      if (p[ref] && !w.persons[p[ref]]) errors.push(`人物 ${id} の ${ref} が存在しない人物を参照: ${p[ref]}`);
+    }
+    for (const s of p.spouseIds ?? []) {
+      if (!w.persons[s]) errors.push(`人物 ${id} の配偶者が存在しない人物を参照: ${s}`);
+    }
+    if (p.houseId && !w.houses[p.houseId]) errors.push(`人物 ${id} の家が存在しない: ${p.houseId}`);
+    if (p.status === 'dead' && !p.death) errors.push(`人物 ${id} は死亡状態だが死亡情報がない`);
+    if (!p.stats) errors.push(`人物 ${id} の能力値がない`);
+  }
+  for (const [id, h] of Object.entries(w.houses)) {
+    if (h.id !== id) errors.push(`家IDの不一致: ${id}`);
+    if (h.headId && !w.persons[h.headId]) errors.push(`家 ${id} の当主が存在しない: ${h.headId}`);
+    if (h.branchOf && !w.houses[h.branchOf]) errors.push(`家 ${id} の本家が存在しない: ${h.branchOf}`);
+  }
+  const pl = w.player && w.persons[w.player.personId];
+  if (!pl) errors.push('操作人物が存在しません');
+
+  return { ok: errors.length === 0, errors, warnings };
+}
