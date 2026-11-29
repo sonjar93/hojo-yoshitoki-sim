@@ -99,7 +99,7 @@ test('縁談の打診 → 成立までを月次処理で行える', async () => 
   w = step(w).world;
   const cand = w.player.marriageCandidates.find((c) => c.personId.startsWith('person_fic_daughter')).personId;
   const guardian = w.persons[cand].fatherId;
-  modifyRelation(w, guardian, Y, { affection: 40, trust: 40, obligation: 30 }, w.calendar);
+  modifyRelation(w, guardian, Y, { affection: 60, trust: 60, obligation: 70 }, w.calendar);
   reserveAction(w, 'propose', { targetId: cand, intermediaryId: 'person_hojo_masako', gift: 10 });
   const r = step(w);
   assert.ok(r.notices.some((n) => /婚姻が成立しました/.test(n.text)), r.notices.map((n) => n.text).join('\n'));

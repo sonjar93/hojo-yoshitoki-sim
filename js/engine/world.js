@@ -4,6 +4,7 @@ import { GAME_VERSION, SCHEMA_VERSION } from './constants.js';
 import { compareMonth, monthKey } from './calendar.js';
 import { createRandomState, seedFrom } from './rng.js';
 import { activationMonth, ageAt } from './persons.js';
+import { instantiateOffices } from './politics.js';
 
 export function deepClone(v) {
   return typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
@@ -130,6 +131,10 @@ export function createWorld(scenario, opts = {}) {
     alliances: [],
     npcState: {},
     npcLog: [],
+    offices: {},
+    recommendations: [],
+    pledges: [],
+    purges: [],
     player: {
       personId: meta.playerPersonId,
       maxActionPoints: rules.maxActionPoints,
@@ -153,6 +158,7 @@ export function createWorld(scenario, opts = {}) {
   for (const src of scenario.persons) {
     if (src.birthCondition) world.persons[src.id] = instantiatePerson(src, start, rules, world);
   }
+  instantiateOffices(scenario, start, world);
   world.scenarioMarriages = deepClone((scenario.marriages ?? []).filter((m) => m.start && compareMonth(m.start, start) > 0));
 
   addLog(world, start, 'system', meta.openingText ?? 'ゲームを開始しました。', [meta.playerPersonId]);

@@ -67,6 +67,15 @@
     "sources": [
       "src_kamakura_chronology",
       "src_japanknowledge_yoshitoki"
+    ],
+    "scheduledMoves": [
+      {
+        "year": 1180,
+        "month": 10,
+        "location": "region_sagami_kamakura",
+        "certainty": "B",
+        "text": "北条義時は頼朝に従って鎌倉に入りました（史実準拠）。"
+      }
     ]
   },
   {
@@ -133,6 +142,14 @@
     "behaviorNote": "北条家の地位・一族支配を重視。娘婿頼朝との関係と自身の権力を両立させようとする。",
     "sources": [
       "src_kamakura_chronology"
+    ],
+    "scheduledMoves": [
+      {
+        "year": 1180,
+        "month": 10,
+        "location": "region_sagami_kamakura",
+        "certainty": "B"
+      }
     ]
   },
   {
@@ -2480,6 +2497,79 @@
     },
     "goals": {
       "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": []
+  },
+  {
+    "id": "person_miyoshi_yasunobu",
+    "name": "三善康信",
+    "reading": "みよし やすのぶ",
+    "commonName": "",
+    "aliases": [
+      "善信"
+    ],
+    "sex": "male",
+    "rank": "下級貴族（文官）",
+    "houseId": "house_miyoshi",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "year",
+      "year": 1140,
+      "scenarioMonth": 1,
+      "certainty": "A",
+      "note": "保延6年生まれ"
+    },
+    "historicalDeath": {
+      "year": 1221,
+      "month": 8,
+      "day": 9,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "scheduledMoves": [
+      {
+        "year": 1184,
+        "month": 4,
+        "location": "region_sagami_kamakura",
+        "role": "鎌倉の政務担当",
+        "certainty": "B",
+        "text": "三善康信が京から鎌倉に下向しました（史実準拠）。"
+      }
+    ],
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "母は頼朝の乳母の妹とされ（B）、流人時代の頼朝に京の情勢を伝えていた（A）。",
+    "stats": {
+      "politics": 65,
+      "military": 10,
+      "administration": 85,
+      "negotiation": 60,
+      "intellect": 75,
+      "intelligence": 60,
+      "leadership": 20,
+      "culture": 80,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 35,
+      "loyalty": 80,
+      "caution": 75,
+      "suspicion": 40,
+      "honor": 60,
+      "cooperation": 70,
+      "temper": 20,
+      "mercy": 55,
+      "riskTolerance": 25
+    },
+    "goals": {
+      "long": [
+        "幕府の訴訟制度の整備"
+      ],
       "short": []
     },
     "behaviorNote": "",

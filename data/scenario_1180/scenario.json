@@ -1,6 +1,6 @@
 {
   "id": "scenario_1180",
-  "version": "1180.0.2",
+  "version": "1180.0.4",
   "title": "治承四年 ― 坂東の一武士",
   "start": {
     "year": 1180,
@@ -18,7 +18,9 @@
     "startingWealth": 20,
     "monthlyAllowance": 4,
     "monthlyAllowanceHead": 10,
-    "economyNote": "資金（貫）は Phase 5 の経済実装までの暫定値。家からの手当と被官の扶持のみを扱う。"
+    "economyNote": "資金（貫）は Phase 5 の経済実装までの暫定値。家からの手当と被官の扶持のみを扱う。",
+    "influenceCap": 6,
+    "influenceNote": "影響力7段階のうち第7段階（朝廷を含む主導）は Phase 8 で解放"
   },
   "openingText": "治承4年（1180年）4月。北条義時は伊豆国北条の館にいる。北条家の当主は父・時政であり、義時には家を動かす権限はまだない。",
   "files": [
@@ -27,6 +29,7 @@
     "regions.json",
     "sources.json",
     "marriages.json",
-    "allegiances.json"
+    "allegiances.json",
+    "offices.json"
   ]
 }

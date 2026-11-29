@@ -246,3 +246,15 @@ ul.tree li { margin: .25rem 0; font-size: .92rem; }
 .tag.faction { background: #efe2c2; color: #6c5520; }
 .tag.npc { background: #dde5ec; color: var(--ai); }
 .tl-item.faction::before { background: var(--kin); border-color: var(--kin); }
+.levels { display: flex; gap: 4px; }
+.levels .lv { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--paper-line); font-family: var(--serif); font-size: .9rem; color: var(--sumi-3); background: #fff; }
+.levels .lv.past { background: var(--washi-2); color: var(--sumi-2); }
+.levels .lv.now { background: var(--shu); color: #fff6ea; border-color: var(--shu-dark); }
+.mode { display: inline-block; font-size: .78rem; padding: .05rem .5rem; border-radius: 2px; background: var(--washi-2); }
+.mode.command { background: var(--matsu); color: #fff; }
+.mode.proposal { background: var(--ai); color: #fff; }
+.mode.covert { background: var(--sumi); color: var(--washi); }
+.mode.impossible { background: #ddd3c0; color: var(--sumi-3); }
+.ok { color: var(--matsu); font-weight: 700; } .ng { color: var(--shu); font-weight: 700; }
+.notices li.office { border-left-color: var(--matsu); }
+.tag.office { background: #dfe7d8; color: var(--matsu); }

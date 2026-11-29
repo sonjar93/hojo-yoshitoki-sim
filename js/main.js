@@ -12,6 +12,7 @@ import { successionCandidates, designateHeir } from './engine/houses.js';
 import { activeFactions, factionName, factionsOf, factionLedBy, activeAlliances, potentialFollowers, joinScore, campLeader } from './engine/factions.js';
 import { knows, playerStanding } from './engine/npc.js';
 import { setOfferChoice } from './engine/actions.js';
+import { influence, judgeCommand, COMMANDS, LEVELS, officesHeld, politicalSupport, distrustSummary, appointer, kamakuraDono, isRestrained } from './engine/politics.js';
 import { createSaveManager, wrapLocalStorage } from './engine/save.js';
 import { formatAge, displayName, fullDisplayName, birthText, ageAt } from './engine/persons.js';
 
@@ -46,7 +47,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥' };
+const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -99,7 +100,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 3：NPCの意思決定・派閥・離反）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 4：影響力・役職・権限・処分）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -154,7 +155,7 @@ function render() {
     <header class="topbar">
       <span class="game-name">北条義時</span>
       <span class="date">${esc(formatDate(w.calendar))}</span>
-      <span class="ap" title="Phase 4 の影響力段階までの暫定指標">声望 ${playerStanding(w)}</span>
+      <span class="ap" title="影響力（7段階）">影響力 第${influence(w).level}段階・${esc(influence(w).label)}</span>
       <span class="ap">資金 ${w.player.wealth ?? 0}貫${reservedCost(w) ? `<small>（予定 −${reservedCost(w)}）</small>` : ''}</span>
       <span class="ap">行動可能数<span class="ap-dots">${Array.from({ length: max }, (_, i) => `<i class="${i < ap ? 'on' : ''}"></i>`).join('')}</span></span>
       <span class="spacer"></span>
@@ -232,7 +233,7 @@ function renderHome() {
         ${act.ok ? '' : `<div class="locked">${esc(act.reason)}</div>`}
         ${actionGroups(w, act)}
         <div class="reserved">${w.player.reservedActions.map((r, i) => `<span class="chip">${esc(describeReserved(w, r))}<button data-cancel="${i}" title="取り消す">×</button></span>`).join('') || '<span class="muted">予定された行動はありません。「次の月へ」で実行されます。</span>'}</div>
-        <p class="tiny" style="margin-top:.8rem">縁談の打診は「家・婚姻」から行えます。政治・諜報・軍事などの行動は今後の開発段階（Phase 3〜8）で追加されます。</p>
+        <p class="tiny" style="margin-top:.8rem">縁談の打診は「家・婚姻」、派閥への参加は「政治・派閥」から行えます。所領・諜報・合戦・朝廷は今後の開発段階（Phase 5〜8）で追加されます。</p>
       </section>
       <section class="card">
         <div class="card-head"><h3>知らせ</h3><span class="muted">${esc(formatDate(w.calendar))}</span></div>
@@ -247,19 +248,20 @@ const GROUPS = [
   ['social', '人との交わり'],
   ['house', '家中'],
   ['marriage', '縁談'],
-  ['politics', '派閥'],
+  ['politics', '政治'],
+  ['command', '処分（実行判定つき）'],
 ];
 
 function actionGroups(w, act) {
   const noAp = !act.ok || w.player.actionPoints <= 0;
   return GROUPS.map(([cat, label]) => {
-    const defs = Object.values(ACTIONS).filter((a) => a.category === cat && !['candidate', 'negotiation', 'faction'].includes(a.target));
+    const defs = Object.values(ACTIONS).filter((a) => a.category === cat && !['candidate', 'negotiation', 'faction'].includes(a.target) && a.id !== 'found_faction');
     if (!defs.length) return '';
     return `<div class="tiny" style="margin:.6rem 0 .3rem">${esc(label)}</div><div class="actions">${defs
       .map((a) => {
-        const attr = a.target === 'person' ? `data-pick="${a.id}"` : `data-action="${a.id}"`;
+        const attr = a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
         const err = !a.target && !noAp ? actionBlocker(w, { actionId: a.id }) : null;
-        return `<button class="action" ${attr} ${noAp || err ? 'disabled' : ''} title="${esc(err ?? '')}"><b>${esc(a.name)}${a.target === 'person' ? ' …' : ''}</b><span>${esc(a.description)}</span></button>`;
+        return `<button class="action" ${attr} ${noAp || err ? 'disabled' : ''} title="${esc(err ?? '')}"><b>${esc(a.name)}${a.target ? ' …' : ''}</b><span>${esc(err ?? a.description)}</span></button>`;
       })
       .join('')}</div>`;
   }).join('');
@@ -340,6 +342,51 @@ function offersSection(w) {
     ${o.status === 'pending' ? `<div style="margin-top:.3rem">${o.choice ? `<span class="tiny">返答：${o.choice === 'accept' ? '受ける' : '断る'}（来月はじめに伝わります）</span> <button class="btn btn-small btn-ghost" data-offer="${o.id}" data-choice="">取り消す</button>` : `<button class="btn btn-small" data-offer="${o.id}" data-choice="accept">受ける</button> <button class="btn btn-small" data-offer="${o.id}" data-choice="decline">断る</button> <span class="tiny">返事をしないまま2か月たつと断ったことになります</span>`}</div>` : ''}</li>`).join('')}</ul></div>`;
 }
 
+const POWER_LABEL = { discipline: '御家人統制', confine: '幽閉', exile: '追放', administration: '政務', recommend: '推挙', lawsuit: '訴訟', all_bakufu: '幕政主導', supreme: '最終裁可' };
+const MODE_LABEL = { command: '命令できる', proposal: '提案に留まる', covert: '非公式工作', impossible: '行えない' };
+
+function showCommandPicker(actionId, q = '') {
+  const w = state.world;
+  const pid = w.player.personId;
+  const list = visiblePersons(w)
+    .filter((p) => p.status === 'alive' && p.adult && p.id !== pid && !p.fictional && !isRestrained(p))
+    .filter((p) => !q || [p.name, p.reading].some((s) => s && s.includes(q)))
+    .map((p) => ({ p, j: judgeCommand(w, actionId, p.id) }))
+    .sort((a, b) => ['command', 'proposal', 'covert', 'impossible'].indexOf(a.j.mode) - ['command', 'proposal', 'covert', 'impossible'].indexOf(b.j.mode));
+  openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
+    <h2>${esc(ACTIONS[actionId].name)}の相手を選ぶ</h2><p class="muted">${esc(ACTIONS[actionId].description)}</p>
+    <div class="filters"><input type="search" placeholder="名前で絞り込み" value="${esc(q)}" data-cmd-q="${actionId}"></div>
+    <table class="list"><thead><tr><th>人物</th><th>判定</th><th></th></tr></thead><tbody>
+    ${list.map(({ p, j }) => `<tr><td class="name-cell">${esc(fullDisplayName(p))}<div class="tiny">${esc(w.houses[p.houseId]?.name ?? '')}</div></td>
+      <td><span class="mode ${j.mode}">${esc(MODE_LABEL[j.mode])}</span><div class="tiny">${esc(j.reason)}</div></td>
+      <td><button class="btn btn-small" data-judge="${actionId}" data-target="${p.id}">判定を見る</button></td></tr>`).join('')}
+    </tbody></table>`);
+}
+
+function showJudgment(actionId, targetId) {
+  const w = state.world;
+  const j = judgeCommand(w, actionId, targetId);
+  const t = w.persons[targetId];
+  openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
+    <h2>${esc(ACTIONS[actionId].name)}：${esc(fullDisplayName(t))}</h2>
+    <p><span class="mode ${j.mode}">${esc(MODE_LABEL[j.mode])}</span>　${esc(j.reason)}</p>
+    <table class="list"><tbody>${j.factors.map((f) => `<tr><td>${f.ok ? '<span class="ok">○</span>' : '<span class="ng">×</span>'} ${esc(f.label)}</td><td class="tiny">${esc(f.text)}</td></tr>`).join('')}</tbody></table>
+    <p class="tiny" style="margin-top:.6rem">命令：義時の職権で実行。提案：裁可者が判断し、退けられると進言が相手に漏れる。非公式工作：発覚すれば激しい反発を招く。処分は一族・派閥の恨みと、周囲の警戒・恐怖を生みます。</p>
+    <div style="text-align:right">${j.mode === 'impossible' ? '' : `<button class="btn btn-primary" data-reserve-cmd="${actionId}" data-target="${targetId}">今月の行動として予定する</button>`}</div>`, 'narrow');
+}
+
+function showRecommend() {
+  const w = state.world;
+  const offices = Object.values(w.offices ?? {}).filter((o) => o.active);
+  const people = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && !p.fictional && !isRestrained(p));
+  openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
+    <h2>推挙する</h2>
+    <div class="section"><h4>役職</h4><select data-rec="office" style="width:100%;padding:.4rem">${offices.map((o) => `<option value="${o.id}">${esc(o.name)}（現任：${o.holderId ? esc(displayName(w.persons[o.holderId])) : '空席'}）</option>`).join('')}</select></div>
+    <div class="section"><h4>人物</h4><select data-rec="person" style="width:100%;padding:.4rem">${people.map((p) => `<option value="${p.id}" ${p.id === w.player.personId ? 'selected' : ''}>${esc(displayName(p))}（${esc(w.houses[p.houseId]?.name ?? '')}）</option>`).join('')}</select></div>
+    <p class="tiny">推挙は、その役職に空席が出たときの人事で考慮されます。裁可者が推挙者を信頼しているほど効果があります。</p>
+    <div style="text-align:right"><button class="btn btn-primary" data-rec-submit="1">今月の行動として予定する</button></div>`, 'narrow');
+}
+
 function renderPolitics() {
   const w = state.world;
   const pid = w.player.personId;
@@ -355,12 +402,38 @@ function renderPolitics() {
   const keyNpcs = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && !p.fictional && p.id !== pid && knows(w, pid, p.id) && w.npcState?.[p.id]?.goals && (w.houses[p.houseId]?.headId === p.id || factionLedBy(w, p.id)));
   const lastLabel = { visit: '面会', gift: '贈答', ally: '同盟', break: '同盟破棄', speak_ill: '悪評', offer_marriage: '縁談の申し入れ', wait: '静観' };
 
+  const inf = influence(w);
+  const sup = politicalSupport(w, pid);
+  const dist = distrustSummary(w);
+  const ap = appointer(w);
+  const kd = kamakuraDono(w);
+  const offices = Object.values(w.offices ?? {}).filter((o) => o.active);
   return `<h2>政治・派閥</h2>
   <div class="grid-home">
     <div class="stack">
+      <section class="card"><div class="card-head"><h3>影響力</h3><span class="muted">第${inf.level}段階</span></div>
+        <div class="levels">${LEVELS.map((l) => `<span class="lv ${l.level === inf.level ? 'now' : l.level < inf.level ? 'past' : ''}" title="${esc(l.scope)}">${l.level}</span>`).join('')}</div>
+        <p style="margin:.5rem 0 .2rem"><b>${esc(inf.label)}</b>　<span class="tiny">${esc(inf.scope)}</span></p>
+        <p class="tiny">評価 ${inf.score}：${inf.breakdown.map((b) => `${esc(b.text)} ${b.v > 0 ? '+' : ''}${b.v}`).join('、')}</p>
+        ${inf.capNote ? `<p class="tiny">${esc(inf.capNote)}</p>` : ''}
+        <p class="tiny">段階には評価のほか条件があります：第2段階は北条家当主か当主の信任、第4段階は役職か派閥の長、第5段階は執権・政所別当、第6段階は執権で鎌倉殿が幼少・不在か義時に深く依存していること。</p>
+      </section>
+      <section class="card"><div class="card-head"><h3>支持と反発</h3></div>
+        <dl class="kv">
+          <dt>支持</dt><dd>${sup.supporters.length}人 <span class="tiny">${sup.supporters.slice(0, 8).map((id) => esc(displayName(w.persons[id]))).join('・')}</span></dd>
+          <dt>反発</dt><dd>${sup.opponents.length}人 <span class="tiny">${sup.opponents.slice(0, 8).map((id) => esc(displayName(w.persons[id]))).join('・')}</span></dd>
+          <dt>恐れて従う</dt><dd>${sup.fearful.length}人 <span class="tiny">（恐怖による服従は、恨みと重なると離反・暗殺の危険になります）</span></dd>
+        </dl>
+        ${dist.houses.filter((h) => h.distrust >= 25 || h.fear >= 30).length ? `<div class="tiny" style="margin-top:.6rem">義時への不信が強い家</div><ul class="notices">${dist.houses.filter((h) => h.distrust >= 25 || h.fear >= 30).sort((a, b) => b.distrust - a.distrust).slice(0, 6).map((h) => `<li>${esc(h.name)}　<span class="tiny">不信 ${h.distrust}・恐怖 ${h.fear}</span></li>`).join('')}</ul>` : '<p class="tiny">目立った不信を抱く家はありません。</p>'}
+        ${dist.factions.length ? `<div class="tiny" style="margin-top:.4rem">派閥ごと：${dist.factions.map((f) => `${esc(displayName(w.persons[f.leaderId]))}派 不信${f.distrust}`).join('・')}</div>` : ''}
+      </section>
+      <section class="card"><div class="card-head"><h3>幕府の役職</h3><span class="muted">鎌倉殿 ${kd ? personLink(kd) : '不在'}${ap && ap !== kd ? `・政務を裁く者 ${personLink(ap)}` : ''}</span></div>
+        ${offices.length ? `<table class="list"><thead><tr><th>役職</th><th>就任者</th><th>権限</th></tr></thead><tbody>${offices.map((o) => `<tr><td>${esc(o.name)}</td><td>${o.holderId ? personLink(o.holderId) : '<span class="muted">空席</span>'}</td><td class="tiny">${esc(o.powers.map((x) => POWER_LABEL[x] ?? x).join('・'))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">幕府の機関はまだ置かれていません（侍所は1180年11月）。</p>'}
+        <div style="margin-top:.6rem"><button class="btn btn-small" data-recommend-open="1" ${noAp || inf.level < 2 ? 'disabled' : ''}>推挙する…</button> <span class="tiny">${inf.level < 2 ? '推挙は第2段階から' : '空席が出たときの人事に影響します'}</span></div>
+      </section>
       <section class="card"><div class="card-head"><h3>義時の立場</h3></div>
         <dl class="kv"><dt>陣営</dt><dd>${esc({ genji: '源氏方', heike: '平家方', court: '朝廷', neutral: '中立' }[w.houses[w.persons[pid].houseId]?.stance] ?? '—')}${lord ? `（主：${personLink(lord)}）` : ''}</dd>
-        <dt>声望</dt><dd>${playerStanding(w)} <span class="tiny">（家・派閥・被官・婚姻・能力から算出する暫定値。高いほど人が近づき、野心家・猜疑心の強い者は警戒する）</span></dd>
+        <dt>影響力の評価</dt><dd>${playerStanding(w)} <span class="tiny">（高いほど人が近づき、野心家・猜疑心の強い者は警戒する）</span></dd>
         <dt>所属派閥</dt><dd>${mine.length ? mine.map((f) => esc(factionName(w, f))).join('、') : 'なし'}</dd></dl>
         <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
           <button class="btn btn-small" data-action="found_faction" ${noAp || led || followers.length < 2 ? 'disabled' : ''}>派閥を結成する</button>
@@ -518,7 +591,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -639,7 +712,8 @@ function relationSection(w, p) {
   const kin = kinshipLabel(w, pid, p.id);
   const st = w.npcState?.[p.id];
   const pf = factionsOf(w, p.id);
-  const extra = `${pf.length ? `<dt>派閥</dt><dd>${pf.map((f) => esc(factionName(w, f))).join('、')}</dd>` : ''}${st?.goals ? `<dt>目標</dt><dd class="tiny">${esc(st.goals.map((g) => g.label).join('・'))}</dd>` : ''}`;
+  const offs = officesHeld(w, p.id);
+  const extra = `${offs.length ? `<dt>役職</dt><dd>${offs.map((o) => esc(o.name)).join('・')}</dd>` : ''}${p.exiled ? '<dt>状態</dt><dd>追放中</dd>' : ''}${p.confined ? '<dt>状態</dt><dd>幽閉中</dd>' : ''}${pf.length ? `<dt>派閥</dt><dd>${pf.map((f) => esc(factionName(w, f))).join('、')}</dd>` : ''}${st?.goals ? `<dt>目標</dt><dd class="tiny">${esc(st.goals.map((g) => g.label).join('・'))}</dd>` : ''}`;
   return `<div class="section"><h4>義時との関係</h4>
     <dl class="kv">${kin ? `<dt>続柄</dt><dd>義時の${esc(kin)}</dd>` : ''}${allegiance}${extra}</dl>
     <div class="detail-grid" style="gap:.8rem;margin-top:.5rem">
@@ -667,7 +741,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction'].includes(n.type));
+  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -740,6 +814,31 @@ document.addEventListener('click', (ev) => {
     return render();
   }
   if (d.proposalOpen) return showProposal(d.proposalOpen);
+  if (d.cmdPick) return showCommandPicker(d.cmdPick);
+  if (d.judge) return showJudgment(d.judge, d.target);
+  if (d.recommendOpen) return showRecommend();
+  if (d.recSubmit) {
+    const officeId = document.querySelector('[data-rec="office"]')?.value;
+    const targetId = document.querySelector('[data-rec="person"]')?.value;
+    try {
+      reserveAction(state.world, 'recommend', { officeId, targetId });
+      closeModal();
+      toast('推挙を予定しました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.reserveCmd) {
+    try {
+      reserveAction(state.world, d.reserveCmd, { targetId: d.target });
+      closeModal();
+      toast(`${ACTIONS[d.reserveCmd].name}を予定しました`);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
   if (d.reserveF) {
     try {
       reserveAction(state.world, d.reserveF, { targetId: d.target });
@@ -857,6 +956,14 @@ function openSavesModal() {
 
 document.addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.dataset.cmdQ) {
+    const pos = el.selectionStart;
+    showCommandPicker(el.dataset.cmdQ, el.value);
+    const again = document.querySelector('[data-cmd-q]');
+    again?.focus();
+    try { again?.setSelectionRange(pos, pos); } catch { /* noop */ }
+    return;
+  }
   if (el.dataset.pickerQ) {
     const pos = el.selectionStart;
     showPicker(el.dataset.pickerQ, el.value);

@@ -5,6 +5,7 @@
 
 import { SCHEMA_VERSION } from './constants.js';
 import { applyScenarioStructures, deepClone, instantiatePerson } from './world.js';
+import { instantiateOffices } from './politics.js';
 import { compareMonth } from './calendar.js';
 
 const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
@@ -106,9 +107,45 @@ function migrate2to3(w) {
   return w;
 }
 
+/** schema 3 → 4：役職・影響力・推挙・支持の約束・粛清の記録（Phase 4） */
+function migrate3to4(w, ctx = {}) {
+  w.recommendations ??= [];
+  w.pledges ??= [];
+  w.purges ??= [];
+  if (!w.offices || !Object.keys(w.offices).length) {
+    if (ctx.scenario) {
+      // 旧セーブ：シナリオに三善康信など新しい人物があれば補ってから、現時点の役職を設ける
+      for (const h of ctx.scenario.houses) if (!w.houses[h.id]) w.houses[h.id] = deepClone(h);
+      for (const r of ctx.scenario.regions ?? []) if (!w.regions[r.id]) w.regions[r.id] = deepClone(r);
+      for (const src of ctx.scenario.persons) {
+        if (!w.persons[src.id]) w.persons[src.id] = instantiatePerson(src, w.calendar, w.rules);
+        const p = w.persons[src.id];
+        if (src.scheduledMoves && !p.scheduledMoves) p.scheduledMoves = deepClone(src.scheduledMoves);
+      }
+      // 現在より前の移動予定は反映済みとする
+      for (const p of Object.values(w.persons)) {
+        for (const mv of p.scheduledMoves ?? []) {
+          const id = `move:${p.id}:${mv.year}-${mv.month}`;
+          if (compareMonth(mv, w.calendar) <= 0 && !w.eventState.fired[id]) {
+            w.eventState.fired[id] = true;
+            if (p.status === 'alive') p.location = mv.location;
+          }
+        }
+      }
+      w.rules = { ...(ctx.scenario.meta.rules ?? {}), ...w.rules };
+      instantiateOffices(ctx.scenario, w.calendar, w);
+      w.meta.scenarioVersion = ctx.scenario.meta.version;
+    } else {
+      w.offices = {};
+    }
+  }
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
+  3: migrate3to4,
 };
 
 export class MigrationError extends Error {}
@@ -152,6 +189,10 @@ export function normalizeWorld(w) {
   w.npcState ??= {};
   w.npcLog ??= [];
   w.player && (w.player.offers ??= []);
+  w.offices ??= {};
+  w.recommendations ??= [];
+  w.pledges ??= [];
+  w.purges ??= [];
   for (const p of Object.values(w.persons ?? {})) {
     p.exp ??= {};
     p.memory ??= [];

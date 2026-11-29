@@ -340,5 +340,31 @@
     "stance": "genji",
     "surname": "伊賀",
     "heirId": null
+  },
+  {
+    "id": "house_miyoshi",
+    "name": "三善氏",
+    "headId": "person_miyoshi_yasunobu",
+    "branchOf": null,
+    "baseRegionId": "region_kyoto",
+    "baseCertainty": "B",
+    "initialStance": "在京の文官の家。",
+    "successionBaseline": [
+      "person_miyoshi_yasunobu"
+    ],
+    "prestige": 35,
+    "prestigeCertainty": "D",
+    "stance": "court",
+    "surname": "三善",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1184,
+        "month": 4,
+        "stance": "genji",
+        "certainty": "B",
+        "text": "三善康信が鎌倉方の政務に加わりました（史実準拠）。"
+      }
+    ]
   }
 ]

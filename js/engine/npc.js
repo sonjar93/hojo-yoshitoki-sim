@@ -38,6 +38,7 @@ import {
   isCampLeader,
 } from './factions.js';
 import { proposalBlocker } from './marriage.js';
+import { influence, isRestrained, appointer, kamakuraDono } from './politics.js';
 
 const NPC_LOG_MAX = 150;
 
@@ -70,19 +71,9 @@ export function knows(w, npcId, otherId) {
 
 // ---------- 声望（Phase 4 の影響力段階までの暫定） ----------
 
+/** 義時の影響力（Phase 4）。NPC が近づくか警戒するかの判断に使う */
 export function playerStanding(w) {
-  const pid = w.player.personId;
-  const p = w.persons[pid];
-  if (!p || p.status !== 'alive') return 0;
-  const h = w.houses[p.houseId];
-  let v = h?.headId === pid ? (h.prestige ?? 30) : (h?.prestige ?? 30) * 0.3;
-  const led = factionLedBy(w, pid);
-  if (led) v += led.memberIds.length * 6 + 5;
-  else if (factionsOf(w, pid).length) v += 3;
-  v += vassalsOf(w, pid, 'personal').length * 3;
-  for (const s of activeSpouses(w, pid)) v += (w.houses[w.persons[s]?.houseId]?.prestige ?? 0) * 0.15;
-  v += (p.stats.politics ?? 30) * 0.1 + (p.stats.military ?? 30) * 0.05;
-  return Math.round(Math.max(0, Math.min(100, v)));
+  return Math.min(100, influence(w).score);
 }
 
 /** 人物の重要度（NPCが近づきたい相手かどうか） */
@@ -206,6 +197,18 @@ export function candidateActions(w, npcId, date) {
     const r = getRelation(w, npcId, g.targetId);
     const fear = getRelation(w, npcId, g.targetId).fear;
     out.push({ type: 'speak_ill', targetId: g.targetId, value: r.grudge * 0.4 - fear * 0.2 + (pers.temper ?? 50) * 0.1, why: '報復' });
+  }
+
+  // 義時の排除を企てる（影響力が高まった義時に強い恨みを持つ者。仕様書 1「権力を得るほど暗殺リスクも増す」）
+  const rp = getRelation(w, npcId, pid);
+  if (
+    knows(w, npcId, pid) &&
+    rp.grudge >= 60 &&
+    influence(w).level >= 3 &&
+    (pers.riskTolerance ?? 50) >= 45 &&
+    npcId !== kamakuraDono(w)
+  ) {
+    out.push({ type: 'plot', targetId: pid, value: rp.grudge * 0.5 + ((pers.riskTolerance ?? 50) - 50) * 0.3 - rp.fear * 0.2, why: '義時の排除' });
   }
 
   // 義時への縁談の持ちかけ：当主で、義時が独身で、義時を知り、声望を評価している
@@ -332,6 +335,32 @@ export function executeNpcAction(w, npcId, act, date, notify) {
       else npcLog(w, date, text, ids, vis, notify);
       return;
     }
+    case 'plot': {
+      const st = w.npcState[npcId];
+      st.plot = { targetId: pid, progress: (st.plot?.progress ?? 0) + 1, discovered: false };
+      const retainers = vassalsOf(w, pid, 'personal').length;
+      const hearChance = 0.2 + retainers * 0.08 + alliancesOf(w, pid).length * 0.05;
+      if (nextRandom(w.random) < hearChance) {
+        notify(`噂：${name}が${displayName(w.persons[pid])}に害意を抱き、ひそかに人を集めているといいます。`, [npcId], 'npc');
+        st.plot.rumored = true;
+      }
+      if (st.plot.progress >= 3) {
+        const guarded = (w.player.guardUntil ?? -1) > toIndex(date);
+        const pSuccess = Math.max(0.03, 0.25 - (guarded ? 0.15 : 0) - retainers * 0.03);
+        if (nextRandom(w.random) < pSuccess) {
+          w.pendingKills ??= [];
+          w.pendingKills.push({ personId: pid, death: { kind: 'assassination', cause: `${name}の手の者に襲われる`, historical: false } });
+        } else {
+          st.plot.discovered = true;
+          st.plot.progress = 0;
+          addMemory(w, pid, npcId, 'betrayal', `${name}に命を狙われた`, date, { grudge: 40, trust: -40, wariness: 50 });
+          const ap = appointer(w);
+          if (ap && ap !== npcId && ap !== pid) addMemory(w, ap, npcId, 'betrayal', `${name}が${displayName(w.persons[pid])}の暗殺を企てた`, date, { trust: -25, wariness: 25 });
+          notify(`${name}の差し向けた刺客が${displayName(w.persons[pid])}を襲いましたが、討ち損じました。企ては露見しました。`, [npcId], 'npc');
+        }
+      }
+      return;
+    }
     case 'offer_marriage': {
       const bride = ensureDaughter(w, p, date);
       if (!bride || proposalBlocker(w, pid, bride.id, date)) return;
@@ -399,7 +428,7 @@ export function runNpcs(w, date, notify) {
   const pid = w.player.personId;
   const i = toIndex(date);
   const list = Object.values(w.persons).filter(
-    (p) => p.status === 'alive' && p.adult && p.id !== pid && !p.fictional
+    (p) => p.status === 'alive' && p.adult && p.id !== pid && !p.fictional && !isRestrained(p)
   );
   for (const p of list) {
     const important = isImportant(w, p.id);

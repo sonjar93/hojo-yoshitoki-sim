@@ -190,8 +190,10 @@ test('義時は派閥に加わり、慕う者がいれば自ら派閥を結成�
 test('義時の声望が上がると、野心・猜疑心の強い者の警戒が強まる', async () => {
   let w = await newWorld(9);
   const before = getRelation(w, 'person_hojo_tokimasa', Y).wariness;
-  w.houses.house_hojo_main.headId = Y; // 仮に義時が当主になった場合
+  w.houses.house_hojo_main.headId = Y; // 仮に義時が当主となり、執権に就いた場合
   w.houses.house_hojo_main.prestige = 90;
+  w.offices.office_shikken.active = true;
+  w.offices.office_shikken.holderId = Y;
   assert.ok(playerStanding(w) >= 60);
   w = advanceTo(w, 1182, 1).world;
   assert.ok(getRelation(w, 'person_hojo_tokimasa', Y).wariness > before);

@@ -51,7 +51,7 @@ export function joinScore(w, pId, leaderId) {
 }
 
 function eligibleMember(w, p) {
-  return p.status === 'alive' && p.adult && !p.fictionalRetainer && !isCampLeader(w, p.id) && p.id !== w.player.personId;
+  return p.status === 'alive' && p.adult && !p.fictionalRetainer && !p.exiled && !p.confined && !isCampLeader(w, p.id) && p.id !== w.player.personId;
 }
 
 function cohesionOf(w, f) {

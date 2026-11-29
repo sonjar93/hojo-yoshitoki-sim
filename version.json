@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
@@ -12,6 +12,7 @@
     "js/engine/monthly.js",
     "js/engine/npc.js",
     "js/engine/persons.js",
+    "js/engine/politics.js",
     "js/engine/relations.js",
     "js/engine/rng.js",
     "js/engine/save.js",

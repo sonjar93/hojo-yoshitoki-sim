@@ -1,0 +1,112 @@
+[
+  {
+    "id": "office_samurai_betto",
+    "name": "侍所別当",
+    "institution": "侍所",
+    "established": {
+      "year": 1180,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_wada_yoshimori",
+      "person_hojo_yoshitoki"
+    ],
+    "weight": 25,
+    "stat": "leadership",
+    "powers": [
+      "discipline",
+      "confine"
+    ],
+    "note": "御家人の統率・警察を担う。初代別当は和田義盛（A）。1213年の和田合戦後に北条義時が兼ねる（A）。"
+  },
+  {
+    "id": "office_kumonjo_betto",
+    "name": "公文所別当",
+    "institution": "公文所",
+    "established": {
+      "year": 1184,
+      "month": 10
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_oe_hiromoto"
+    ],
+    "weight": 25,
+    "stat": "administration",
+    "abolished": {
+      "year": 1191,
+      "month": 1,
+      "successor": "office_mandokoro_betto"
+    },
+    "powers": [
+      "administration",
+      "recommend"
+    ],
+    "note": "一般政務・財政を担う。のち政所に改められる。"
+  },
+  {
+    "id": "office_monchujo_shitsuji",
+    "name": "問注所執事",
+    "institution": "問注所",
+    "established": {
+      "year": 1184,
+      "month": 10
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_miyoshi_yasunobu"
+    ],
+    "weight": 15,
+    "stat": "administration",
+    "powers": [
+      "lawsuit"
+    ],
+    "note": "訴訟・裁判を担う。初代執事は三善康信（A）。"
+  },
+  {
+    "id": "office_mandokoro_betto",
+    "name": "政所別当",
+    "institution": "政所",
+    "established": {
+      "year": 1191,
+      "month": 1
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_oe_hiromoto",
+      "person_hojo_tokimasa"
+    ],
+    "weight": 30,
+    "stat": "administration",
+    "powers": [
+      "administration",
+      "recommend"
+    ],
+    "note": "公文所を改めた政務機関。別当は大江広元（A）。"
+  },
+  {
+    "id": "office_shikken",
+    "name": "執権",
+    "institution": "政所",
+    "established": {
+      "year": 1203,
+      "month": 10
+    },
+    "establishedCertainty": "B",
+    "historicalHolders": [
+      "person_hojo_tokimasa",
+      "person_hojo_yoshitoki"
+    ],
+    "weight": 45,
+    "stat": "politics",
+    "powers": [
+      "all_bakufu",
+      "recommend",
+      "discipline",
+      "confine",
+      "exile"
+    ],
+    "note": "将軍を補佐して幕政を主導する。1203年に北条時政が就いたのが始まりとされる（B）。"
+  }
+]

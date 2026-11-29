@@ -25,6 +25,17 @@ import {
 } from './factions.js';
 import { toIndex } from './calendar.js';
 import {
+  COMMANDS,
+  appointer,
+  executeCommand,
+  influence,
+  isRestrained,
+  judgeCommand,
+  meritCount,
+  kamakuraDono,
+} from './politics.js';
+import { formAlliance, allianceBetween } from './factions.js';
+import {
   applyMarriageEffects,
   familyHeadFor,
   evaluateProposal,
@@ -95,6 +106,38 @@ export const ACTIONS = {
     id: 'found_faction', category: 'politics', name: '派閥を結成する',
     description: '義時を慕う他家の者が2人以上いれば、義時を中心とする派閥を立てる。',
   },
+  serve: {
+    id: 'serve', category: 'politics', name: '鎌倉殿に出仕',
+    description: '鎌倉殿（または政務を裁く者）のもとに出仕して奉公する。功績と信任が積み上がる。',
+  },
+  request_support: {
+    id: 'request_support', category: 'politics', name: '支持を求める', target: 'person',
+    description: '義時への支持を約束してもらう。好意的な相手ほど応じる。',
+  },
+  recommend: {
+    id: 'recommend', category: 'politics', name: '推挙する', target: 'office',
+    description: '役職に人を推挙する（自分自身も可）。空席が出たときの人事に影響する。推挙された者は恩義を感じる。',
+  },
+  request_reward: {
+    id: 'request_reward', category: 'politics', name: '恩賞を願い出る',
+    description: 'これまでの奉公・功績に対する恩賞を願い出る。功績が足りなければ不興を買う。',
+  },
+  oath: {
+    id: 'oath', category: 'politics', name: '起請文を交わす', target: 'person',
+    description: '神仏に誓って互いの支援を約束する。破れば強い怨恨を買う。',
+  },
+  reconcile: {
+    id: 'reconcile', category: 'politics', name: '和睦を図る', target: 'person', cost: 10,
+    description: '恨みを抱く相手に詫びと品を送り、関係の修復を図る（10貫）。',
+  },
+  guard: {
+    id: 'guard', category: 'politics', name: '身辺を固める', cost: 10,
+    description: '半年のあいだ警護を厚くし、暗殺の危険を減らす（10貫）。',
+  },
+  exile: { id: 'exile', category: 'command', name: '追放', target: 'command', description: '相手を鎌倉から追放する。' },
+  confine: { id: 'confine', category: 'command', name: '幽閉', target: 'command', description: '相手を1年間幽閉する。' },
+  tsuitou: { id: 'tsuitou', category: 'command', name: '追討', target: 'command', description: '兵を差し向けて討つ（合戦の詳細は Phase 7）。' },
+  assassinate: { id: 'assassinate', category: 'command', name: '暗殺', target: 'command', description: '被官に命じてひそかに討たせる。発覚すれば激しい反発を招く。' },
   accept_terms: {
     id: 'accept_terms', category: 'marriage', name: '縁談の条件をのむ', target: 'negotiation',
     description: '相手方が求めた贈答を差し出して婚姻をまとめる。',
@@ -128,6 +171,7 @@ export function reservedCost(w) {
 export function actionCost(w, r) {
   const def = ACTIONS[r.actionId];
   if (r.actionId === 'propose') return r.gift ?? 0;
+  if (COMMANDS[r.actionId]) return COMMANDS[r.actionId].cost;
   if (r.actionId === 'accept_terms') {
     const n = (w.player.negotiations ?? []).find((x) => x.id === r.targetId);
     return n?.requiredGift ?? 0;
@@ -172,6 +216,28 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
       if (!i || i.status !== 'alive' || !i.adult || i.id === pid || i.id === r.targetId) return '仲介者を選び直してください。';
     }
   }
+  if (def.target === 'command') {
+    const j = judgeCommand(w, r.actionId, r.targetId);
+    if (j.mode === 'impossible') return j.reason;
+  }
+  if (r.actionId === 'serve') {
+    const ap = appointer(w);
+    if (!ap || ap === pid) return '出仕する相手がいません。';
+    if (!inBando(w, ap) || !inBando(w, pid)) return '鎌倉殿と同じ坂東にいなければ出仕できません。';
+  }
+  if (r.actionId === 'request_reward') {
+    const ap = appointer(w);
+    if (!ap || ap === pid) return '恩賞を願い出る相手がいません。';
+  }
+  if (r.actionId === 'recommend') {
+    const o = w.offices?.[r.officeId];
+    if (!o || !o.active) return '推挙できる役職ではありません。';
+    const t = w.persons[r.targetId];
+    if (!t || t.status !== 'alive' || !t.adult || isRestrained(t)) return '推挙できない人物です。';
+    if (influence(w, pid).level < 2) return '推挙するには影響力の第2段階（北条家有力者）以上が必要です。';
+  }
+  if (r.actionId === 'oath' && allianceBetween(w, pid, r.targetId)) return '既に誓約・同盟を結んでいます。';
+  if (r.actionId === 'reconcile' && getRelation(w, r.targetId, pid).grudge <= 0 && getRelation(w, r.targetId, pid).wariness <= 30) return '相手は義時を恨んでいません。';
   if (r.actionId === 'join_faction') {
     const f = activeFactions(w).find((x) => x.id === r.targetId);
     if (!f) return '派閥がありません。';
@@ -217,6 +283,7 @@ export function describeReserved(w, entry) {
     const inter = r.intermediaryId ? `・仲介 ${displayName(w.persons[r.intermediaryId])}` : '';
     return `${def.name}：${fullDisplayName(t)}${inter}${r.gift ? `・贈答${r.gift}貫` : ''}`;
   }
+  if (r.actionId === 'recommend') return `${def.name}：${fullDisplayName(t)}を${w.offices?.[r.officeId]?.name ?? ''}に`;
   if (def.target === 'faction') {
     const f = (w.factions ?? []).find((x) => x.id === r.targetId);
     return `${def.name}：${f ? factionName(w, f) : ''}`;
@@ -327,6 +394,76 @@ export function executeAction(w, entry, date) {
     }
     case 'propose':
       return executeProposal(w, r, date, cost);
+    case 'exile':
+    case 'confine':
+    case 'tsuitou':
+    case 'assassinate':
+      return executeCommand(w, r.actionId, r.targetId, date);
+    case 'serve': {
+      const ap = appointer(w);
+      addMemory(w, ap, p.id, 'merit', `${me}が出仕して奉公した`, date, { trust: 2, affection: 1 });
+      const ups = grow(w, p, { politics: 20, administration: 10 }, factor);
+      return [{ text: `${me}は${displayName(w.persons[ap])}のもとに出仕した。${ups.length ? upsText(ups) : ''}`, ids: [ap] }];
+    }
+    case 'request_support': {
+      const t = w.persons[r.targetId];
+      const will = willingness(w, t.id, p.id);
+      if (will < 50) {
+        addMemory(w, p.id, t.id, 'refused', `${displayName(t)}に支持を断られた`, date, { affection: -2 });
+        return [{ text: `${displayName(t)}は支持の約束を渋った（意向 ${will}）。`, ids: [t.id] }];
+      }
+      w.pledges ??= [];
+      w.pledges = w.pledges.filter((x) => !(x.from === t.id && x.to === p.id));
+      w.pledges.push({ from: t.id, to: p.id, date: { year: date.year, month: date.month }, broken: false });
+      addMemory(w, t.id, p.id, 'promise', `${me}への支持を約束した`, date, { trust: 3 });
+      return [{ text: `${displayName(t)}は${me}を支持すると約束した。`, ids: [t.id] }];
+    }
+    case 'recommend': {
+      const t = w.persons[r.targetId];
+      const o = w.offices[r.officeId];
+      w.recommendations ??= [];
+      w.recommendations.push({ by: p.id, personId: t.id, officeId: o.id, date: { year: date.year, month: date.month }, done: false });
+      if (t.id !== p.id) addMemory(w, t.id, p.id, 'favor', `${me}が${o.name}に推挙してくれた`, date, { obligation: 6, affection: 3 });
+      return [{ text: `${me}は${displayName(t)}を${o.name}に推挙した（空席が出たときの人事で考慮されます）。`, ids: [t.id] }];
+    }
+    case 'request_reward': {
+      const ap = appointer(w);
+      const since = w.player.lastRewardIdx ?? -Infinity;
+      const merits = meritCount(w, ap, p.id, since);
+      if (merits < 3) {
+        addMemory(w, ap, p.id, 'refused', `${me}が功もなく恩賞を求めた`, date, { trust: -3, affection: -2 });
+        return [{ text: `${displayName(w.persons[ap])}は、功績に乏しいとして恩賞を与えなかった（直近の奉公 ${merits}回）。`, ids: [ap] }];
+      }
+      const amount = 20 + merits * 5;
+      w.player.wealth += amount;
+      w.player.lastRewardIdx = toIndex(date);
+      const h = w.houses[p.houseId];
+      if (h?.headId === p.id) h.prestige = Math.min(100, (h.prestige ?? 30) + 2);
+      addMemory(w, p.id, ap, 'favor', `${displayName(w.persons[ap])}から恩賞を賜った`, date, { obligation: 10, loyalty: 3 });
+      return [{ text: `${displayName(w.persons[ap])}は${me}の奉公を賞し、恩賞（${amount}貫相当）を与えた。所領の恩賞は Phase 5 で実装されます。`, ids: [ap] }];
+    }
+    case 'oath': {
+      const t = w.persons[r.targetId];
+      const will = willingness(w, t.id, p.id);
+      if (will < 55) return [{ text: `${displayName(t)}は起請文を交わすことに応じなかった（意向 ${will}）。`, ids: [t.id] }];
+      formAlliance(w, p.id, t.id, date, '起請文');
+      return [{ text: `${me}と${displayName(t)}は起請文を交わし、互いの支援を誓った。`, ids: [t.id] }];
+    }
+    case 'reconcile': {
+      const t = w.persons[r.targetId];
+      w.player.wealth -= cost;
+      const r0 = getRelation(w, t.id, p.id);
+      if (r0.grudge >= 70 && (t.personality?.mercy ?? 50) < 50) {
+        return [{ text: `${displayName(t)}は詫びを受け入れなかった。`, ids: [t.id] }];
+      }
+      addMemory(w, t.id, p.id, 'favor', `${me}が詫びを入れてきた`, date, { grudge: -15, wariness: -10, affection: 4 });
+      return [{ text: `${me}は${displayName(t)}に詫びと品を送り、わだかまりを和らげた。`, ids: [t.id] }];
+    }
+    case 'guard': {
+      w.player.wealth -= cost;
+      w.player.guardUntil = toIndex(date) + 6;
+      return [{ text: `${me}は身辺の警護を固めた（半年）。`, ids: [] }];
+    }
     case 'join_faction': {
       const f = activeFactions(w).find((x) => x.id === r.targetId);
       const ok = leaderAccepts(w, f.id, p.id);

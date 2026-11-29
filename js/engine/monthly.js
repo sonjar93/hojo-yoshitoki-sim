@@ -9,6 +9,7 @@ import { addLog, deepClone, isAdultAt, presenceMonth } from './world.js';
 import { executeAction, payUpkeep, processOffers } from './actions.js';
 import { runNpcs, checkDefections } from './npc.js';
 import { updateFactions } from './factions.js';
+import { establishOffices, releaseConfined } from './politics.js';
 import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
@@ -71,7 +72,18 @@ export function advanceMonth(world, opts = {}) {
       updateFactions(w, ctx.date, (f, text, ids) => notice(w, ctx, 'faction', text, ids ?? [f.leaderId]));
       checkDefections(w, ctx.date, n);
     },
-    playerActions: () => stepPlayerActions(w, ctx),
+    playerActions: () => {
+      stepPlayerActions(w, ctx);
+      // 追討・暗殺・刺客などによる死（その月の行動の結果）
+      for (const k of w.pendingKills ?? []) {
+        const p = w.persons[k.personId];
+        if (p?.status === 'alive') {
+          p.historyDiverged = true;
+          killPerson(w, ctx, p, k.death);
+        }
+      }
+      w.pendingKills = [];
+    },
     military: () => {},
     events: () => stepEvents(w, ctx),
     commit: () => stepCommit(w, ctx),
@@ -267,6 +279,8 @@ function stepPlayerActions(w, ctx) {
 }
 
 function stepEvents(w, ctx) {
+  const pn = (text, ids) => notice(w, ctx, 'office', text, ids ?? []);
+  releaseConfined(w, ctx.date, pn);
   const era = eraChangeAt(ctx.date);
   if (era) notice(w, ctx, 'era', `改元：元号が「${era.name}」に改められました。`, []);
 
@@ -311,6 +325,9 @@ function stepEvents(w, ctx) {
       }
     }
   }
+
+  // 役職の設置・廃止と、空席の補充（人事）。移動・登場の後に行う
+  establishOffices(w, ctx.date, pn);
 }
 
 function stepCommit(w, ctx) {
