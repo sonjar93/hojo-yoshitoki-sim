@@ -56,6 +56,13 @@ export function validateWorld(w) {
     const [a, b] = key.split('>');
     if (!w.persons[a] || !w.persons[b]) errors.push(`関係 ${key} が存在しない人物を参照`);
   }
+  for (const f of w.factions ?? []) {
+    if (!w.persons[f.leaderId]) errors.push(`派閥 ${f.id} の中心人物が存在しない`);
+    for (const m of f.memberIds ?? []) if (!w.persons[m]) errors.push(`派閥 ${f.id} の構成員が存在しない: ${m}`);
+  }
+  for (const a of w.alliances ?? []) {
+    if (!w.persons[a.aId] || !w.persons[a.bId]) errors.push(`同盟 ${a.id} が存在しない人物を参照`);
+  }
   for (const r of w.player?.reservedActions ?? []) {
     if (typeof r !== 'object' || !r.actionId) errors.push('予定行動の形式が不正です');
   }

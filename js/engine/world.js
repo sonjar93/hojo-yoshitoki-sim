@@ -126,6 +126,10 @@ export function createWorld(scenario, opts = {}) {
     marriages: [],
     allegiances: [],
     relationships: {},
+    factions: [],
+    alliances: [],
+    npcState: {},
+    npcLog: [],
     player: {
       personId: meta.playerPersonId,
       maxActionPoints: rules.maxActionPoints,
@@ -134,6 +138,7 @@ export function createWorld(scenario, opts = {}) {
       wealth: rules.startingWealth ?? 20,
       negotiations: [],
       marriageCandidates: [],
+      offers: [],
     },
     log: [],
     logSeq: 0,

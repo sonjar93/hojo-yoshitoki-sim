@@ -35,7 +35,8 @@ export const MEMORY_LABELS = {
   unpaid: '扶持の未払い',
 };
 
-const MAX_MEMORY = 60;
+const MAX_MEMORY = 40;
+const ROUTINE = new Set(['met', 'gift', 'service']); // 日常的な記憶は相手ごとに直近2件だけ残す
 
 export const relKey = (from, to) => `${from}>${to}`;
 const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
@@ -264,6 +265,10 @@ export function addMemory(w, holderId, aboutId, kind, text, date, deltas = {}) {
     deltas,
   };
   holder.memory ??= [];
+  if (ROUTINE.has(kind)) {
+    const same = holder.memory.filter((x) => x.kind === kind && x.aboutId === aboutId);
+    if (same.length >= 2) holder.memory.splice(holder.memory.indexOf(same[0]), 1);
+  }
   holder.memory.push(m);
   if (holder.memory.length > MAX_MEMORY) {
     // 重い記憶（裏切り・屈辱・婚姻・恩）を優先して残す

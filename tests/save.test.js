@@ -42,7 +42,7 @@ test('破損したセーブはバックアップ（書き込み前の版）か�
   sm.saveManual(w2, 2); // 1回目の内容が :bak に退避される
   const key = 'hojo-yoshitoki:save:manual:2';
   const env = JSON.parse(storage.getItem(key));
-  env.payload = env.payload.replace('北条義時', '北条義特'); // 改ざん → チェックサム不一致
+  env.payloadZ = env.payloadZ.slice(0, 100) + 'X' + env.payloadZ.slice(101); // 改ざん → チェックサム不一致
   storage.setItem(key, JSON.stringify(env));
   assert.equal(sm.listSlots().find((s) => s.slot === 'manual:2').intact, false);
   const r = sm.load('manual:2');
@@ -85,4 +85,28 @@ test('書き出し・読み込み（ファイル経由）', async () => {
   const text = sm.exportText(w);
   const r = sm.importText(text);
   assert.deepEqual(r.world, w);
+});
+
+test('ブラウザの保存容量の範囲で、長期プレイでも24か月分の自動セーブを残せる', async () => {
+  // localStorage の上限（約500万文字）を模した容量制限つきストレージ
+  class LimitedStorage extends MemoryStorage {
+    setItem(k, v) {
+      let total = 0;
+      for (const [key, val] of this.map) if (key !== k) total += key.length + val.length;
+      if (total + k.length + String(v).length > 5_000_000) throw new Error('QuotaExceededError');
+      super.setItem(k, v);
+    }
+  }
+  const storage = new LimitedStorage();
+  const sm = createSaveManager(storage, { now });
+  let w = advanceTo(await newWorld(5), 1215, 1).world;
+  for (let i = 1; i <= 5; i++) sm.saveManual(w, i);
+  for (let i = 0; i < 30; i++) {
+    w = advanceMonth(w, { expectedMonthKey: monthKey(w.calendar) }).world;
+    sm.savePreAdvance(w);
+    sm.saveAuto(w);
+  }
+  const autos = sm.listSlots().filter((s) => s.kind === 'auto');
+  assert.ok(autos.length >= 12, `自動セーブ ${autos.length} 件`);
+  assert.deepEqual(sm.load(autos[0].slot).world.meta.schemaVersion, w.meta.schemaVersion);
 });

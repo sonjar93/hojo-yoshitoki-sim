@@ -96,8 +96,19 @@ function migrate1to2(w, ctx = {}) {
   return w;
 }
 
+/** schema 2 → 3：NPCの意思決定・派閥・同盟・申し入れ（Phase 3） */
+function migrate2to3(w) {
+  w.factions ??= [];
+  w.alliances ??= [];
+  w.npcState ??= {};
+  w.npcLog ??= [];
+  w.player.offers ??= [];
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
+  2: migrate2to3,
 };
 
 export class MigrationError extends Error {}
@@ -136,6 +147,11 @@ export function normalizeWorld(w) {
   w.allegiances ??= [];
   w.relationships ??= {};
   w.scenarioMarriages ??= [];
+  w.factions ??= [];
+  w.alliances ??= [];
+  w.npcState ??= {};
+  w.npcLog ??= [];
+  w.player && (w.player.offers ??= []);
   for (const p of Object.values(w.persons ?? {})) {
     p.exp ??= {};
     p.memory ??= [];

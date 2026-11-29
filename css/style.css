@@ -241,3 +241,8 @@ ul.tree li { margin: .25rem 0; font-size: .92rem; }
 .tag.marriage { background: #f3d9d2; color: var(--shu-dark); }
 .topbar .ap small { color: #c9b98f; margin-left: .2rem; }
 .nav button.active:hover:not(:disabled) { background: var(--sumi); }
+.notices li.faction { border-left-color: var(--kin); }
+.notices li.npc { border-left-color: var(--ai); color: var(--sumi-2); }
+.tag.faction { background: #efe2c2; color: #6c5520; }
+.tag.npc { background: #dde5ec; color: var(--ai); }
+.tl-item.faction::before { background: var(--kin); border-color: var(--kin); }

@@ -10,6 +10,7 @@ import { migrateWorld, MigrationError } from '../js/engine/migration.js';
 import { advanceMonth } from '../js/engine/monthly.js';
 import { monthKey } from '../js/engine/calendar.js';
 import { activeSpouses } from '../js/engine/relations.js';
+import { SCHEMA_VERSION } from '../js/engine/constants.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // v0.1.0（schema 1）の実際のゲームコードで作った、元暦2年3月のセーブ
@@ -21,14 +22,14 @@ async function loadV1(storage) {
   return JSON.parse(JSON.parse(raw).payload);
 }
 
-test('⑩ v0.1.0（schema 1）のセーブを読み込むと schema 2 に移行され、人物・家・年月・能力が保持される', async () => {
+test('⑩ v0.1.0（schema 1）のセーブを読み込むと 最新 schema に移行され、人物・家・年月・能力が保持される', async () => {
   const storage = new MemoryStorage();
   const old = await loadV1(storage);
   const sm = createSaveManager(storage, { scenario: await scenario() });
   const r = sm.load('manual:1');
   const w = r.world;
   assert.equal(r.migrated, true);
-  assert.equal(w.meta.schemaVersion, 2);
+  assert.equal(w.meta.schemaVersion, SCHEMA_VERSION);
   assert.deepEqual(w.calendar, old.calendar);
   for (const [id, p] of Object.entries(old.persons)) {
     assert.ok(w.persons[id], `${id} が残っている`);
@@ -48,20 +49,21 @@ test('⑩ v0.1.0（schema 1）のセーブを読み込むと schema 2 に移行�
   assert.equal(w.houses.house_chiba.stance, 'genji');
   // 変換前の原本と移行ログ
   assert.ok(storage.getItem('hojo-yoshitoki:migbak:manual:1'));
-  assert.equal(w.meta.migrationLog.length, 1);
+  assert.equal(w.meta.migrationLog.length, SCHEMA_VERSION - 1);
+  assert.deepEqual(w.factions, []);
   // 移行後もそのまま月を進められる
   const next = advanceMonth(w, { expectedMonthKey: monthKey(w.calendar) }).world;
   assert.equal(next.calendar.month, 4);
 });
 
-test('将来の schema 追加（2→3）も同じ仕組みで移行できる', async () => {
+test('将来の schema 追加も同じ仕組みで移行できる', async () => {
   const w = await newWorld();
   const r = migrateWorld(w, {
-    targetVersion: 3,
-    migrations: { 2: (x) => { x.factions = []; return x; } },
+    targetVersion: SCHEMA_VERSION + 1,
+    migrations: { [SCHEMA_VERSION]: (x) => { x.futureField = []; return x; } },
   });
-  assert.equal(r.world.meta.schemaVersion, 3);
-  assert.deepEqual(r.world.factions, []);
+  assert.equal(r.world.meta.schemaVersion, SCHEMA_VERSION + 1);
+  assert.deepEqual(r.world.futureField, []);
   assert.deepEqual(r.world.persons, w.persons);
 });
 
@@ -73,5 +75,5 @@ test('新しいschemaのセーブは古いゲームで開かず、理由を示�
 
 test('移行処理が欠けている場合はエラー', async () => {
   const w = await newWorld();
-  assert.throws(() => migrateWorld(w, { migrations: {}, targetVersion: 3 }), /移行処理がありません/);
+  assert.throws(() => migrateWorld(w, { migrations: {}, targetVersion: SCHEMA_VERSION + 1 }), /移行処理がありません/);
 });

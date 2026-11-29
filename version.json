@@ -1,13 +1,16 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
+    "js/engine/compress.js",
     "js/engine/constants.js",
+    "js/engine/factions.js",
     "js/engine/houses.js",
     "js/engine/marriage.js",
     "js/engine/migration.js",
     "js/engine/monthly.js",
+    "js/engine/npc.js",
     "js/engine/persons.js",
     "js/engine/relations.js",
     "js/engine/rng.js",

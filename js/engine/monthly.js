@@ -6,7 +6,9 @@ import { addMonths, compareMonth, eraChangeAt, formatDate, monthKey } from './ca
 import { nextRandom } from './rng.js';
 import { ageAt, birthNotice, displayName, fullDisplayName } from './persons.js';
 import { addLog, deepClone, isAdultAt, presenceMonth } from './world.js';
-import { executeAction, payUpkeep } from './actions.js';
+import { executeAction, payUpkeep, processOffers } from './actions.js';
+import { runNpcs, checkDefections } from './npc.js';
+import { updateFactions } from './factions.js';
 import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
@@ -24,7 +26,7 @@ export const STEPS = [
   { id: 'lifecycle', name: '年齢・出生・成長・成人・死亡判定' },
   { id: 'economy', name: '経済更新（扶持の暫定処理。本格実装は Phase 5）' },
   { id: 'information', name: '情報処理（Phase 6で実装）' },
-  { id: 'npc', name: 'NPCの関係変化（意思決定は Phase 3）' },
+  { id: 'npc', name: 'NPCの意思決定・派閥・離反' },
   { id: 'playerActions', name: 'プレイヤー行動の実行' },
   { id: 'military', name: '軍事処理（Phase 7で実装）' },
   { id: 'events', name: '史実の婚姻・陣営・人物の移動' },
@@ -62,7 +64,13 @@ export function advanceMonth(world, opts = {}) {
     lifecycle: () => stepLifecycle(w, ctx),
     economy: () => payUpkeep(w, ctx.date, (text, ids) => notice(w, ctx, 'house', text, ids)),
     information: () => {},
-    npc: () => driftRelationships(w, ctx.date),
+    npc: () => {
+      driftRelationships(w, ctx.date);
+      const n = (text, ids, type) => notice(w, ctx, type ?? 'npc', text, ids ?? []);
+      runNpcs(w, ctx.date, n);
+      updateFactions(w, ctx.date, (f, text, ids) => notice(w, ctx, 'faction', text, ids ?? [f.leaderId]));
+      checkDefections(w, ctx.date, n);
+    },
     playerActions: () => stepPlayerActions(w, ctx),
     military: () => {},
     events: () => stepEvents(w, ctx),
@@ -243,6 +251,9 @@ function stepLifecycle(w, ctx) {
 function stepPlayerActions(w, ctx) {
   const reserved = w.player.reservedActions;
   const p = w.persons[w.player.personId];
+  if (p?.status === 'alive') {
+    for (const r of processOffers(w, ctx.date)) notice(w, ctx, r.type ?? 'action', r.text, r.ids ?? []);
+  }
   if (!reserved.length) return;
   if (!p || p.status !== 'alive') {
     notice(w, ctx, 'action', '予定していた行動は実行されませんでした。', []);

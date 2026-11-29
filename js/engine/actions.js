@@ -15,7 +15,18 @@ import {
   setRelation,
 } from './relations.js';
 import {
+  activeFactions,
+  factionLedBy,
+  factionName,
+  factionsOf,
+  createFaction,
+  leaderAccepts,
+  potentialFollowers,
+} from './factions.js';
+import { toIndex } from './calendar.js';
+import {
   applyMarriageEffects,
+  familyHeadFor,
   evaluateProposal,
   findCandidates,
   formMarriage,
@@ -71,6 +82,18 @@ export const ACTIONS = {
   propose: {
     id: 'propose', category: 'marriage', name: '縁談を打診', target: 'candidate',
     description: '仲介者を立て、贈答を添えて縁談を申し入れる。',
+  },
+  join_faction: {
+    id: 'join_faction', category: 'politics', name: '派閥に加わる', target: 'faction',
+    description: '有力者を中心とする派閥に加わる。中心人物が義時を好ましく思っていなければ断られる。',
+  },
+  leave_faction: {
+    id: 'leave_faction', category: 'politics', name: '派閥を離れる', target: 'faction',
+    description: '属している派閥から離れる。中心人物の信頼を損なう。',
+  },
+  found_faction: {
+    id: 'found_faction', category: 'politics', name: '派閥を結成する',
+    description: '義時を慕う他家の者が2人以上いれば、義時を中心とする派閥を立てる。',
   },
   accept_terms: {
     id: 'accept_terms', category: 'marriage', name: '縁談の条件をのむ', target: 'negotiation',
@@ -149,6 +172,21 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
       if (!i || i.status !== 'alive' || !i.adult || i.id === pid || i.id === r.targetId) return '仲介者を選び直してください。';
     }
   }
+  if (r.actionId === 'join_faction') {
+    const f = activeFactions(w).find((x) => x.id === r.targetId);
+    if (!f) return '派閥がありません。';
+    if (f.leaderId === pid || f.memberIds.includes(pid)) return '既にこの派閥に属しています。';
+    if (isHostileStance(stanceOf(w, pid), f.stance)) return '敵対する陣営の派閥です。';
+    if (factionLedBy(w, pid)) return '自らの派閥を率いているため加われません。';
+  }
+  if (r.actionId === 'leave_faction') {
+    const f = activeFactions(w).find((x) => x.id === r.targetId);
+    if (!f || !f.memberIds.includes(pid)) return 'この派閥に属していません。';
+  }
+  if (r.actionId === 'found_faction') {
+    if (factionLedBy(w, pid)) return '既に派閥を率いています。';
+    if (potentialFollowers(w, pid).length < 2) return '義時に付き従う他家の者が2人以上必要です（加わってよいと考える者が足りません）。';
+  }
   if (r.actionId === 'accept_terms') {
     const n = (w.player.negotiations ?? []).find((x) => x.id === r.targetId && x.status === 'conditional');
     if (!n) return '交渉中の縁談がありません。';
@@ -178,6 +216,10 @@ export function describeReserved(w, entry) {
   if (r.actionId === 'propose') {
     const inter = r.intermediaryId ? `・仲介 ${displayName(w.persons[r.intermediaryId])}` : '';
     return `${def.name}：${fullDisplayName(t)}${inter}${r.gift ? `・贈答${r.gift}貫` : ''}`;
+  }
+  if (def.target === 'faction') {
+    const f = (w.factions ?? []).find((x) => x.id === r.targetId);
+    return `${def.name}：${f ? factionName(w, f) : ''}`;
   }
   if (r.actionId === 'accept_terms') {
     const n = (w.player.negotiations ?? []).find((x) => x.id === r.targetId);
@@ -285,6 +327,31 @@ export function executeAction(w, entry, date) {
     }
     case 'propose':
       return executeProposal(w, r, date, cost);
+    case 'join_faction': {
+      const f = activeFactions(w).find((x) => x.id === r.targetId);
+      const ok = leaderAccepts(w, f.id, p.id);
+      const leader = w.persons[f.leaderId];
+      if (!ok.ok) {
+        addMemory(w, p.id, leader.id, 'refused', `${factionName(w, f)}への参加を断られた`, date, { affection: -3 });
+        return [{ text: `${displayName(leader)}は${me}の参加を受け入れなかった（${ok.reason}）`, ids: [leader.id] }];
+      }
+      f.memberIds.push(p.id);
+      addMemory(w, leader.id, p.id, 'promise', `${me}が派閥に加わった`, date, { trust: 5, affection: 3 });
+      return [{ text: `${me}は「${factionName(w, f)}」に加わった。`, ids: [leader.id] }];
+    }
+    case 'leave_faction': {
+      const f = activeFactions(w).find((x) => x.id === r.targetId);
+      f.memberIds = f.memberIds.filter((x) => x !== p.id);
+      addMemory(w, f.leaderId, p.id, 'betrayal', `${me}が派閥を離れた`, date, { trust: -8, affection: -5 });
+      return [{ text: `${me}は「${factionName(w, f)}」を離れた。`, ids: [f.leaderId] }];
+    }
+    case 'found_faction': {
+      for (const f of factionsOf(w, p.id)) f.memberIds = f.memberIds.filter((x) => x !== p.id);
+      const followers = potentialFollowers(w, p.id).slice(0, 5).map((x) => x.id);
+      for (const f of activeFactions(w)) f.memberIds = f.memberIds.filter((x) => !followers.includes(x));
+      const f = createFaction(w, p.id, followers, date, null, '義時を中心とする結束');
+      return [{ text: `${me}を中心に「${factionName(w, f)}」が結成された（${followers.map((id) => displayName(w.persons[id])).join('・')}）。`, ids: followers }];
+    }
     case 'accept_terms': {
       const n = w.player.negotiations.find((x) => x.id === r.targetId);
       w.player.wealth -= cost;
@@ -424,4 +491,50 @@ export function payUpkeep(w, date, notify) {
   }
   w.player.wealth = 0;
   notify('資金が尽き、被官への扶持が滞っています。', []);
+}
+
+// ---------- NPC からの申し入れへの返答 ----------
+
+export function setOfferChoice(w, offerId, choice) {
+  const o = (w.player.offers ?? []).find((x) => x.id === offerId && x.status === 'pending');
+  if (!o) throw new Error('申し入れがありません。');
+  if (!['accept', 'decline', null].includes(choice)) throw new Error('返答が不正です。');
+  o.choice = choice;
+}
+
+/** 月次処理の手順6（予約行動の前）で返答を処理する。返答しないまま期限を過ぎると断ったことになる */
+export function processOffers(w, date) {
+  const out = [];
+  const pid = w.player.personId;
+  const me = displayName(w.persons[pid]);
+  for (const o of w.player.offers ?? []) {
+    if (o.status !== 'pending') continue;
+    const from = w.persons[o.fromId];
+    const bride = w.persons[o.brideId];
+    const expired = toIndex(date) > o.expires;
+    if (from?.status !== 'alive' || bride?.status !== 'alive') {
+      o.status = 'void';
+      continue;
+    }
+    if (o.choice === 'accept') {
+      const blocker = proposalBlocker(w, pid, bride.id, date);
+      const head = familyHeadFor(w, pid);
+      const headOk = !head || getRelation(w, head, from.id).grudge < 40;
+      if (blocker || !headOk) {
+        o.status = 'failed';
+        out.push({ text: `${displayName(from)}からの縁談はまとまらなかった（${blocker ?? '家長が同意しなかった'}）。`, ids: [from.id] });
+        continue;
+      }
+      formMarriage(w, pid, bride.id, date, { inGame: true, certainty: 'D', note: `${displayName(from)}からの申し入れ` });
+      applyMarriageEffects(w, pid, bride.id, from.id, date);
+      addMemory(w, from.id, pid, 'favor', `${me}が縁談を受けてくれた`, date, { affection: 6, trust: 5 });
+      o.status = 'accepted';
+      out.push({ text: `${displayName(bride)}が${me}の妻となりました（${displayName(from)}からの申し入れ）。`, ids: [from.id, bride.id], type: 'marriage' });
+    } else if (o.choice === 'decline' || expired) {
+      addMemory(w, from.id, pid, 'refused', `${me}に縁談を断られた`, date, { affection: expired ? -3 : -6 });
+      o.status = 'declined';
+      out.push({ text: `${displayName(from)}からの縁談を${expired ? '返事をしないまま見送った' : '断った'}。`, ids: [from.id] });
+    }
+  }
+  return out;
 }

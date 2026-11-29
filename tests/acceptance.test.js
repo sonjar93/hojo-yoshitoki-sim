@@ -84,6 +84,7 @@ test('⑪ 史実から分岐した人物は史実の死亡予定を使わない'
   w.persons.person_miura_yoshiaki.historyDiverged = true;
   w.persons.person_miura_yoshiaki.stats.health = 100;
   const { world } = advanceTo(w, 1180, 9);
-  // 確率モデル下では8月に必ず死亡するわけではない（このシードでは生存）
-  assert.equal(world.persons.person_miura_yoshiaki.status, 'alive');
+  // 確率モデルに切り替わるので、史実の死（衣笠城合戦での討死）は起こらない
+  const p = world.persons.person_miura_yoshiaki;
+  assert.ok(p.status === 'alive' || (p.death.kind === 'natural' && !p.death.historical));
 });

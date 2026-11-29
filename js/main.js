@@ -9,6 +9,9 @@ import { ACTIONS, reserveAction, cancelAction, canAct, actionBlocker, describeRe
 import { getRelation, kinshipLabel, REL_LABELS, MEMORY_LABELS, marriagesOf, spouseIdOf, activeSpouses, vassalsOf, lordsOf, lordOf, willingness } from './engine/relations.js';
 import { currentCandidates, guardianOf, proposalBlocker } from './engine/marriage.js';
 import { successionCandidates, designateHeir } from './engine/houses.js';
+import { activeFactions, factionName, factionsOf, factionLedBy, activeAlliances, potentialFollowers, joinScore, campLeader } from './engine/factions.js';
+import { knows, playerStanding } from './engine/npc.js';
+import { setOfferChoice } from './engine/actions.js';
 import { createSaveManager, wrapLocalStorage } from './engine/save.js';
 import { formatAge, displayName, fullDisplayName, birthText, ageAt } from './engine/persons.js';
 
@@ -43,7 +46,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録' };
+const TYPE_LABEL = { birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -96,7 +99,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 2：人間関係・婚姻・家督・被官）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 3：NPCの意思決定・派閥・離反）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -132,12 +135,12 @@ function loadSlot(slot) {
 const TABS = [
   { id: 'home', label: '本拠' },
   { id: 'family', label: '家・婚姻' },
+  { id: 'politics', label: '政治・派閥' },
   { id: 'people', label: '人物一覧' },
   { id: 'timeline', label: '年表・記録' },
   { id: 'saves', label: 'セーブ管理' },
   { sep: true },
   { id: 'map', label: '地図', phase: 7 },
-  { id: 'politics', label: '政治', phase: 4 },
   { id: 'intel', label: '情報', phase: 6 },
 ];
 
@@ -151,6 +154,7 @@ function render() {
     <header class="topbar">
       <span class="game-name">北条義時</span>
       <span class="date">${esc(formatDate(w.calendar))}</span>
+      <span class="ap" title="Phase 4 の影響力段階までの暫定指標">声望 ${playerStanding(w)}</span>
       <span class="ap">資金 ${w.player.wealth ?? 0}貫${reservedCost(w) ? `<small>（予定 −${reservedCost(w)}）</small>` : ''}</span>
       <span class="ap">行動可能数<span class="ap-dots">${Array.from({ length: max }, (_, i) => `<i class="${i < ap ? 'on' : ''}"></i>`).join('')}</span></span>
       <span class="spacer"></span>
@@ -181,6 +185,7 @@ function renderTab() {
     case 'timeline': return renderTimeline();
     case 'saves': return renderSaves();
     case 'family': return renderFamily();
+    case 'politics': return renderPolitics();
     default: return renderHome();
   }
 }
@@ -242,12 +247,13 @@ const GROUPS = [
   ['social', '人との交わり'],
   ['house', '家中'],
   ['marriage', '縁談'],
+  ['politics', '派閥'],
 ];
 
 function actionGroups(w, act) {
   const noAp = !act.ok || w.player.actionPoints <= 0;
   return GROUPS.map(([cat, label]) => {
-    const defs = Object.values(ACTIONS).filter((a) => a.category === cat && !['candidate', 'negotiation'].includes(a.target));
+    const defs = Object.values(ACTIONS).filter((a) => a.category === cat && !['candidate', 'negotiation', 'faction'].includes(a.target));
     if (!defs.length) return '';
     return `<div class="tiny" style="margin:.6rem 0 .3rem">${esc(label)}</div><div class="actions">${defs
       .map((a) => {
@@ -326,6 +332,77 @@ function familyTree(w, rootId, depth = 0) {
     ${kids.length ? `<ul class="tree">${kids.map((k) => familyTree(w, k.id, depth + 1)).join('')}</ul>` : ''}</li>`;
 }
 
+function offersSection(w) {
+  const offers = (w.player.offers ?? []).slice().reverse().slice(0, 6);
+  if (!offers.length) return '';
+  const label = { pending: '返答待ち', accepted: '受けた', declined: '断った', failed: '不成立', void: '立ち消え' };
+  return `<div class="section" style="margin-top:.8rem"><h4>縁談の申し入れ</h4><ul class="notices">${offers.map((o) => `<li>${esc(formatDate(o.date))}　${personLink(o.fromId)}から：${personLink(o.brideId)}　<b>${esc(label[o.status] ?? o.status)}</b>
+    ${o.status === 'pending' ? `<div style="margin-top:.3rem">${o.choice ? `<span class="tiny">返答：${o.choice === 'accept' ? '受ける' : '断る'}（来月はじめに伝わります）</span> <button class="btn btn-small btn-ghost" data-offer="${o.id}" data-choice="">取り消す</button>` : `<button class="btn btn-small" data-offer="${o.id}" data-choice="accept">受ける</button> <button class="btn btn-small" data-offer="${o.id}" data-choice="decline">断る</button> <span class="tiny">返事をしないまま2か月たつと断ったことになります</span>`}</div>` : ''}</li>`).join('')}</ul></div>`;
+}
+
+function renderPolitics() {
+  const w = state.world;
+  const pid = w.player.personId;
+  const act = canAct(w);
+  const noAp = !act.ok || w.player.actionPoints <= 0;
+  const facs = activeFactions(w).filter((f) => knows(w, pid, f.leaderId));
+  const mine = factionsOf(w, pid);
+  const led = factionLedBy(w, pid);
+  const followers = potentialFollowers(w, pid);
+  const allies = activeAlliances(w).filter((a) => !a.secret && (knows(w, pid, a.aId) || knows(w, pid, a.bId)));
+  const lord = campLeader(w, w.houses[w.persons[pid].houseId]?.stance);
+  const recent = w.log.filter((l) => ['faction', 'npc'].includes(l.type)).slice(-12).reverse();
+  const keyNpcs = visiblePersons(w).filter((p) => p.status === 'alive' && p.adult && !p.fictional && p.id !== pid && knows(w, pid, p.id) && w.npcState?.[p.id]?.goals && (w.houses[p.houseId]?.headId === p.id || factionLedBy(w, p.id)));
+  const lastLabel = { visit: '面会', gift: '贈答', ally: '同盟', break: '同盟破棄', speak_ill: '悪評', offer_marriage: '縁談の申し入れ', wait: '静観' };
+
+  return `<h2>政治・派閥</h2>
+  <div class="grid-home">
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>義時の立場</h3></div>
+        <dl class="kv"><dt>陣営</dt><dd>${esc({ genji: '源氏方', heike: '平家方', court: '朝廷', neutral: '中立' }[w.houses[w.persons[pid].houseId]?.stance] ?? '—')}${lord ? `（主：${personLink(lord)}）` : ''}</dd>
+        <dt>声望</dt><dd>${playerStanding(w)} <span class="tiny">（家・派閥・被官・婚姻・能力から算出する暫定値。高いほど人が近づき、野心家・猜疑心の強い者は警戒する）</span></dd>
+        <dt>所属派閥</dt><dd>${mine.length ? mine.map((f) => esc(factionName(w, f))).join('、') : 'なし'}</dd></dl>
+        <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-small" data-action="found_faction" ${noAp || led || followers.length < 2 ? 'disabled' : ''}>派閥を結成する</button>
+          <span class="tiny">義時のもとに加わってよいと考える他家の者：${followers.length}人${followers.length ? `（${followers.slice(0, 5).map((x) => esc(displayName(w.persons[x.id]))).join('・')}）` : ''}。2人以上で結成できます。</span>
+        </div>
+      </section>
+      <section class="card"><div class="card-head"><h3>派閥</h3><span class="muted">${facs.length}</span></div>
+        ${facs.length ? facs.map((f) => {
+          const isMember = f.memberIds.includes(pid);
+          const isLeader = f.leaderId === pid;
+          return `<div class="section"><h4>${esc(factionName(w, f))}${isLeader ? '（義時が率いる）' : isMember ? '（所属）' : ''}</h4>
+            <dl class="kv"><dt>中心</dt><dd>${personLink(f.leaderId)}</dd>
+            <dt>構成員</dt><dd>${f.memberIds.map(personLink).join('、') || '—'}</dd>
+            <dt>共通の利益</dt><dd>${esc(f.commonInterest)}</dd>
+            <dt>結束</dt><dd>${f.cohesion}</dd>
+            ${f.rivalIds.length ? `<dt>対立</dt><dd>${f.rivalIds.map((id) => esc(factionName(w, w.factions.find((x) => x.id === id)))).join('、')}</dd>` : ''}
+            ${isMember || isLeader ? `<dt>秘密の合意</dt><dd>${f.secretAgreements.length}件</dd>` : ''}
+            ${!isLeader ? `<dt>義時への意向</dt><dd>中心人物 ${willingness(w, f.leaderId, pid)}　<span class="tiny">（50以上で加入を受け入れる）</span></dd>` : ''}</dl>
+            <div style="margin-top:.4rem">${isLeader ? '' : isMember
+              ? `<button class="btn btn-small" data-reserve-f="leave_faction" data-target="${f.id}" ${noAp ? 'disabled' : ''}>派閥を離れる</button>`
+              : `<button class="btn btn-small" data-reserve-f="join_faction" data-target="${f.id}" ${noAp ? 'disabled' : ''}>加わる</button>`}</div></div>`;
+        }).join('') : '<p class="muted">義時が知る限り、まだ派閥はありません。人間関係が深まると、有力者のもとに人が集まり始めます。</p>'}
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card"><div class="card-head"><h3>知られている同盟</h3></div>
+        ${allies.length ? `<ul class="notices">${allies.map((a) => `<li>${personLink(a.aId)} ― ${personLink(a.bId)}　<span class="tiny">${esc(formatDate(a.since))}〜・${esc(a.terms)}</span></li>`).join('')}</ul>` : '<p class="muted">義時の知る同盟はありません。ひそかな同盟は表に出ません。</p>'}
+      </section>
+      <section class="card"><div class="card-head"><h3>有力者の思惑</h3></div>
+        <table class="list"><thead><tr><th>人物</th><th>目標</th><th>直近の動き</th></tr></thead><tbody>
+        ${keyNpcs.map((p) => {
+          const st = w.npcState[p.id];
+          const last = st.last;
+          return `<tr><td>${personLink(p.id)}</td><td class="tiny">${esc(st.goals.map((g) => g.label).join('・'))}</td><td class="tiny">${last ? `${esc(lastLabel[last.type] ?? last.type)}${last.targetId ? `：${esc(displayName(w.persons[last.targetId]))}` : ''}` : '—'}</td></tr>`;
+        }).join('')}</tbody></table>
+        <p class="tiny">開発用の表示です。Phase 6（情報収集）以降は、密偵や噂で得た範囲だけが見えるようになります。</p>
+      </section>
+      <section class="card"><div class="card-head"><h3>最近の人の動き</h3></div>${noticeList(recent)}</section>
+    </div>
+  </div>`;
+}
+
 function renderFamily() {
   const w = state.world;
   const pid = w.player.personId;
@@ -359,6 +436,7 @@ function renderFamily() {
     <div class="stack">
       <section class="card"><div class="card-head"><h3>義時の婚姻</h3></div>
         ${myMarriages.length ? `<ul class="notices">${myMarriages.map((m) => `<li>${personLink(spouseIdOf(m, pid))}　<span class="tiny">${m.start ? esc(formatDate(m.start)) : ''}〜${m.end ? `${esc(formatDate(m.end))}（${m.end.reason === 'death' ? '死別' : '離別'}）` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">正室はいません。</p>'}
+        ${offersSection(w)}
         <div class="section" style="margin-top:.8rem"><h4>縁談の候補</h4>
           ${cands.length ? `<ul class="notices">${cands.map((c) => {
             const b = w.persons[c.personId];
@@ -440,7 +518,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -559,8 +637,11 @@ function relationSection(w, p) {
     .sort((a, b) => (a.date.year * 12 + a.date.month) - (b.date.year * 12 + b.date.month)).slice(-8).reverse();
   const bars = (r) => `<div class="bars">${Object.entries(REL_LABELS).map(([k, l]) => `<div class="bar rel"><span>${l}</span><span class="track"><span class="fill" style="width:${r[k]}%"></span></span><span class="v">${r[k]}</span></div>`).join('')}</div>`;
   const kin = kinshipLabel(w, pid, p.id);
+  const st = w.npcState?.[p.id];
+  const pf = factionsOf(w, p.id);
+  const extra = `${pf.length ? `<dt>派閥</dt><dd>${pf.map((f) => esc(factionName(w, f))).join('、')}</dd>` : ''}${st?.goals ? `<dt>目標</dt><dd class="tiny">${esc(st.goals.map((g) => g.label).join('・'))}</dd>` : ''}`;
   return `<div class="section"><h4>義時との関係</h4>
-    <dl class="kv">${kin ? `<dt>続柄</dt><dd>義時の${esc(kin)}</dd>` : ''}${allegiance}</dl>
+    <dl class="kv">${kin ? `<dt>続柄</dt><dd>義時の${esc(kin)}</dd>` : ''}${allegiance}${extra}</dl>
     <div class="detail-grid" style="gap:.8rem;margin-top:.5rem">
       <div><div class="tiny">${esc(displayName(p))} → 義時${toMe.stored ? '' : '（基準値）'}</div>${bars(toMe)}</div>
       <div><div class="tiny">義時 → ${esc(displayName(p))}${fromMe.stored ? '' : '（基準値）'}</div>${bars(fromMe)}</div>
@@ -586,7 +667,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action'].includes(n.type));
+  const important = notices.filter((n) => ['birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction'].includes(n.type));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -659,6 +740,23 @@ document.addEventListener('click', (ev) => {
     return render();
   }
   if (d.proposalOpen) return showProposal(d.proposalOpen);
+  if (d.reserveF) {
+    try {
+      reserveAction(state.world, d.reserveF, { targetId: d.target });
+      toast(`${ACTIONS[d.reserveF].name}を予定しました`);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.offer) {
+    try {
+      setOfferChoice(state.world, d.offer, d.choice || null);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
   if (d.propose) {
     const inter = document.querySelector('[data-proposal="intermediary"]')?.value || null;
     const gift = Number(document.querySelector('[data-proposal="gift"]')?.value || 0);

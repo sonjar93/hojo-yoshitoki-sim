@@ -10,8 +10,10 @@ import { GAME_VERSION, SAVE_FORMAT, SCHEMA_VERSION } from './constants.js';
 import { formatDate, monthKey } from './calendar.js';
 import { migrateWorld, normalizeWorld } from './migration.js';
 import { validateWorld } from './validate.js';
+import { compressText, decompressText } from './compress.js';
 
 const PREFIX = 'hojo-yoshitoki:';
+const MIN_AUTOSAVES = 12; // 仕様書 2-2：直近12か月以上
 
 export function fnv1a(str) {
   let h = 0x811c9dc5;
@@ -56,7 +58,7 @@ export function wrapLocalStorage(ls) {
 
 export class SaveError extends Error {}
 
-export function buildEnvelope(world, { kind, label, now, migrationLog = [] }) {
+export function buildEnvelope(world, { kind, label, now, migrationLog = [], compress = false }) {
   const payload = JSON.stringify(world);
   const meta = {
     gameVersion: GAME_VERSION,
@@ -72,6 +74,10 @@ export function buildEnvelope(world, { kind, label, now, migrationLog = [] }) {
     gameOver: !!world.gameOver,
     migrationLog,
   };
+  if (compress) {
+    const z = compressText(payload);
+    return { format: SAVE_FORMAT, meta, encoding: 'lzw15-utf8', payloadZ: z, zsum: fnv1a(z), checksum: fnv1a(payload) };
+  }
   return { format: SAVE_FORMAT, meta, payload, checksum: fnv1a(payload) };
 }
 
@@ -84,6 +90,16 @@ export function openEnvelope(text, opts = {}) {
     throw new SaveError('セーブデータを読み取れません（JSONとして壊れています）。');
   }
   if (env?.format !== SAVE_FORMAT) throw new SaveError('このゲームのセーブデータではありません。');
+  if (env.encoding === 'lzw15-utf8') {
+    if (typeof env.payloadZ !== 'string' || fnv1a(env.payloadZ) !== env.zsum) {
+      throw new SaveError('セーブデータが破損しています（チェックサム不一致）。');
+    }
+    try {
+      env.payload = decompressText(env.payloadZ);
+    } catch {
+      throw new SaveError('セーブデータを展開できません。');
+    }
+  }
   if (typeof env.payload !== 'string' || fnv1a(env.payload) !== env.checksum) {
     throw new SaveError('セーブデータが破損しています（チェックサム不一致）。');
   }
@@ -121,8 +137,15 @@ export function createSaveManager(storage, opts = {}) {
 
   function save(world, slotName, kind, label) {
     if (world.processing) throw new SaveError('月次処理の途中状態は通常セーブとして保存できません。');
-    const env = buildEnvelope(world, { kind, label, now: now() });
-    writeSafe(k(`save:${slotName}`), JSON.stringify(env));
+    const env = buildEnvelope(world, { kind, label, now: now(), compress: true });
+    const text = JSON.stringify(env);
+    try {
+      writeSafe(k(`save:${slotName}`), text);
+    } catch (e) {
+      // 容量不足：古い自動セーブを最低保持数まで減らして再試行
+      if (!pruneAutosaves(MIN_AUTOSAVES)) throw e;
+      writeSafe(k(`save:${slotName}`), text);
+    }
     return slotName;
   }
 
@@ -133,13 +156,18 @@ export function createSaveManager(storage, opts = {}) {
     return slot;
   }
 
-  function pruneAutosaves() {
+  /** 戻り値：削除したかどうか */
+  function pruneAutosaves(keep = autosaveKeep) {
     const autos = listSlots().filter((s) => s.kind === 'auto');
     autos.sort((a, b) => (a.slot < b.slot ? 1 : -1)); // 新しい順
-    for (const s of autos.slice(autosaveKeep)) {
+    const drop = autos.slice(keep);
+    for (const s of drop) {
       storage.removeItem(k(`save:${s.slot}`));
       storage.removeItem(k(`save:${s.slot}`) + ':bak');
     }
+    // :bak は書き込み前の退避用。自動セーブは月ごとに別の枠なので不要
+    for (const s of autos) storage.removeItem(k(`save:${s.slot}`) + ':bak');
+    return drop.length > 0;
   }
 
   function saveManual(world, index, label) {
@@ -156,7 +184,7 @@ export function createSaveManager(storage, opts = {}) {
     if (raw == null) return null;
     try {
       const env = JSON.parse(raw);
-      const intact = fnv1a(env.payload) === env.checksum;
+      const intact = env.encoding ? fnv1a(env.payloadZ ?? '') === env.zsum : fnv1a(env.payload) === env.checksum;
       return { slot, ...env.meta, intact };
     } catch {
       return { slot, kind: slot.split(':')[0], intact: false };

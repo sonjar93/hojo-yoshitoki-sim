@@ -109,7 +109,7 @@ export function evaluateProposal(w, { suitorId, brideId, intermediaryId, gift = 
 
   // 2) 後見人の判断
   const judge = guardianId ?? brideId;
-  let score = willingness(w, judge, suitorId) * 0.55;
+  let score = willingness(w, judge, suitorId) * 0.6;
   reasons.push(`後見人の義時への意向 ${willingness(w, judge, suitorId)}`);
 
   const pDiff = (sHouse?.prestige ?? 30) - (bHouse?.prestige ?? 30);
