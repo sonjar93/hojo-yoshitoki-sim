@@ -14,6 +14,28 @@
     <p class="boot">読み込み中…</p>
   </div>
   <div id="modal-root"></div>
-  <script type="module" src="js/main.js"></script>
+  <script>
+    // 更新時に古いJSがブラウザに残らないよう、version.json（常に最新を取得）の版番号を
+    // すべてのモジュールのURLに付ける（import map）。version.json は tests で整合性を検査している。
+    (async () => {
+      let v = String(Date.now());
+      let modules = [];
+      try {
+        const info = await (await fetch('version.json', { cache: 'no-store' })).json();
+        v = info.version;
+        modules = info.modules;
+      } catch (e) { /* 取得できなければ時刻で回避 */ }
+      const map = { imports: {} };
+      for (const m of modules) map.imports[new URL(m, location.href).href] = new URL(m + '?v=' + v, location.href).href;
+      const im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = JSON.stringify(map);
+      document.head.appendChild(im);
+      const main = document.createElement('script');
+      main.type = 'module';
+      main.src = 'js/main.js?v=' + v;
+      document.body.appendChild(main);
+    })();
+  </script>
 </body>
 </html>

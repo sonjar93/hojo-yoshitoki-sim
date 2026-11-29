@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "modules": [
+    "js/engine/actions.js",
+    "js/engine/calendar.js",
+    "js/engine/constants.js",
+    "js/engine/houses.js",
+    "js/engine/marriage.js",
+    "js/engine/migration.js",
+    "js/engine/monthly.js",
+    "js/engine/persons.js",
+    "js/engine/relations.js",
+    "js/engine/rng.js",
+    "js/engine/save.js",
+    "js/engine/scenario.js",
+    "js/engine/validate.js",
+    "js/engine/world.js",
+    "js/main.js"
+  ]
+}
