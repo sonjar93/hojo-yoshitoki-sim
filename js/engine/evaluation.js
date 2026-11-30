@@ -19,7 +19,7 @@ export const EVAL_ITEMS = [
   { key: 'hojo', label: '北条家安定度', desc: '家中の分裂や後継争いが政権を崩さない' },
 ];
 
-export const DEFAULT_CLEAR = { court: 70, stability: 65, control: 65, base: 65, hojo: 70 };
+export const DEFAULT_CLEAR = { court: 70, stability: 65, control: 70, base: 65, hojo: 70 };
 
 const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
 

@@ -89,6 +89,7 @@ test('結束が崩れた派閥は分裂する', async () => {
   const L = 'person_chiba_tsunetane';
   const R = 'person_kazusa_hirotsune'; // 野心家
   const F = 'person_hatakeyama_shigetada';
+  x.persons.person_chiba_tanemasa.status = 'dead'; // 一族の加入で結束が保たれる場合を除いて確かめる
   const f = createFaction(x, L, [R, F], x.calendar, sink);
   setRelation(x, R, L, { affection: 55, trust: 30, obligation: 0, grudge: 0 }, x.calendar); // 留まるが心服はしていない
   setRelation(x, F, L, { affection: 60, trust: 40, obligation: 0 }, x.calendar);

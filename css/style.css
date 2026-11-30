@@ -327,3 +327,4 @@ td.diverged { color: var(--shu); font-weight: 600; }
   .filters { flex-wrap: wrap; }
   .filters select, .filters input { flex: 1 1 45%; min-width: 0; }
 }
+.tag.age { background: #5b3a6b; color: #f6eefa; }

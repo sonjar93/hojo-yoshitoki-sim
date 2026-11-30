@@ -73,7 +73,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { event: '史実', decision: '決断', court: '朝廷', war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
+const TYPE_LABEL = { age: '時代', event: '史実', decision: '決断', court: '朝廷', war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -799,7 +799,7 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['event', '史実の出来事'], ['court', '朝廷'], ['decision', '決断'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['war', '合戦'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['age', '時代'], ['event', '史実の出来事'], ['court', '朝廷'], ['decision', '決断'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['war', '合戦'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   const views = [['log', '年表'], ['bio', '人物伝'], ['land', '所領の移り変わり'], ['power', '勢力の移り変わり']];
   const tabsHtml = `<div class="seg">${views.map(([v, t]) => `<button class="btn btn-small ${state.tlView === v ? 'btn-primary' : ''}" data-tlview="${v}">${t}</button>`).join('')}</div>`;
   if (state.tlView === 'bio') return `<h2>年表・記録</h2>${tabsHtml}${recordsView.biography()}`;
@@ -917,7 +917,7 @@ function showPerson(id) {
         })()}
         ${p.behaviorNote ? `<div class="section"><h4>行動原理（ゲーム上の仮説）</h4><p style="margin:0">${esc(p.behaviorNote)}</p></div>` : ''}
         ${recordsView.personHistory(p)}
-        ${src.length ? `<div class="section"><h4>参考資料</h4><ul class="tiny" style="margin:0;padding-left:1.1rem">${src.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul></div>` : ''}
+        ${src.length ? `<div class="section"><h4>参考資料</h4><ul class="tiny" style="margin:0;padding-left:1.1rem">${src.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}</li>`).join('')}</ul></div>` : ''}
       </div>
     </div>`);
 }
@@ -955,7 +955,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['event', 'decision', 'court', 'war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
+  const important = notices.filter((n) => ['age', 'event', 'decision', 'court', 'war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}

@@ -1,14 +1,67 @@
 [
-  { "id": "src_kamakura_chronology", "title": "鎌倉市「北条義時略年表」", "url": "https://www.city.kamakura.kanagawa.jp/taiga/documents/taiga1201katamen1.pdf" },
-  { "id": "src_tripkamakura", "title": "鎌倉市観光協会「人物紹介」", "url": "https://www.trip-kamakura.com/kaiteki_kamakura/topics.php?id=4" },
-  { "id": "src_kamakura_kouhou", "title": "鎌倉市「広報かまくら 令和3年度1月1日号」", "url": "https://www.city.kamakura.kanagawa.jp/kouhou/kamakura/21/t220101-2-3.html" },
-  { "id": "src_kanagawa_miura", "title": "神奈川県「三浦一族に関する人物紹介」", "url": "https://www.pref.kanagawa.jp/docs/d2t/kanko/p632176.html" },
-  { "id": "src_yokosuka_miura", "title": "横須賀市「三浦一族の主な人物・系図」", "url": "https://www.city.yokosuka.kanagawa.jp/2120/culture_info/miura_ichizoku/keizu.html" },
-  { "id": "src_atsugi_hiromoto", "title": "厚木市「あつぎ郷土博物館 大江広元」", "url": "https://www.city.atsugi.kanagawa.jp/atsugicitymuseum/2/greatfiguresinhistory/46653.html" },
-  { "id": "src_kanagawa_miura_chronology", "title": "神奈川県「三浦一族関連略年表および略系図」", "url": "https://www.pref.kanagawa.jp/docs/d2t/kanko/p632199.html" },
-  { "id": "src_kotobank_yoshimura", "title": "コトバンク「三浦義村」", "url": "https://kotobank.jp/word/%E4%B8%89%E6%B5%A6%E7%BE%A9%E6%9D%91-138230" },
-  { "id": "src_kotobank_yoshimori", "title": "コトバンク「和田義盛」", "url": "https://kotobank.jp/word/%E5%92%8C%E7%94%B0%E7%BE%A9%E7%9B%9B-154172" },
-  { "id": "src_kpal_kamakura", "title": "川崎市生涯学習財団「鎌倉幕府・いざ鎌倉」", "url": "https://www.kpal.or.jp/special/2022_minamoto13_kansei.html" },
-  { "id": "src_japanknowledge_yoshitoki", "title": "ジャパンナレッジ「北条義時」", "url": "https://japanknowledge.com/introduction/keyword.html?i=2041" },
-  { "id": "src_kanagawa_kankou_13", "title": "神奈川県観光協会「鎌倉殿×13人の御家人たち」", "url": "https://www.kanagawa-kankou.or.jp/features/kamakuradono-character" }
+  {
+    "id": "src_kamakura_chronology",
+    "title": "鎌倉市「北条義時略年表」",
+    "url": "https://www.city.kamakura.kanagawa.jp/taiga/documents/taiga1201katamen1.pdf"
+  },
+  {
+    "id": "src_tripkamakura",
+    "title": "鎌倉市観光協会「人物紹介」",
+    "url": "https://www.trip-kamakura.com/kaiteki_kamakura/topics.php?id=4"
+  },
+  {
+    "id": "src_kamakura_kouhou",
+    "title": "鎌倉市「広報かまくら 令和3年度1月1日号」",
+    "url": "https://www.city.kamakura.kanagawa.jp/kouhou/kamakura/21/t220101-2-3.html"
+  },
+  {
+    "id": "src_kanagawa_miura",
+    "title": "神奈川県「三浦一族に関する人物紹介」",
+    "url": "https://www.pref.kanagawa.jp/docs/d2t/kanko/p632176.html"
+  },
+  {
+    "id": "src_yokosuka_miura",
+    "title": "横須賀市「三浦一族の主な人物・系図」",
+    "url": "https://www.city.yokosuka.kanagawa.jp/2120/culture_info/miura_ichizoku/keizu.html"
+  },
+  {
+    "id": "src_atsugi_hiromoto",
+    "title": "厚木市「あつぎ郷土博物館 大江広元」",
+    "url": "https://www.city.atsugi.kanagawa.jp/atsugicitymuseum/2/greatfiguresinhistory/46653.html"
+  },
+  {
+    "id": "src_kanagawa_miura_chronology",
+    "title": "神奈川県「三浦一族関連略年表および略系図」",
+    "url": "https://www.pref.kanagawa.jp/docs/d2t/kanko/p632199.html"
+  },
+  {
+    "id": "src_kotobank_yoshimura",
+    "title": "コトバンク「三浦義村」",
+    "url": "https://kotobank.jp/word/%E4%B8%89%E6%B5%A6%E7%BE%A9%E6%9D%91-138230"
+  },
+  {
+    "id": "src_kotobank_yoshimori",
+    "title": "コトバンク「和田義盛」",
+    "url": "https://kotobank.jp/word/%E5%92%8C%E7%94%B0%E7%BE%A9%E7%9B%9B-154172"
+  },
+  {
+    "id": "src_kpal_kamakura",
+    "title": "川崎市生涯学習財団「鎌倉幕府・いざ鎌倉」",
+    "url": "https://www.kpal.or.jp/special/2022_minamoto13_kansei.html"
+  },
+  {
+    "id": "src_japanknowledge_yoshitoki",
+    "title": "ジャパンナレッジ「北条義時」",
+    "url": "https://japanknowledge.com/introduction/keyword.html?i=2041"
+  },
+  {
+    "id": "src_kanagawa_kankou_13",
+    "title": "神奈川県観光協会「鎌倉殿×13人の御家人たち」",
+    "url": "https://www.kanagawa-kankou.or.jp/features/kamakuradono-character"
+  },
+  {
+    "id": "src_gokenin_chronology",
+    "title": "利用者提供資料「鎌倉時代ゲーム資料｜勢力・御家人 年代別／当主別（1180–1221）」",
+    "url": ""
+  }
 ]

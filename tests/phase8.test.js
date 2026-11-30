@@ -5,6 +5,7 @@ import { newWorld, advanceTo, scenario } from './helpers.js';
 import { advanceMonth } from '../js/engine/monthly.js';
 import { monthKey } from '../js/engine/calendar.js';
 import { deepClone } from '../js/engine/world.js';
+import { SCHEMA_VERSION } from '../js/engine/constants.js';
 import { validateWorld } from '../js/engine/validate.js';
 import { buildEnvelope, openEnvelope } from '../js/engine/save.js';
 import { migrateWorld } from '../js/engine/migration.js';
@@ -207,7 +208,7 @@ test('旧セーブ（schema 7）の移行：過ぎた史実イベントと官位
   for (const id of ['person_kujo_yoritsune', 'person_saionji_kintsune', 'person_go_horikawa']) delete old.persons[id];
   old.meta.schemaVersion = 7;
   const { world: m } = migrateWorld(old, { scenario: sc });
-  assert.equal(m.meta.schemaVersion, 8);
+  assert.equal(m.meta.schemaVersion, SCHEMA_VERSION);
   assert.ok(m.court?.metrics);
   assert.ok(m.persons.person_kujo_yoritsune);
   assert.equal(m.eventState.events.dannoura.status, 'resolved');

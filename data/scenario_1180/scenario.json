@@ -1,6 +1,6 @@
 {
   "id": "scenario_1180",
-  "version": "1180.0.9",
+  "version": "1180.0.10",
   "title": "治承四年 ― 坂東の一武士",
   "start": {
     "year": 1180,
@@ -26,7 +26,7 @@
     "clear": {
       "court": 70,
       "stability": 65,
-      "control": 65,
+      "control": 70,
       "base": 65,
       "hojo": 70
     },
@@ -45,6 +45,7 @@
     "land_events.json",
     "map.json",
     "court.json",
-    "events.json"
+    "events.json",
+    "eras.json"
   ]
 }

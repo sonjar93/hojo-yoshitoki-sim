@@ -1739,6 +1739,13 @@
        "flag": "oshu_conquered"
       },
       {
+       "kill": "person_fujiwara_yasuhira",
+       "kind": "assassination"
+      },
+      {
+       "fallHouse": "house_oshu"
+      },
+      {
        "court": {
         "military": 5
        }
@@ -2418,6 +2425,10 @@
      "effects": [
       {
        "kill": "person_kajiwara_kagetoki",
+       "kind": "battle"
+      },
+      {
+       "kill": "person_kajiwara_kagesue",
        "kind": "battle"
       },
       {
@@ -3284,6 +3295,10 @@
        "kind": "battle"
       },
       {
+       "kill": "person_wada_tsunemori",
+       "kind": "suicide"
+      },
+      {
        "fallHouse": "house_wada"
       },
       {
@@ -3354,6 +3369,11 @@
        "kill": "person_wada_yoshimori",
        "chance": 0.6,
        "kind": "battle"
+      },
+      {
+       "kill": "person_wada_tsunemori",
+       "chance": 0.6,
+       "kind": "suicide"
       },
       {
        "flag": "wada_battle_bitter"
@@ -3753,7 +3773,7 @@
     {
      "id": "decree",
      "weight": 100,
-     "text": "5月15日、後鳥羽院は北条義時追討の院宣を諸国に下し、京の兵を集めました。承久の乱の始まりです。幕府に院の動きを知らせた西園寺公経は幽閉されました。",
+     "text": "5月15日、後鳥羽院は北条義時追討の院宣を諸国に下し、京の兵を集めました。承久の乱の始まりです。京都守護の伊賀光季は院方に攻められて討たれ、幕府に院の動きを知らせた西園寺公経は幽閉されました。",
      "effects": [
       {
        "flag": "jokyu_decree"
@@ -3767,6 +3787,19 @@
       {
        "confine": "person_saionji_kintsune",
        "months": 2
+      },
+      {
+       "kill": "person_iga_mitsusue",
+       "kind": "battle"
+      },
+      {
+       "stance": [
+        "house_hideyasu",
+        "court"
+       ]
+      },
+      {
+       "notice": "在京の御家人のうち、大江親広・三浦胤義・後藤基清・佐々木広綱らが院方についたと伝えられます。"
       }
      ],
      "historical": true
@@ -3896,6 +3929,40 @@
       },
       {
        "release": "person_saionji_kintsune"
+      },
+      {
+       "kill": "person_miura_taneyoshi",
+       "kind": "suicide"
+      },
+      {
+       "kill": "person_sasaki_hirotsuna",
+       "kind": "execution"
+      },
+      {
+       "kill": "person_goto_motokiyo",
+       "kind": "execution"
+      },
+      {
+       "kill": "person_fujiwara_hideyasu",
+       "kind": "execution"
+      },
+      {
+       "exile": "person_kono_michinobu",
+       "place": "奥州"
+      },
+      {
+       "exile": "person_ouchi_korenobu",
+       "place": "配流"
+      },
+      {
+       "confine": "person_oe_chikahiro",
+       "place": "出家・籠居"
+      },
+      {
+       "fallHouse": "house_hideyasu"
+      },
+      {
+       "notice": "院方についた御家人は処刑・配流され、所領は没収されて幕府方の御家人に恩賞として分け与えられました（新補地頭）。"
       }
      ],
      "mods": [

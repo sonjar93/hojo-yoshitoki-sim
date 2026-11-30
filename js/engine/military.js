@@ -72,7 +72,8 @@ export function nodeStance(w, id, date = w.calendar) {
   }
   const n = node(w, id);
   if (!n) return 'neutral';
-  const h = Object.values(w.houses).find((x) => x.baseRegionId === id && !x.fallen && x.headId && w.persons[x.headId]?.status === 'alive');
+  // 国そのもの（旧国）の色は国の勢力の推移で決め、国を本拠とする一つの家には左右させない
+  const h = n.level === 'province' ? null : Object.values(w.houses).find((x) => x.baseRegionId === id && !x.fallen && x.headId && w.persons[x.headId]?.status === 'alive');
   if (h) return h.stance;
   if (n.stanceTimeline) {
     let s = 'neutral';

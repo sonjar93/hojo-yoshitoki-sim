@@ -17,7 +17,7 @@ import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
 import { resolveSuccession } from './houses.js';
-import { eventOwnsDeath, processEvents } from './events.js';
+import { eventOwnsDeath, processEras, processEvents } from './events.js';
 import { kokushiIncome, stepCourt } from './court.js';
 import { evaluate, evaluationSummary } from './evaluation.js';
 import { kamakuraDono } from './politics.js';
@@ -254,7 +254,11 @@ function stepLifecycle(w, ctx) {
     }
     p.status = 'alive';
     p.location = p.residence ?? p.location;
-    if (p.birth?.kind === 'unknown' && p.appearance) {
+    if (p.appearance?.era) {
+      // 時代の変わり目の登場：個別の知らせは出さず、時代の知らせにまとめる（events.js）
+      p.adult = p.birth?.kind === 'unknown' ? true : isAdultAt(p, date, w.rules);
+      p.appearedAt = { year: date.year, month: date.month };
+    } else if (p.birth?.kind === 'unknown' && p.appearance) {
       p.adult = true;
       notice(w, ctx, 'move', p.appearance.text ?? `${fullDisplayName(p)}が記録に現れます。`, [p.id], { certainty: p.appearance.certainty });
     } else {
@@ -380,6 +384,8 @@ function stepEvents(w, ctx) {
     }
   }
 
+  // 時代の変わり目（その時代に名の見える人々の登場）
+  processEras(w, ctx.date, (text, ids) => notice(w, ctx, 'age', text, ids ?? []));
   // 史実イベント（発生条件・選択・代替結果つき）
   processEvents(w, ctx.date, {
     notify: (text, ids, certainty, type, extra) => notice(w, ctx, type ?? 'event', text, (ids ?? []).filter(Boolean), { ...(certainty ? { certainty } : {}), ...(extra ?? {}) }),

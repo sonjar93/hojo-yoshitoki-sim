@@ -3306,5 +3306,2314 @@
     "birthParentText": "九条道家の子",
     "childName": "三寅",
     "comingOfAgeAge": 8
+  },
+  {
+    "id": "person_dohi_sanehira",
+    "name": "土肥実平",
+    "reading": "どひ さねひら",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_dohi",
+    "origin": "",
+    "residence": "prov_sagami",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "相模国土肥郷の武士。石橋山の敗戦後、頼朝の逃避を助けた（A）。没年は不詳。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "頼朝の古くからの協力者。",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_anzai_kagemasu",
+    "name": "安西景益",
+    "reading": "あんざい かげます",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_anzai",
+    "origin": "",
+    "residence": "prov_awa_boso",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "安房国の武士。頼朝の安房上陸後に協力した（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_takeda_nobuyoshi",
+    "name": "武田信義",
+    "reading": "たけだ のぶよし",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_takeda",
+    "origin": "",
+    "residence": "prov_kai",
+    "birth": {
+      "kind": "year",
+      "year": 1128,
+      "scenarioMonth": 1,
+      "certainty": "B",
+      "note": "大治3年生まれとされる"
+    },
+    "historicalDeath": {
+      "year": 1186,
+      "month": 3,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "B"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "甲斐源氏の棟梁。1180年に独自に挙兵し、頼朝と連携した（A）。頼朝方と同一には扱わない。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 35,
+      "caution": 50,
+      "suspicion": 60,
+      "honor": 70,
+      "cooperation": 35,
+      "temper": 50,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "甲斐源氏の独立性を保とうとする。",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_ichijo_tadayori",
+    "name": "一条忠頼",
+    "reading": "いちじょう ただより",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_takeda",
+    "origin": "",
+    "residence": "prov_kai",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1184,
+      "month": 6,
+      "kind": "execution",
+      "cause": "鎌倉で頼朝の命により誅殺",
+      "certainty": "A"
+    },
+    "fatherId": "person_takeda_nobuyoshi",
+    "motherId": null,
+    "familyNote": "武田信義の子（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 65,
+      "loyalty": 45,
+      "caution": 40,
+      "suspicion": 50,
+      "honor": 65,
+      "cooperation": 45,
+      "temper": 55,
+      "mercy": 40,
+      "riskTolerance": 65
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_yasuda_yoshisada",
+    "name": "安田義定",
+    "reading": "やすだ よしさだ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_yasuda",
+    "origin": "",
+    "residence": "prov_kai",
+    "birth": {
+      "kind": "year",
+      "year": 1134,
+      "scenarioMonth": 1,
+      "certainty": "B"
+    },
+    "historicalDeath": {
+      "year": 1194,
+      "month": 8,
+      "kind": "execution",
+      "cause": "謀反の疑いで誅殺",
+      "certainty": "B",
+      "note": "1186年とする資料もある"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "甲斐源氏の一門。1180年に駿河・遠江で活動（A）。のち頼朝と対立して滅ぶ。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 35,
+      "caution": 50,
+      "suspicion": 60,
+      "honor": 70,
+      "cooperation": 35,
+      "temper": 50,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_kiso_yoshinaka",
+    "name": "木曾義仲",
+    "reading": "きそ よしなか",
+    "commonName": "",
+    "aliases": [
+      "源義仲"
+    ],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_kiso",
+    "origin": "",
+    "residence": "prov_shinano",
+    "birth": {
+      "kind": "year",
+      "year": 1154,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1184,
+      "month": 1,
+      "kind": "battle",
+      "cause": "近江国粟津で討死",
+      "certainty": "A",
+      "day": 20
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "信濃国木曾谷で育った源氏。1183年に北陸道を進んで入京した（A）。頼朝方とは別陣営。",
+    "stats": {
+      "politics": 35,
+      "military": 85,
+      "administration": 25,
+      "negotiation": 30,
+      "intellect": 35,
+      "intelligence": 35,
+      "leadership": 80,
+      "culture": 20,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 65,
+      "loyalty": 45,
+      "caution": 40,
+      "suspicion": 50,
+      "honor": 65,
+      "cooperation": 45,
+      "temper": 55,
+      "mercy": 40,
+      "riskTolerance": 65
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "独自の源氏勢力として京を目指す。",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_satake_hideyoshi",
+    "name": "佐竹秀義",
+    "reading": "さたけ ひでよし",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_satake",
+    "origin": "",
+    "residence": "region_hitachi_kanasa",
+    "birth": {
+      "kind": "year",
+      "year": 1151,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1226,
+      "month": 12,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "常陸源氏。1180年代は平氏方に近く、頼朝と対立した（A）。1189年の奥州合戦では頼朝に従う。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 35,
+      "caution": 50,
+      "suspicion": 60,
+      "honor": 70,
+      "cooperation": 35,
+      "temper": 50,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_nitta_yoshishige",
+    "name": "新田義重",
+    "reading": "にった よししげ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_nitta",
+    "origin": "",
+    "residence": "prov_kozuke",
+    "birth": {
+      "kind": "year",
+      "year": 1135,
+      "scenarioMonth": 1,
+      "certainty": "C"
+    },
+    "historicalDeath": {
+      "year": 1202,
+      "month": 1,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "上野国新田荘。頼朝と距離を置いた時期がある（A）。1180年から頼朝直属としては扱わない。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 35,
+      "caution": 50,
+      "suspicion": 60,
+      "honor": 70,
+      "cooperation": 35,
+      "temper": 50,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_ashikaga_yoshikane",
+    "name": "足利義兼",
+    "reading": "あしかが よしかね",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_ashikaga",
+    "origin": "",
+    "residence": "prov_shimotsuke",
+    "birth": {
+      "kind": "year",
+      "year": 1154,
+      "scenarioMonth": 1,
+      "certainty": "C"
+    },
+    "historicalDeath": {
+      "year": 1199,
+      "month": 3,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "下野国足利荘。頼朝方（A）。北条時政の娘を妻とした（A）。後世の足利将軍家の権勢は遡及しない。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_oyama_tomomasa",
+    "name": "小山朝政",
+    "reading": "おやま ともまさ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_oyama",
+    "origin": "",
+    "residence": "prov_shimotsuke",
+    "birth": {
+      "kind": "year",
+      "year": 1158,
+      "scenarioMonth": 1,
+      "certainty": "C"
+    },
+    "historicalDeath": {
+      "year": 1238,
+      "month": 3,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "下野国小山荘。小山政光の子で頼朝方の有力御家人（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_utsunomiya_tomotsuna",
+    "name": "宇都宮朝綱",
+    "reading": "うつのみや ともつな",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_utsunomiya",
+    "origin": "",
+    "residence": "prov_shimotsuke",
+    "birth": {
+      "kind": "year",
+      "year": 1122,
+      "scenarioMonth": 1,
+      "certainty": "C"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "下野国宇都宮。頼朝方（A）。没年は確定扱いしない。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "knownAliveUntil": {
+      "year": 1200,
+      "certainty": "C"
+    }
+  },
+  {
+    "id": "person_hatta_tomoie",
+    "name": "八田知家",
+    "reading": "はった ともいえ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_hatta",
+    "origin": "",
+    "residence": "prov_hitachi",
+    "birth": {
+      "kind": "year",
+      "year": 1142,
+      "scenarioMonth": 1,
+      "certainty": "B"
+    },
+    "historicalDeath": {
+      "year": 1218,
+      "month": 3,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "B"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "常陸国八田。頼朝方。13人の合議制の一人（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_adachi_tomomoto",
+    "name": "足立遠元",
+    "reading": "あだち とおもと",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_adachi_musashi",
+    "origin": "",
+    "residence": "prov_musashi",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "武蔵国足立郡。頼朝方。13人の合議制の一人（A）。安達氏とは別の家。没年・後継は不詳。",
+    "stats": {
+      "politics": 50,
+      "military": 45,
+      "administration": 55,
+      "negotiation": 45,
+      "intellect": 50,
+      "intelligence": 35,
+      "leadership": 40,
+      "culture": 55,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "knownAliveUntil": {
+      "year": 1207,
+      "certainty": "C"
+    }
+  },
+  {
+    "id": "person_kasai_kiyoshige",
+    "name": "葛西清重",
+    "reading": "かさい きよしげ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_kasai",
+    "origin": "",
+    "residence": "prov_shimousa",
+    "birth": {
+      "kind": "year",
+      "year": 1161,
+      "scenarioMonth": 1,
+      "certainty": "C"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "下総葛西。頼朝方（A）。奥州合戦の後、奥州に所領を得た（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "knownAliveUntil": {
+      "year": 1221,
+      "certainty": "B"
+    }
+  },
+  {
+    "id": "person_edo_shigenaga",
+    "name": "江戸重長",
+    "reading": "えど しげなが",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_edo",
+    "origin": "",
+    "residence": "prov_musashi",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "武蔵の秩父平氏系。初め平氏方として三浦攻めに加わり、のち頼朝に従った（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_kawagoe_shigeyori",
+    "name": "河越重頼",
+    "reading": "かわごえ しげより",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_kawagoe",
+    "origin": "",
+    "residence": "prov_musashi",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1185,
+      "month": 11,
+      "kind": "execution",
+      "cause": "娘が源義経の妻であったため所領を奪われ、のち誅殺",
+      "certainty": "B"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "武蔵の秩父平氏系（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_sasaki_sadatsuna",
+    "name": "佐々木定綱",
+    "reading": "ささき さだつな",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_sasaki",
+    "origin": "",
+    "residence": "prov_omi",
+    "birth": {
+      "kind": "year",
+      "year": 1142,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1205,
+      "month": 4,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "近江源氏の佐々木氏。頼朝の挙兵に兄弟で加わった（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_fujiwara_hidehira",
+    "name": "藤原秀衡",
+    "reading": "ふじわらの ひでひら",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "奥州の主",
+    "houseId": "house_oshu",
+    "origin": "",
+    "residence": "prov_mutsu",
+    "birth": {
+      "kind": "year",
+      "year": 1122,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1187,
+      "month": 10,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "奥州藤原氏三代。御家人ではない独立政権（A）。義経をかくまった。",
+    "stats": {
+      "politics": 70,
+      "military": 60,
+      "administration": 70,
+      "negotiation": 65,
+      "intellect": 70,
+      "intelligence": 60,
+      "leadership": 70,
+      "culture": 70,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 35,
+      "caution": 50,
+      "suspicion": 60,
+      "honor": 70,
+      "cooperation": 35,
+      "temper": 50,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_fujiwara_yasuhira",
+    "name": "藤原泰衡",
+    "reading": "ふじわらの やすひら",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "奥州の主",
+    "houseId": "house_oshu",
+    "origin": "",
+    "residence": "prov_mutsu",
+    "birth": {
+      "kind": "year",
+      "year": 1155,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1189,
+      "month": 9,
+      "kind": "assassination",
+      "cause": "奥州合戦で敗れ、郎従の河田次郎に討たれる",
+      "certainty": "A",
+      "eventId": "oshu_campaign"
+    },
+    "fatherId": "person_fujiwara_hidehira",
+    "motherId": null,
+    "familyNote": "秀衡の子（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_chiba_tanemasa",
+    "name": "千葉胤正",
+    "reading": "ちば たねまさ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_chiba",
+    "origin": "",
+    "residence": "region_shimousa_chiba",
+    "birth": {
+      "kind": "year",
+      "year": 1141,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1203,
+      "month": 7,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": "person_chiba_tsunetane",
+    "motherId": null,
+    "familyNote": "千葉常胤の嫡男（A）。常胤の死後、一族は分割相続へ進む（千葉六党）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_chiba_narutane",
+    "name": "千葉成胤",
+    "reading": "ちば なりたね",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_chiba",
+    "origin": "",
+    "residence": "region_shimousa_chiba",
+    "birth": {
+      "kind": "year",
+      "year": 1155,
+      "scenarioMonth": 1,
+      "certainty": "C"
+    },
+    "historicalDeath": {
+      "year": 1218,
+      "month": 4,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "B"
+    },
+    "fatherId": "person_chiba_tanemasa",
+    "motherId": null,
+    "familyNote": "胤正の子（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_kajiwara_kagesue",
+    "name": "梶原景季",
+    "reading": "かじわら かげすえ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_kajiwara",
+    "origin": "",
+    "residence": "region_sagami_kamakura",
+    "birth": {
+      "kind": "year",
+      "year": 1162,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1200,
+      "month": 1,
+      "kind": "battle",
+      "cause": "父景時とともに駿河国で討たれる",
+      "certainty": "A",
+      "eventId": "kagetoki_end"
+    },
+    "fatherId": "person_kajiwara_kagetoki",
+    "motherId": null,
+    "familyNote": "梶原景時の嫡男（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_wada_tsunemori",
+    "name": "和田常盛",
+    "reading": "わだ つねもり",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_wada",
+    "origin": "",
+    "residence": "region_sagami_wada",
+    "birth": {
+      "kind": "year",
+      "year": 1172,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1213,
+      "month": 5,
+      "kind": "battle",
+      "cause": "和田合戦で敗れ自害",
+      "certainty": "A",
+      "eventId": "wada_battle"
+    },
+    "fatherId": "person_wada_yoshimori",
+    "motherId": null,
+    "familyNote": "和田義盛の嫡男（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ]
+  },
+  {
+    "id": "person_nakahara_chikayoshi",
+    "name": "中原親能",
+    "reading": "なかはら ちかよし",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "文士",
+    "houseId": "house_nakahara",
+    "origin": "",
+    "residence": "region_sagami_kamakura",
+    "birth": {
+      "kind": "year",
+      "year": 1143,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1208,
+      "month": 12,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "B"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "京の下級官人出身で頼朝の側近（A）。13人の合議制の一人。大江広元の兄とされる（B）。",
+    "stats": {
+      "politics": 55,
+      "military": 15,
+      "administration": 70,
+      "negotiation": 55,
+      "intellect": 65,
+      "intelligence": 45,
+      "leadership": 25,
+      "culture": 70,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1183,
+      "month": 7,
+      "certainty": "B",
+      "text": "中原親能が頼朝の使者として京との交渉にあたっています。",
+      "era": "era_1183"
+    }
+  },
+  {
+    "id": "person_nikaido_yukimasa",
+    "name": "二階堂行政",
+    "reading": "にかいどう ゆきまさ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "文士",
+    "houseId": "house_nikaido",
+    "origin": "",
+    "residence": "region_sagami_kamakura",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "文士御家人。政所の実務を担い、13人の合議制の一人（A）。生没年不詳。",
+    "stats": {
+      "politics": 55,
+      "military": 15,
+      "administration": 70,
+      "negotiation": 55,
+      "intellect": 65,
+      "intelligence": 45,
+      "leadership": 25,
+      "culture": 70,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1185,
+      "month": 4,
+      "certainty": "B",
+      "text": "二階堂行政が鎌倉の政務・財政の実務を担っています。",
+      "era": "era_1185"
+    },
+    "knownAliveUntil": {
+      "year": 1201,
+      "certainty": "C"
+    }
+  },
+  {
+    "id": "person_kono_michinobu",
+    "name": "河野通信",
+    "reading": "こうの みちのぶ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_kono",
+    "origin": "",
+    "residence": "prov_iyo",
+    "birth": {
+      "kind": "year",
+      "year": 1156,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1223,
+      "month": 5,
+      "kind": "natural",
+      "cause": "配流先の奥州で死去",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "伊予の反平氏勢力（A）。承久の乱では上皇方に加わり、奥州に流された（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 35,
+      "caution": 50,
+      "suspicion": 60,
+      "honor": 70,
+      "cooperation": 35,
+      "temper": 50,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1185,
+      "month": 4,
+      "certainty": "A",
+      "text": "伊予の河野通信が源氏方として瀬戸内で活動しています。",
+      "era": "era_1185"
+    }
+  },
+  {
+    "id": "person_shimazu_tadahisa",
+    "name": "島津忠久",
+    "reading": "しまづ ただひさ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_shimazu",
+    "origin": "",
+    "residence": "prov_satsuma",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1227,
+      "month": 6,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "頼朝期に島津荘の地頭職を得て勢力を形成（A）。後世の薩摩・大隅支配は遡及しない。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1185,
+      "month": 8,
+      "certainty": "A",
+      "text": "惟宗（島津）忠久が島津荘の下司職を得て、南九州に足場を築き始めました。",
+      "era": "era_1185"
+    }
+  },
+  {
+    "id": "person_otomo_yoshinao",
+    "name": "大友能直",
+    "reading": "おおとも よしなお",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_otomo",
+    "origin": "相模国大友郷",
+    "residence": "prov_sagami",
+    "birth": {
+      "kind": "year",
+      "year": 1172,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1223,
+      "month": 11,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "のちに豊後国の守護となる（B）。1180年の確立した大名ではない。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1185,
+      "month": 4,
+      "certainty": "B",
+      "text": "相模国大友郷の大友能直が頼朝に仕えています。",
+      "era": "era_1185"
+    }
+  },
+  {
+    "id": "person_yuki_tomomitsu",
+    "name": "結城朝光",
+    "reading": "ゆうき ともみつ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_yuki",
+    "origin": "",
+    "residence": "prov_shimousa",
+    "birth": {
+      "kind": "year",
+      "year": 1168,
+      "scenarioMonth": 1,
+      "certainty": "A"
+    },
+    "historicalDeath": {
+      "year": 1254,
+      "month": 2,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "小山政光の子。下総国結城を本拠とする（A）。梶原景時の弾劾のきっかけとなった人物（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1189,
+      "month": 10,
+      "certainty": "B",
+      "text": "奥州合戦で功を挙げた結城朝光が、下総国結城を拠点に一家を構えています。",
+      "era": "era_1189"
+    }
+  },
+  {
+    "id": "person_adachi_kagemori",
+    "name": "安達景盛",
+    "reading": "あだち かげもり",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_adachi",
+    "origin": "",
+    "residence": "region_sagami_kamakura",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1248,
+      "month": 5,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": "person_adachi_morinaga",
+    "motherId": null,
+    "familyNote": "盛長の子（A）。承久の乱では幕府方（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1199,
+      "month": 2,
+      "certainty": "B",
+      "text": "安達盛長の子・景盛が頼家のもとで頭角を現しています。",
+      "era": "era_1199"
+    }
+  },
+  {
+    "id": "person_sasaki_hirotsuna",
+    "name": "佐々木広綱",
+    "reading": "ささき ひろつな",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_sasaki",
+    "origin": "",
+    "residence": "prov_omi",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1221,
+      "month": 7,
+      "kind": "execution",
+      "cause": "承久の乱で上皇方につき、乱後に処刑",
+      "certainty": "A",
+      "eventId": "jokyu_battle"
+    },
+    "fatherId": "person_sasaki_sadatsuna",
+    "motherId": null,
+    "familyNote": "承久の乱では上皇方（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1203,
+      "month": 10,
+      "certainty": "B",
+      "text": "佐々木定綱の子・広綱が在京の御家人として仕えています。",
+      "era": "era_1203"
+    }
+  },
+  {
+    "id": "person_goto_motokiyo",
+    "name": "後藤基清",
+    "reading": "ごとう もときよ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_goto",
+    "origin": "",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1221,
+      "month": 7,
+      "kind": "execution",
+      "cause": "承久の乱で上皇方につき、乱後に処刑",
+      "certainty": "A",
+      "eventId": "jokyu_battle"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "京都周辺の御家人（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1203,
+      "month": 10,
+      "certainty": "B",
+      "text": "在京の御家人・後藤基清が京の警固にあたっています。",
+      "era": "era_1203"
+    }
+  },
+  {
+    "id": "person_miura_taneyoshi",
+    "name": "三浦胤義",
+    "reading": "みうら たねよし",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_miura_main",
+    "origin": "",
+    "residence": "region_sagami_kamakura",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1221,
+      "month": 6,
+      "kind": "suicide",
+      "cause": "承久の乱で上皇方として敗れ自害",
+      "certainty": "A",
+      "eventId": "jokyu_battle"
+    },
+    "fatherId": "person_miura_yoshizumi",
+    "motherId": null,
+    "familyNote": "義村の弟（A）。のち在京して検非違使となり、承久の乱では兄と袂を分かち上皇方についた（A）。同じ家でも陣営は個人ごとに異なる。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 65,
+      "loyalty": 45,
+      "caution": 40,
+      "suspicion": 50,
+      "honor": 65,
+      "cooperation": 45,
+      "temper": 55,
+      "mercy": 40,
+      "riskTolerance": 65
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1213,
+      "month": 6,
+      "certainty": "B",
+      "text": "三浦義村の弟・胤義が一族の中で存在感を増しています。",
+      "era": "era_1213"
+    },
+    "scheduledMoves": [
+      {
+        "year": 1219,
+        "month": 6,
+        "location": "region_kyoto",
+        "certainty": "B",
+        "text": "三浦胤義が京に上り、在京の武士として仕えるようになりました。"
+      }
+    ]
+  },
+  {
+    "id": "person_iga_mitsusue",
+    "name": "伊賀光季",
+    "reading": "いが みつすえ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_iga",
+    "origin": "",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1221,
+      "month": 5,
+      "kind": "battle",
+      "cause": "京都守護として上皇方に攻められ討死",
+      "certainty": "A",
+      "eventId": "jokyu_war"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "伊賀の方の兄弟とされる（B）。承久の乱では幕府方を貫いた（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1219,
+      "month": 2,
+      "certainty": "A",
+      "text": "伊賀光季が京都守護として京に上りました。",
+      "era": "era_1219"
+    }
+  },
+  {
+    "id": "person_oe_chikahiro",
+    "name": "大江親広",
+    "reading": "おおえ ちかひろ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "文士",
+    "houseId": "house_oe",
+    "origin": "",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": "person_oe_hiromoto",
+    "motherId": null,
+    "familyNote": "承久の乱では上皇方についた（A）。乱後は出家して籠居した（A）。没年は確定扱いしない。",
+    "stats": {
+      "politics": 55,
+      "military": 15,
+      "administration": 70,
+      "negotiation": 55,
+      "intellect": 65,
+      "intelligence": 45,
+      "leadership": 25,
+      "culture": 70,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1219,
+      "month": 2,
+      "certainty": "A",
+      "text": "大江広元の子・親広が京都守護として京に上りました。",
+      "era": "era_1219"
+    }
+  },
+  {
+    "id": "person_fujiwara_hideyasu",
+    "name": "藤原秀康",
+    "reading": "ふじわらの ひでやす",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "院近臣",
+    "houseId": "house_hideyasu",
+    "origin": "",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": {
+      "year": 1221,
+      "month": 6,
+      "kind": "execution",
+      "cause": "承久の乱後に捕らえられ斬首",
+      "certainty": "B",
+      "eventId": "jokyu_battle",
+      "note": "斬首は同年10月とされる"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "院近臣の武士。承久の乱で上皇方の軍事を指揮した（A）。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 65,
+      "loyalty": 45,
+      "caution": 40,
+      "suspicion": 50,
+      "honor": 65,
+      "cooperation": 45,
+      "temper": 55,
+      "mercy": 40,
+      "riskTolerance": 65
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1219,
+      "month": 2,
+      "certainty": "B",
+      "text": "後鳥羽院の近臣・藤原秀康が、院の武力の要として重用されています。",
+      "era": "era_1219"
+    }
+  },
+  {
+    "id": "person_ouchi_korenobu",
+    "name": "大内惟信",
+    "reading": "おおうち これのぶ",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_ouchi",
+    "origin": "",
+    "residence": "prov_mino",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "承久の乱で上皇方の東山道方面に関与した（A）。生没年不詳。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1219,
+      "month": 2,
+      "certainty": "C",
+      "text": "美濃の大内惟信が在京して院に近づいています。",
+      "era": "era_1219"
+    }
+  },
+  {
+    "id": "person_miyazaki_sadanori",
+    "name": "宮崎定範",
+    "reading": "みやざき さだのり",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "武士",
+    "houseId": "house_miyazaki",
+    "origin": "",
+    "residence": "prov_etchu",
+    "birth": {
+      "kind": "unknown",
+      "certainty": "C",
+      "note": "生年不詳"
+    },
+    "historicalDeath": null,
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "越中の宮崎党。承久の乱で上皇方の北陸方面軍に関与した（A）。1180年代の宮崎党の人物とは区別する。",
+    "stats": {
+      "politics": 40,
+      "military": 60,
+      "administration": 35,
+      "negotiation": 35,
+      "intellect": 40,
+      "intelligence": 35,
+      "leadership": 55,
+      "culture": 30,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 50,
+      "loyalty": 60,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 50,
+      "riskTolerance": 45
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [
+      "src_gokenin_chronology"
+    ],
+    "appearance": {
+      "year": 1221,
+      "month": 5,
+      "certainty": "B",
+      "text": "越中の宮崎定範が上皇方の北陸方面軍に加わる構えです。",
+      "era": "era_1221"
+    }
   }
 ]

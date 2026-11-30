@@ -10,7 +10,7 @@ import { instantiateLand } from './economy.js';
 import { seedKnowledge } from './intel.js';
 import { compareMonth } from './calendar.js';
 import { initCourt, courtData, applyRankEvent } from './court.js';
-import { markLegacyEvents } from './events.js';
+import { markLegacyEvents, eraDefs } from './events.js';
 
 const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
 const RULE_DEFAULTS = { startingWealth: 20, monthlyAllowance: 4, monthlyAllowanceHead: 10 };
@@ -241,6 +241,33 @@ function migrate7to8(w, ctx = {}) {
   return w;
 }
 
+/** schema 8 → 9：年代別の御家人・勢力（時代の変わり目に登場する人物） */
+function migrate8to9(w, ctx = {}) {
+  const sc = ctx.scenario;
+  const date = w.calendar;
+  w.eventState.fired ??= {};
+  if (sc) {
+    for (const h of sc.houses) {
+      if (!w.houses[h.id]) w.houses[h.id] = deepClone(h);
+      else if (h.successionBaseline) w.houses[h.id].successionBaseline = deepClone(h.successionBaseline);
+    }
+    for (const src of sc.persons) {
+      if (w.persons[src.id]) continue;
+      const p = instantiatePerson(src, date, w.rules, w);
+      if (p.status === 'alive' && p.appearance?.era) {
+        p.appearedAt = { year: date.year, month: date.month };
+        p.eraAnnounced = compareMonth({ year: p.appearance.year, month: p.appearance.month }, date) < 0;
+      }
+      w.persons[src.id] = p;
+    }
+    for (const s of sc.sources ?? []) if (!w.sources.some((x) => x.id === s.id)) w.sources.push(deepClone(s));
+    w.meta.scenarioVersion = sc.meta.version;
+  }
+  // 既に過ぎた時代の知らせは出さない
+  for (const e of eraDefs()) if (compareMonth(e.from, date) <= 0) w.eventState.fired[`era:${e.id}`] = true;
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
@@ -249,6 +276,7 @@ export const MIGRATIONS = {
   5: migrate5to6,
   6: migrate6to7,
   7: migrate7to8,
+  8: migrate8to9,
 };
 
 export class MigrationError extends Error {}

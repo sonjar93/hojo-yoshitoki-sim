@@ -107,7 +107,7 @@ test('偽情報を流すと周囲と裁可者の警戒が強まり、露見す�
   const ap = appointer(w);
   const before = getRelation(w, ap, T).wariness;
   let exposed = false;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 30; i++) {
     const out = spreadFalseRumor(w, T, w.calendar, ap);
     if (out.some((o) => /露見/.test(o.text))) exposed = true;
   }

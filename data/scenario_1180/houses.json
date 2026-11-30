@@ -65,7 +65,8 @@
     "baseCertainty": "A",
     "initialStance": "三浦一族の庶流。三浦宗家とは別の家・軍事単位として管理する（受入テスト⑥）。",
     "successionBaseline": [
-      "person_wada_yoshimori"
+      "person_wada_yoshimori",
+      "person_wada_tsunemori"
     ],
     "prestige": 40,
     "prestigeCertainty": "D",
@@ -82,7 +83,8 @@
     "baseCertainty": "B",
     "initialStance": "当初は平家方として石橋山に関わり、後に頼朝に帰属する分岐を持つ。",
     "successionBaseline": [
-      "person_kajiwara_kagetoki"
+      "person_kajiwara_kagetoki",
+      "person_kajiwara_kagesue"
     ],
     "prestige": 40,
     "prestigeCertainty": "D",
@@ -152,7 +154,9 @@
     "baseCertainty": "A",
     "initialStance": "頼朝の房総再起を支える有力武士団。",
     "successionBaseline": [
-      "person_chiba_tsunetane"
+      "person_chiba_tsunetane",
+      "person_chiba_tanemasa",
+      "person_chiba_narutane"
     ],
     "prestige": 55,
     "prestigeCertainty": "D",
@@ -204,7 +208,8 @@
     "baseCertainty": "C",
     "initialStance": "流人時代から頼朝に近侍。",
     "successionBaseline": [
-      "person_adachi_morinaga"
+      "person_adachi_morinaga",
+      "person_adachi_kagemori"
     ],
     "prestige": 30,
     "prestigeCertainty": "D",
@@ -309,7 +314,8 @@
     "baseCertainty": "B",
     "initialStance": "在京の文官の家。",
     "successionBaseline": [
-      "person_oe_hiromoto"
+      "person_oe_hiromoto",
+      "person_oe_chikahiro"
     ],
     "prestige": 40,
     "prestigeCertainty": "D",
@@ -417,6 +423,540 @@
     "prestigeCertainty": "D",
     "stance": "court",
     "surname": "藤原",
+    "heirId": null
+  },
+  {
+    "id": "house_dohi",
+    "name": "土肥氏",
+    "headId": "person_dohi_sanehira",
+    "branchOf": null,
+    "baseRegionId": "prov_sagami",
+    "baseCertainty": "B",
+    "initialStance": "相模国土肥郷。頼朝方。",
+    "successionBaseline": [
+      "person_dohi_sanehira"
+    ],
+    "prestige": 40,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "土肥",
+    "heirId": null
+  },
+  {
+    "id": "house_anzai",
+    "name": "安西氏",
+    "headId": "person_anzai_kagemasu",
+    "branchOf": null,
+    "baseRegionId": "prov_awa_boso",
+    "baseCertainty": "B",
+    "initialStance": "安房国。頼朝の安房上陸後に協力。",
+    "successionBaseline": [
+      "person_anzai_kagemasu"
+    ],
+    "prestige": 35,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "安西",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1180,
+        "month": 9,
+        "stance": "genji",
+        "text": "安房の安西景益が頼朝に協力しました（史実準拠）。",
+        "certainty": "A"
+      }
+    ]
+  },
+  {
+    "id": "house_takeda",
+    "name": "甲斐源氏（武田氏）",
+    "headId": "person_takeda_nobuyoshi",
+    "branchOf": null,
+    "baseRegionId": "prov_kai",
+    "baseCertainty": "B",
+    "initialStance": "独自に挙兵した源氏勢力。頼朝と連携するが別陣営。",
+    "successionBaseline": [
+      "person_takeda_nobuyoshi",
+      "person_ichijo_tadayori"
+    ],
+    "prestige": 60,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "武田",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1184,
+        "month": 7,
+        "stance": "genji",
+        "text": "一条忠頼の誅殺の後、甲斐源氏の武田氏は頼朝に従う姿勢を強めました（史実準拠）。",
+        "certainty": "B"
+      }
+    ]
+  },
+  {
+    "id": "house_yasuda",
+    "name": "安田氏（甲斐源氏）",
+    "headId": "person_yasuda_yoshisada",
+    "branchOf": null,
+    "baseRegionId": "prov_kai",
+    "baseCertainty": "B",
+    "initialStance": "甲斐源氏の一門。独立した方面軍。",
+    "successionBaseline": [
+      "person_yasuda_yoshisada"
+    ],
+    "prestige": 45,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "安田",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1184,
+        "month": 1,
+        "stance": "genji",
+        "text": "安田義定が頼朝方として行動するようになりました（史実準拠）。",
+        "certainty": "B"
+      }
+    ]
+  },
+  {
+    "id": "house_kiso",
+    "name": "木曾氏（義仲）",
+    "headId": "person_kiso_yoshinaka",
+    "branchOf": null,
+    "baseRegionId": "prov_shinano",
+    "baseCertainty": "B",
+    "initialStance": "信濃の独自の源氏勢力。頼朝方と同一にしない。",
+    "successionBaseline": [
+      "person_kiso_yoshinaka"
+    ],
+    "prestige": 60,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "源",
+    "heirId": null
+  },
+  {
+    "id": "house_satake",
+    "name": "佐竹氏",
+    "headId": "person_satake_hideyoshi",
+    "branchOf": null,
+    "baseRegionId": "region_hitachi_kanasa",
+    "baseCertainty": "B",
+    "initialStance": "常陸源氏。1180年代は平氏方に近い。",
+    "successionBaseline": [
+      "person_satake_hideyoshi"
+    ],
+    "prestige": 50,
+    "prestigeCertainty": "D",
+    "stance": "heike",
+    "surname": "佐竹",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1189,
+        "month": 7,
+        "stance": "genji",
+        "text": "佐竹秀義が奥州合戦で頼朝に従いました（史実準拠）。",
+        "certainty": "B"
+      }
+    ]
+  },
+  {
+    "id": "house_nitta",
+    "name": "新田氏",
+    "headId": "person_nitta_yoshishige",
+    "branchOf": null,
+    "baseRegionId": "prov_kozuke",
+    "baseCertainty": "B",
+    "initialStance": "上野国新田荘。頼朝と距離を置く。",
+    "successionBaseline": [
+      "person_nitta_yoshishige"
+    ],
+    "prestige": 45,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "新田",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1180,
+        "month": 12,
+        "stance": "genji",
+        "text": "新田義重が鎌倉に参じ、頼朝に従いました（史実準拠）。",
+        "certainty": "B"
+      }
+    ]
+  },
+  {
+    "id": "house_ashikaga",
+    "name": "足利氏",
+    "headId": "person_ashikaga_yoshikane",
+    "branchOf": null,
+    "baseRegionId": "prov_shimotsuke",
+    "baseCertainty": "B",
+    "initialStance": "下野国足利荘。頼朝方。",
+    "successionBaseline": [
+      "person_ashikaga_yoshikane"
+    ],
+    "prestige": 55,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "足利",
+    "heirId": null
+  },
+  {
+    "id": "house_oyama",
+    "name": "小山氏",
+    "headId": "person_oyama_tomomasa",
+    "branchOf": null,
+    "baseRegionId": "prov_shimotsuke",
+    "baseCertainty": "B",
+    "initialStance": "下野国小山荘。頼朝方の有力家。",
+    "successionBaseline": [
+      "person_oyama_tomomasa"
+    ],
+    "prestige": 55,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "小山",
+    "heirId": null
+  },
+  {
+    "id": "house_utsunomiya",
+    "name": "宇都宮氏",
+    "headId": "person_utsunomiya_tomotsuna",
+    "branchOf": null,
+    "baseRegionId": "prov_shimotsuke",
+    "baseCertainty": "B",
+    "initialStance": "下野国宇都宮。頼朝方。",
+    "successionBaseline": [
+      "person_utsunomiya_tomotsuna"
+    ],
+    "prestige": 45,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "宇都宮",
+    "heirId": null
+  },
+  {
+    "id": "house_hatta",
+    "name": "八田氏",
+    "headId": "person_hatta_tomoie",
+    "branchOf": null,
+    "baseRegionId": "prov_hitachi",
+    "baseCertainty": "B",
+    "initialStance": "常陸国八田。頼朝方。後世の小田氏の勢力は遡及しない。",
+    "successionBaseline": [
+      "person_hatta_tomoie"
+    ],
+    "prestige": 40,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "八田",
+    "heirId": null
+  },
+  {
+    "id": "house_adachi_musashi",
+    "name": "足立氏（武蔵）",
+    "headId": "person_adachi_tomomoto",
+    "branchOf": null,
+    "baseRegionId": "prov_musashi",
+    "baseCertainty": "B",
+    "initialStance": "武蔵国足立郡。安達氏とは別の家。",
+    "successionBaseline": [
+      "person_adachi_tomomoto"
+    ],
+    "prestige": 35,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "足立",
+    "heirId": null
+  },
+  {
+    "id": "house_kasai",
+    "name": "葛西氏",
+    "headId": "person_kasai_kiyoshige",
+    "branchOf": null,
+    "baseRegionId": "prov_shimousa",
+    "baseCertainty": "B",
+    "initialStance": "下総葛西。のち奥州にも所領。",
+    "successionBaseline": [
+      "person_kasai_kiyoshige"
+    ],
+    "prestige": 40,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "葛西",
+    "heirId": null
+  },
+  {
+    "id": "house_edo",
+    "name": "江戸氏",
+    "headId": "person_edo_shigenaga",
+    "branchOf": null,
+    "baseRegionId": "prov_musashi",
+    "baseCertainty": "B",
+    "initialStance": "武蔵の秩父平氏系。",
+    "successionBaseline": [
+      "person_edo_shigenaga"
+    ],
+    "prestige": 40,
+    "prestigeCertainty": "D",
+    "stance": "heike",
+    "surname": "江戸",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1180,
+        "month": 10,
+        "stance": "genji",
+        "text": "江戸重長が頼朝に従いました（史実準拠）。",
+        "certainty": "A"
+      }
+    ]
+  },
+  {
+    "id": "house_kawagoe",
+    "name": "河越氏",
+    "headId": "person_kawagoe_shigeyori",
+    "branchOf": null,
+    "baseRegionId": "prov_musashi",
+    "baseCertainty": "B",
+    "initialStance": "武蔵の秩父平氏系。",
+    "successionBaseline": [
+      "person_kawagoe_shigeyori"
+    ],
+    "prestige": 45,
+    "prestigeCertainty": "D",
+    "stance": "heike",
+    "surname": "河越",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1180,
+        "month": 10,
+        "stance": "genji",
+        "text": "河越重頼が頼朝に従いました（史実準拠）。",
+        "certainty": "A"
+      }
+    ]
+  },
+  {
+    "id": "house_sasaki",
+    "name": "佐々木氏",
+    "headId": "person_sasaki_sadatsuna",
+    "branchOf": null,
+    "baseRegionId": "prov_omi",
+    "baseCertainty": "B",
+    "initialStance": "近江源氏。頼朝の挙兵に加わる。",
+    "successionBaseline": [
+      "person_sasaki_sadatsuna",
+      "person_sasaki_hirotsuna"
+    ],
+    "prestige": 50,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "佐々木",
+    "heirId": null
+  },
+  {
+    "id": "house_oshu",
+    "name": "奥州藤原氏",
+    "headId": "person_fujiwara_hidehira",
+    "branchOf": null,
+    "baseRegionId": "prov_mutsu",
+    "baseCertainty": "A",
+    "initialStance": "平泉を拠点とする独立政権。御家人ではない。",
+    "successionBaseline": [
+      "person_fujiwara_hidehira",
+      "person_fujiwara_yasuhira"
+    ],
+    "prestige": 85,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "藤原",
+    "heirId": null
+  },
+  {
+    "id": "house_nakahara",
+    "name": "中原氏（文士）",
+    "headId": "person_nakahara_chikayoshi",
+    "branchOf": null,
+    "baseRegionId": "region_sagami_kamakura",
+    "baseCertainty": "B",
+    "initialStance": "京の下級官人出身の文士御家人。",
+    "successionBaseline": [
+      "person_nakahara_chikayoshi"
+    ],
+    "prestige": 35,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "中原",
+    "heirId": null
+  },
+  {
+    "id": "house_nikaido",
+    "name": "二階堂氏（文士）",
+    "headId": "person_nikaido_yukimasa",
+    "branchOf": null,
+    "baseRegionId": "region_sagami_kamakura",
+    "baseCertainty": "B",
+    "initialStance": "政所の実務を担う文士御家人。",
+    "successionBaseline": [
+      "person_nikaido_yukimasa"
+    ],
+    "prestige": 30,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "二階堂",
+    "heirId": null
+  },
+  {
+    "id": "house_kono",
+    "name": "河野氏",
+    "headId": "person_kono_michinobu",
+    "branchOf": null,
+    "baseRegionId": "prov_iyo",
+    "baseCertainty": "B",
+    "initialStance": "伊予の在地勢力。瀬戸内の水軍。",
+    "successionBaseline": [
+      "person_kono_michinobu"
+    ],
+    "prestige": 45,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "河野",
+    "heirId": null,
+    "stanceChanges": [
+      {
+        "year": 1185,
+        "month": 2,
+        "stance": "genji",
+        "text": "伊予の河野通信が源氏方に加わりました（史実準拠）。",
+        "certainty": "B"
+      }
+    ]
+  },
+  {
+    "id": "house_shimazu",
+    "name": "島津氏",
+    "headId": "person_shimazu_tadahisa",
+    "branchOf": null,
+    "baseRegionId": "prov_satsuma",
+    "baseCertainty": "B",
+    "initialStance": "島津荘の地頭職から勢力を形成。",
+    "successionBaseline": [
+      "person_shimazu_tadahisa"
+    ],
+    "prestige": 30,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "島津",
+    "heirId": null
+  },
+  {
+    "id": "house_otomo",
+    "name": "大友氏",
+    "headId": "person_otomo_yoshinao",
+    "branchOf": null,
+    "baseRegionId": "prov_sagami",
+    "baseCertainty": "B",
+    "initialStance": "相模国大友郷。のち豊後へ。",
+    "successionBaseline": [
+      "person_otomo_yoshinao"
+    ],
+    "prestige": 30,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "大友",
+    "heirId": null
+  },
+  {
+    "id": "house_yuki",
+    "name": "結城氏",
+    "headId": "person_yuki_tomomitsu",
+    "branchOf": null,
+    "baseRegionId": "prov_shimousa",
+    "baseCertainty": "B",
+    "initialStance": "小山氏から分かれた下総国結城の家。",
+    "successionBaseline": [
+      "person_yuki_tomomitsu"
+    ],
+    "prestige": 35,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "結城",
+    "heirId": null
+  },
+  {
+    "id": "house_goto",
+    "name": "後藤氏",
+    "headId": "person_goto_motokiyo",
+    "branchOf": null,
+    "baseRegionId": "region_kyoto",
+    "baseCertainty": "B",
+    "initialStance": "在京の御家人。",
+    "successionBaseline": [
+      "person_goto_motokiyo"
+    ],
+    "prestige": 30,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "後藤",
+    "heirId": null
+  },
+  {
+    "id": "house_hideyasu",
+    "name": "藤原秀康の一党",
+    "headId": "person_fujiwara_hideyasu",
+    "branchOf": null,
+    "baseRegionId": "region_kyoto",
+    "baseCertainty": "B",
+    "initialStance": "後鳥羽院の近臣・西面の武士。",
+    "successionBaseline": [
+      "person_fujiwara_hideyasu"
+    ],
+    "prestige": 30,
+    "prestigeCertainty": "D",
+    "stance": "court",
+    "surname": "藤原",
+    "heirId": null
+  },
+  {
+    "id": "house_ouchi",
+    "name": "大内氏（美濃）",
+    "headId": "person_ouchi_korenobu",
+    "branchOf": null,
+    "baseRegionId": "prov_mino",
+    "baseCertainty": "C",
+    "initialStance": "美濃の在京武士。",
+    "successionBaseline": [
+      "person_ouchi_korenobu"
+    ],
+    "prestige": 35,
+    "prestigeCertainty": "D",
+    "stance": "genji",
+    "surname": "大内",
+    "heirId": null
+  },
+  {
+    "id": "house_miyazaki",
+    "name": "宮崎党",
+    "headId": "person_miyazaki_sadanori",
+    "branchOf": null,
+    "baseRegionId": "prov_etchu",
+    "baseCertainty": "B",
+    "initialStance": "越中国新川郡の武士団。単一の家ではない地域の連合。",
+    "successionBaseline": [
+      "person_miyazaki_sadanori"
+    ],
+    "prestige": 25,
+    "prestigeCertainty": "D",
+    "stance": "neutral",
+    "surname": "宮崎",
     "heirId": null
   }
 ]

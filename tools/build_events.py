@@ -12,6 +12,8 @@ KAJIWARA='person_kajiwara_kagetoki'; HIKI='person_hiki_yoshikazu'; MAKI='person_
 YOSHIMURA='person_miura_yoshimura'; GOTOBA='person_gotoba'; JUNTOKU='person_juntoku'; TSUCHI='person_tsuchimikado'; CHUKYO='person_chukyo'
 YASUTOKI='person_hojo_yasutoki'; YORITSUNE='person_kujo_yoritsune'; KINTSUNE='person_saionji_kintsune'; WADA_H='house_wada'
 AZ='src_azumakagami'
+YASUHIRA='person_fujiwara_yasuhira'; KAGESUE='person_kajiwara_kagesue'; TSUNEMORI='person_wada_tsunemori'; TANEYOSHI='person_miura_taneyoshi'
+HIROTSUNA='person_sasaki_hirotsuna'; GOTO='person_goto_motokiyo'; HIDEYASU='person_fujiwara_hideyasu'; MITSUSUE='person_iga_mitsusue'; CHIKAHIRO='person_oe_chikahiro'; KONO='person_kono_michinobu'; OUCHI='person_ouchi_korenobu'
 def C(id, label, desc='', requires=None, effects=None, historical=False):
     x={'id':id,'label':label,'desc':desc}
     if requires: x['requires']=requires
@@ -234,7 +236,7 @@ E.append({
  'choices':[C('join','奥州へ従軍する','史実では義時も従軍した。',historical=True),C('stay','鎌倉に留まる','')],
  'defaultChoice':'stay',
  'outcomes':[O('conquered',95,'{kamakura}は大軍を率いて奥州へ攻め入り、9月に奥州藤原氏を滅ぼしました。',
-               [{'flag':'oshu_conquered'},{'court':{'military':5}},IF(ch('join'),[{'merit':2},{'risk':0.02,'kind':'battle','cause':'奥州合戦で討死'}])],historical=True),
+               [{'flag':'oshu_conquered'},{'kill':YASUHIRA,'kind':'assassination'},{'fallHouse':'house_oshu'},{'court':{'military':5}},IF(ch('join'),[{'merit':2},{'risk':0.02,'kind':'battle','cause':'奥州合戦で討死'}])],historical=True),
              O('stalled',5,'奥州攻めは長引き、鎌倉勢は兵を退きました。',[{'court':{'antiBakufu':3}}])],
  'history':{'certainty':'A','text':'文治5年7月〜9月、奥州合戦。','sources':[AZ]}})
 
@@ -306,7 +308,7 @@ E.append({
  'persons':[KAJIWARA],'houses':['house_kajiwara'],
  'requires':[{'alive':KAJIWARA},{'outcome':['kagetoki_fall','ousted']}],
  'alternatives':[A('not_ousted',[{'outcome':['kagetoki_fall','survives']}])],
- 'outcomes':[O('killed',85,'正月、京へ上ろうとした梶原景時は、駿河国清見関の近くで在地の武士に討たれ、一族は滅びました。',[{'kill':KAJIWARA,'kind':'battle'},{'fallHouse':'house_kajiwara'}],historical=True),
+ 'outcomes':[O('killed',85,'正月、京へ上ろうとした梶原景時は、駿河国清見関の近くで在地の武士に討たれ、一族は滅びました。',[{'kill':KAJIWARA,'kind':'battle'},{'kill':KAGESUE,'kind':'battle'},{'fallHouse':'house_kajiwara'}],historical=True),
              O('reached',15,'梶原景時は京にたどり着き、身を寄せる先を得ました。',[{'flag':'kagetoki_in_kyoto'}])],
  'history':{'certainty':'A','text':'正治2年正月、梶原景時討たれる。','sources':[AZ]}})
 
@@ -395,11 +397,11 @@ E.append({
  'defaultChoice':'provoke',
  'outcomes':[
    O('wada_destroyed',65,'5月2日、和田義盛は一族とともに挙兵して御所を襲いましたが、三浦義村が北条方についたこともあり、翌日には討たれました。義時は侍所別当を兼ねることになりました。',
-     [{'kill':WADA,'kind':'battle'},{'fallHouse':WADA_H},{'office':['office_samurai_betto','player']},{'prestige':['house_hojo_main',8]},{'flag':'wada_fallen'},
+     [{'kill':WADA,'kind':'battle'},{'kill':TSUNEMORI,'kind':'suicide'},{'fallHouse':WADA_H},{'office':['office_samurai_betto','player']},{'prestige':['house_hojo_main',8]},{'flag':'wada_fallen'},
       {'risk':0.04,'kind':'battle','cause':'和田合戦で討死'}],
      mods=[(ch('reconcile'),-45),(ch('miura'),10),([{'relationBelow':[YOSHIMURA,'player','trust',35]}],-10)],historical=True),
    O('yoshimura_betrays',10,'三浦義村は和田方に加わり、鎌倉は激しい市街戦となりました。',
-     [{'risk':0.15,'kind':'battle','cause':'和田合戦で討死'},{'kill':WADA,'chance':0.6,'kind':'battle'},{'flag':'wada_battle_bitter'},
+     [{'risk':0.15,'kind':'battle','cause':'和田合戦で討死'},{'kill':WADA,'chance':0.6,'kind':'battle'},{'kill':TSUNEMORI,'chance':0.6,'kind':'suicide'},{'flag':'wada_battle_bitter'},
       {'relation':[YOSHIMURA,'player',{'wariness':20}]},{'prestige':['house_hojo_main',-5]}],
      mods=[(ch('miura'),-10),([{'relationBelow':[YOSHIMURA,'player','trust',35]}],20),(ch('reconcile'),-5)]),
    O('averted',25,'和田義盛は宥められ、挙兵を思いとどまりました。',[{'flag':'wada_averted'},{'relation':[WADA,'player',{'trust':15,'grudge':-15}]}],
@@ -438,8 +440,8 @@ E.append({
  'persons':[GOTOBA,'player',KINTSUNE],'houses':['house_imperial'],
  'requires':[{'free':GOTOBA},{'chiten':GOTOBA},{'court':['antiBakufu',55]},{'subordinationBelow':55}],
  'alternatives':[A('no_gotoba',[{'not':{'free':GOTOBA}}],'後鳥羽院が兵を挙げることはありませんでした。',[{'flag':'jokyu_avoided'}])],
- 'outcomes':[O('decree',100,'5月15日、後鳥羽院は北条義時追討の院宣を諸国に下し、京の兵を集めました。承久の乱の始まりです。幕府に院の動きを知らせた西園寺公経は幽閉されました。',
-               [{'flag':'jokyu_decree'},{'court':{'antiBakufu':10,'cloistered':-20}},{'confine':KINTSUNE,'months':2}],historical=True)],
+ 'outcomes':[O('decree',100,'5月15日、後鳥羽院は北条義時追討の院宣を諸国に下し、京の兵を集めました。承久の乱の始まりです。京都守護の伊賀光季は院方に攻められて討たれ、幕府に院の動きを知らせた西園寺公経は幽閉されました。',
+               [{'flag':'jokyu_decree'},{'court':{'antiBakufu':10,'cloistered':-20}},{'confine':KINTSUNE,'months':2},{'kill':MITSUSUE,'kind':'battle'},{'stance':['house_hideyasu','court']},{'notice':'在京の御家人のうち、大江親広・三浦胤義・後藤基清・佐々木広綱らが院方についたと伝えられます。'}],historical=True)],
  'onLapse':{'text':'後鳥羽院は兵を挙げないまま時が過ぎました。朝廷と鎌倉の緊張は、戦にならずに収まりつつあります（承久の乱は起きませんでした）。','effects':[{'flag':'jokyu_avoided'},{'court':{'antiBakufu':-10}}]},
  'history':{'certainty':'A','text':'承久3年5月15日、北条義時追討の院宣。','sources':[AZ]}})
 
@@ -457,7 +459,10 @@ E.append({
      [{'exile':GOTOBA,'place':'隠岐'},{'exile':JUNTOKU,'place':'佐渡'},{'exile':TSUCHI,'place':'土佐（のち阿波）'},
       {'flag':'jokyu_bakufu_win'},{'court':{'autonomy':-45,'antiBakufu':-50,'military':40,'appointments':30,'cloistered':30,'emperor':30}},
       {'establishOffice':'office_rokuhara'},{'office':['office_rokuhara',YASUTOKI]},{'abolishOffice':'office_kyoto_shugo'},{'prestige':['house_hojo_main',15]},{'bakufuTreasury':300},
-      {'release':KINTSUNE}],
+      {'release':KINTSUNE},
+      {'kill':TANEYOSHI,'kind':'suicide'},{'kill':HIROTSUNA,'kind':'execution'},{'kill':GOTO,'kind':'execution'},{'kill':HIDEYASU,'kind':'execution'},
+      {'exile':KONO,'place':'奥州'},{'exile':OUCHI,'place':'配流'},{'confine':CHIKAHIRO,'place':'出家・籠居'},{'fallHouse':'house_hideyasu'},
+      {'notice':'院方についた御家人は処刑・配流され、所領は没収されて幕府方の御家人に恩賞として分け与えられました（新補地頭）。'}],
      mods=[(ch('march'),15),(ch('defend'),-15),(ch('negotiate'),-40),([{'influence':5}],10),([{'dead':MASAKO}],-10),([{'relationBelow':[YOSHIMURA,'player','trust',30]}],-15)],historical=True),
    O('court_victory',10,'院方の勢いは強く、御家人の多くが去就に迷いました。幕府軍は敗れ、鎌倉は危機に陥りました。',
      [{'risk':0.6,'kind':'execution','cause':'承久の乱で院方に追討される'},{'flag':'jokyu_court_win'},{'court':{'autonomy':30,'antiBakufu':10,'military':-30}},{'prestige':['house_hojo_main',-20]}],

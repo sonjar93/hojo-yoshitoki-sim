@@ -29,6 +29,8 @@ export function isAdultAt(person, date, rules) {
  * 生年不詳で開始時から活動している人物は null（開始時点で存在）。
  */
 export function presenceMonth(person) {
+  // 時代の変わり目に登場する人物（年代別の御家人）は、生年にかかわらず登場の年月から物語に加わる
+  if (person.appearance?.era) return { year: person.appearance.year, month: person.appearance.month };
   const act = activationMonth(person);
   if (act) return act;
   if (person.appearance) return { year: person.appearance.year, month: person.appearance.month };

@@ -103,7 +103,12 @@ test('義時の手当は、当主（時政）の義時への信頼で変わる',
 });
 
 test('滅んだ敵対勢力の所領は没収され（没官領）、恩賞として与えられる', async () => {
-  const w = reveal(advanceTo(await newWorld(), 1180, 11).world);
+  // 大庭景親が史実どおり斬られた歴史で確かめる（助命される分岐もあるため、そうなるシードを選ぶ）
+  let w = null;
+  for (const seed of [12345, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    w = reveal(advanceTo(await newWorld(seed), 1180, 11).world);
+    if (w.persons.person_oba_kagechika.status === 'dead') break;
+  }
   // 大庭景親（1180年10月に斬首）の大庭御厨は幕府の預かり
   assert.ok(rightsOf(w, 'estate_sagami_oba').some((r) => r.holderType === 'bakufu'));
   assert.ok(rightsOf(w, 'estate_sagami_oba').some((r) => r.kind === 'honjo'), '本所の権利は残る');

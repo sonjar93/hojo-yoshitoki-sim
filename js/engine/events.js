@@ -26,6 +26,44 @@ import {
 
 let DEFS = [];
 let BY_ID = {};
+let ERAS = [];
+
+/** 史実の時代区分（eras.json） */
+export function setEraDefs(list) {
+  ERAS = list ?? [];
+}
+export function eraDefs() {
+  return ERAS;
+}
+/** いまの時代 */
+export function currentEra(w, date = w.calendar) {
+  return ERAS.filter((e) => compareMonth(e.from, date) <= 0).at(-1) ?? null;
+}
+
+/**
+ * 時代の変わり目：その時代の名前と、新たに名の見える人々を知らせる。
+ * 登場そのものは人物データの appearance（era つき）で月次処理の手順2が行う
+ */
+export function processEras(w, date, notify) {
+  const st = es(w);
+  for (const e of ERAS) {
+    const key = `era:${e.id}`;
+    if (st.fired[key] || compareMonth(e.from, date) > 0) continue;
+    st.fired[key] = true;
+    const newcomers = Object.values(w.persons).filter((p) => p.status === 'alive' && p.appearance?.era === e.id);
+    const list = newcomers.map((p) => `${displayName(p)}（${w.houses[p.houseId]?.name ?? ''}）`).join('、');
+    notify(`【時代】${e.name}：${e.text}${newcomers.length ? `　新たに名の見える人々：${list}。` : ''}（史実の時代区分）`, newcomers.map((p) => p.id));
+    for (const p of newcomers) if (p.appearance?.text) notify(p.appearance.text, [p.id]);
+    for (const p of newcomers) p.eraAnnounced = true;
+  }
+  // 時代の変わり目より後の月に名の見える人々（例：島津忠久は1185年8月）
+  for (const p of Object.values(w.persons)) {
+    if (p.status !== 'alive' || !p.appearance?.era || p.eraAnnounced) continue;
+    if (!st.fired[`era:${p.appearance.era}`]) continue;
+    p.eraAnnounced = true;
+    notify(p.appearance.text ?? `${displayName(p)}の名が見えるようになりました。`, [p.id]);
+  }
+}
 
 export function setEventDefs(list) {
   DEFS = list ?? [];
