@@ -9,6 +9,8 @@ import { instantiateOffices } from './politics.js';
 import { instantiateLand } from './economy.js';
 import { seedKnowledge } from './intel.js';
 import { compareMonth } from './calendar.js';
+import { initCourt, courtData, applyRankEvent } from './court.js';
+import { markLegacyEvents } from './events.js';
 
 const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
 const RULE_DEFAULTS = { startingWealth: 20, monthlyAllowance: 4, monthlyAllowanceHead: 10 };
@@ -194,6 +196,51 @@ function migrate6to7(w, ctx = {}) {
   return w;
 }
 
+/** schema 7 → 8：朝廷・院政・官位・史実イベント（Phase 8） */
+function migrate7to8(w, ctx = {}) {
+  const sc = ctx.scenario;
+  const date = w.calendar;
+  w.eventState ??= { fired: {} };
+  w.eventState.events ??= {};
+  w.eventState.flags ??= {};
+  w.kamakuraLordId ??= null;
+  w.rules.influenceCap = 7;
+  if (sc) {
+    // 新しく登録した人物（安徳天皇・九条兼実など）と家・役職を補う
+    for (const src of sc.persons) {
+      if (!w.persons[src.id]) w.persons[src.id] = instantiatePerson(src, date, w.rules, w);
+      const p = w.persons[src.id];
+      // 事件による死をイベントに委ねる（未来の死のみ）
+      if (src.historicalDeath?.eventId && p.historicalDeath && !p.historicalDeath.eventId) p.historicalDeath.eventId = src.historicalDeath.eventId;
+      if (src.courtRank && !p.courtRank) p.courtRank = src.courtRank;
+    }
+    for (const h of sc.houses) {
+      if (!w.houses[h.id]) w.houses[h.id] = deepClone(h);
+      else if (h.successionBaseline) w.houses[h.id].successionBaseline = deepClone(h.successionBaseline);
+    }
+    for (const o of sc.offices ?? []) {
+      if (!w.offices[o.id]) w.offices[o.id] = { ...deepClone(o), active: false, holderId: null, history: [] };
+      else if (o.abolished) w.offices[o.id].abolished = deepClone(o.abolished);
+    }
+    w.meta.scenarioVersion = sc.meta.version;
+  }
+  // 既に過ぎた史実イベントは、史実どおり起きたものとして記録する（旗だけ立て、結果は再現しない）
+  markLegacyEvents(w, date);
+  // 平家が史実どおり滅んでいれば家を滅亡扱いに
+  if (w.eventState.flags.heike_fallen && w.houses.house_taira_main) w.houses.house_taira_main.fallen ??= { year: 1185, month: 3, eventId: 'dannoura' };
+  if (!w.court) {
+    initCourt(w, date);
+    // 過ぎた叙位任官のうち、存命の人物に関わるものを反映する
+    w.court.fired ??= {};
+    courtData().rankEvents.forEach((e, i) => {
+      if (compareMonth(e.date, date) > 0) return;
+      w.court.fired[e.id ?? `rank_${i}`] = true;
+      applyRankEvent(w, e, e.date);
+    });
+  }
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
@@ -201,6 +248,7 @@ export const MIGRATIONS = {
   4: migrate4to5,
   5: migrate5to6,
   6: migrate6to7,
+  7: migrate7to8,
 };
 
 export class MigrationError extends Error {}
@@ -231,6 +279,8 @@ export function migrateWorld(world, opts = {}) {
 export function normalizeWorld(w) {
   w.eventState ??= { fired: {} };
   w.eventState.fired ??= {};
+  w.eventState.events ??= {};
+  w.eventState.flags ??= {};
   w.notifications ??= [];
   w.logSeq ??= w.log?.length ?? 0;
   w.sources ??= [];

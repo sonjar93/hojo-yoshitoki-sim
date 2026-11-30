@@ -79,12 +79,22 @@ test('⑪ 史実の死亡は一度だけ処理され、既に死亡した人物�
   assert.equal(world.houses.house_miura_main.headId, 'person_miura_yoshizumi');
 });
 
-test('⑪ 史実から分岐した人物は史実の死亡予定を使わない', async () => {
+test('⑪ 歴史上の人物の死亡・失脚に応じてイベントが分岐する', async () => {
+  // 衣笠城を攻める畠山重忠が先に亡くなっていれば、衣笠城合戦は起きず、三浦義明は討死しない
   const w = await newWorld();
-  w.persons.person_miura_yoshiaki.historyDiverged = true;
+  w.persons.person_hatakeyama_shigetada.status = 'dead';
+  w.persons.person_hatakeyama_shigetada.death = { year: 1180, month: 4, kind: 'natural', historical: false };
   w.persons.person_miura_yoshiaki.stats.health = 100;
   const { world } = advanceTo(w, 1180, 9);
-  // 確率モデルに切り替わるので、史実の死（衣笠城合戦での討死）は起こらない
   const p = world.persons.person_miura_yoshiaki;
+  assert.equal(world.eventState.events.kinugasa.outcome, 'alt:no_hatakeyama');
   assert.ok(p.status === 'alive' || (p.death.kind === 'natural' && !p.death.historical));
+  assert.equal(p.historyDiverged, true); // 以後は自然寿命の確率モデルで判定
+  // 失脚（幽閉）している人物を前提とする史実イベントも起きない：頼朝が幽閉されていれば挙兵しない
+  const w2 = await newWorld();
+  w2.persons.person_minamoto_yoritomo.confined = { since: { year: 1180, month: 4 }, until: 99999, by: 'test' };
+  const { world: w3 } = advanceTo(w2, 1180, 9);
+  assert.equal(w3.eventState.events.yamaki_raid.outcome, 'alt:no_yoritomo');
+  assert.equal(w3.persons.person_yamaki_kanetaka.status, 'alive');
+  assert.equal(w3.persons.person_hojo_munetoki.status, 'alive');
 });

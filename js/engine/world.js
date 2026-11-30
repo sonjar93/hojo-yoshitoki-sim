@@ -1,5 +1,6 @@
 // シナリオデータから初期ワールドを作る。
 
+import { initCourt } from './court.js';
 import { GAME_VERSION, SCHEMA_VERSION } from './constants.js';
 import { compareMonth, monthKey } from './calendar.js';
 import { createRandomState, seedFrom } from './rng.js';
@@ -153,7 +154,8 @@ export function createWorld(scenario, opts = {}) {
     log: [],
     logSeq: 0,
     notifications: [],
-    eventState: { fired: {} },
+    eventState: { fired: {}, events: {}, flags: {} },
+    kamakuraLordId: null,
     gameOver: null,
   };
 
@@ -168,6 +170,7 @@ export function createWorld(scenario, opts = {}) {
   world.mapEdges = deepClone(scenario.map?.edges ?? []);
   world.mapImage = deepClone(scenario.map?.image ?? null);
   world.units = [];
+  initCourt(world, start);
   world.info = [];
   world.devReveal = false;
   seedKnowledge(world, start);

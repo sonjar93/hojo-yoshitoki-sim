@@ -37,6 +37,7 @@ import {
 import { formAlliance, allianceBetween } from './factions.js';
 import { bakufuPool, contestableEstates, grantJitou, inspectableEstates, resolveLawsuit } from './economy.js';
 import { mobilize, personalTroops, houseTroops, playerStance } from './military.js';
+import { COURT_TARGETS, courtEnvoy, courtGift, courtPressure, requestTitle, requestableTitles, titleDef } from './court.js';
 import { learnFromMeeting, runSpyMission, gatherRumors, detectMeetings, spreadFalseRumor, pickRetainer, retainersWithRole, ROLE_LABELS } from './intel.js';
 
 /** 個人の被官の上限：基本3人、影響力の段階と屋敷で増える */
@@ -174,9 +175,25 @@ export const ACTIONS = {
     id: 'guard', category: 'politics', name: '身辺を固める', cost: 10,
     description: '半年のあいだ警護を厚くし、暗殺の危険を減らす（10貫）。',
   },
+  court_title: {
+    id: 'court_title', category: 'court', name: '官位を望む', target: 'courtTitle', cost: 20,
+    description: '鎌倉殿の推挙を得て、朝廷に官位・官職を願い出る（献金20貫）。国司に任じられても、その国の所領を支配するわけではない。',
+  },
+  court_gift: {
+    id: 'court_gift', category: 'court', name: '朝廷へ献上する', target: 'courtActor', cost: 30,
+    description: '院・天皇・摂関家・院近臣のいずれかに献上する（30貫）。朝廷との関係が深まる。続けて贈ると効果が薄れる。',
+  },
+  court_envoy: {
+    id: 'court_envoy', category: 'court', name: '京へ使者を送る', cost: 10,
+    description: '京へ使者を送り、院や公卿の動き・朝廷の空気を探らせる（10貫）。朝廷との関係の見立てが新しくなる。',
+  },
+  court_pressure: {
+    id: 'court_pressure', category: 'court', name: '朝廷に圧力をかける',
+    description: '朝廷の人事に強く口を挟む。人事への介入が強まり朝廷の自立性は下がるが、院と反幕府派の反発を招く。',
+  },
   exile: { id: 'exile', category: 'command', name: '追放', target: 'command', description: '相手を鎌倉から追放する。' },
   confine: { id: 'confine', category: 'command', name: '幽閉', target: 'command', description: '相手を1年間幽閉する。' },
-  tsuitou: { id: 'tsuitou', category: 'command', name: '追討', target: 'command', description: '兵を差し向けて討つ（合戦の詳細は Phase 7）。' },
+  tsuitou: { id: 'tsuitou', category: 'command', name: '追討', target: 'command', description: '兵を差し向けて討つ。軍勢は地図上を動き、合戦で決着する。' },
   assassinate: { id: 'assassinate', category: 'command', name: '暗殺', target: 'command', description: '被官に命じてひそかに討たせる。発覚すれば激しい反発を招く。' },
   accept_terms: {
     id: 'accept_terms', category: 'marriage', name: '縁談の条件をのむ', target: 'negotiation',
@@ -190,6 +207,7 @@ export function canAct(world) {
   const p = world.persons[world.player.personId];
   if (!p || p.status !== 'alive') return { ok: false, reason: '操作人物が活動できません。' };
   if (!p.adult) return { ok: false, reason: '幼少のため行動できません。' };
+  if (p.confined || p.exiled) return { ok: false, reason: '幽閉・謹慎・配流の身のため行動できません。' };
   if (world.gameOver) return { ok: false, reason: 'ゲームは終了しています。' };
   return { ok: true };
 }
@@ -285,6 +303,23 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
     if (!t || t.status !== 'alive' || !t.adult || isRestrained(t)) return '推挙できない人物です。';
     if (influence(w, pid).level < 2) return '推挙するには影響力の第2段階（北条家有力者）以上が必要です。';
   }
+  if (def.category === 'court') {
+    const kd = kamakuraDono(w);
+    if (!kd || stanceOf(w, pid) !== 'genji') return '鎌倉殿のもとに仕えていなければ朝廷と関われません。';
+    const lv = influence(w, pid).level;
+    if (r.actionId === 'court_title') {
+      if (lv < 2) return '官位を望むには影響力の第2段階（北条家有力者）以上が必要です。';
+      if (!requestableTitles(w).some((t) => t.id === r.titleId)) return '望める官職を選んでください。';
+      const last = w.player.lastTitleRequest;
+      if (last != null && toIndex(date) - last < 6) return '官位を願い出てから半年は間を置く必要があります。';
+    }
+    if (r.actionId === 'court_gift') {
+      if (lv < 3) return '朝廷への献上には影響力の第3段階（幕府有力御家人）以上が必要です。';
+      if (!COURT_TARGETS[r.target]) return '献上する相手を選んでください。';
+    }
+    if (r.actionId === 'court_envoy' && lv < 2 && !retainersWithRole(w, 'envoy').length) return '影響力の第2段階以上か、役目「使者」の被官が必要です。';
+    if (r.actionId === 'court_pressure' && lv < 5) return '朝廷に圧力をかけるには影響力の第5段階（執権等の中枢役職）以上が必要です。';
+  }
   if (r.actionId === 'oath' && allianceBetween(w, pid, r.targetId)) return '既に誓約・同盟を結んでいます。';
   if (r.actionId === 'reconcile' && getRelation(w, r.targetId, pid).grudge <= 0 && getRelation(w, r.targetId, pid).wariness <= 30) return '相手は義時を恨んでいません。';
   if (r.actionId === 'mobilize') {
@@ -346,6 +381,8 @@ export function describeReserved(w, entry) {
     const inter = r.intermediaryId ? `・仲介 ${displayName(w.persons[r.intermediaryId])}` : '';
     return `${def.name}：${fullDisplayName(t)}${inter}${r.gift ? `・贈答${r.gift}貫` : ''}`;
   }
+  if (r.actionId === 'court_title') return `${def.name}：${titleDef(r.titleId)?.name ?? ''}`;
+  if (r.actionId === 'court_gift') return `${def.name}：${COURT_TARGETS[r.target]?.label ?? ''}`;
   if (r.actionId === 'mobilize') return `${def.name}：${r.source === 'personal' ? '義時直属' : r.source === 'house' ? '北条家' : w.houses[r.houseId]?.name ?? ''}`;
   if (def.target === 'estate') return `${def.name}：${w.estates?.[r.targetId]?.name ?? ''}`;
   if (r.actionId === 'recommend') return `${def.name}：${fullDisplayName(t)}を${w.offices?.[r.officeId]?.name ?? ''}に`;
@@ -563,6 +600,21 @@ export function executeAction(w, entry, date) {
     case 'spread_rumor':
       w.player.wealth -= cost;
       return spreadFalseRumor(w, r.targetId, date, appointer(w));
+    case 'court_title': {
+      w.player.wealth -= cost;
+      w.player.lastTitleRequest = toIndex(date);
+      return requestTitle(w, r.titleId, date).map((x) => ({ ...x, type: 'court' }));
+    }
+    case 'court_gift': {
+      w.player.wealth -= cost;
+      return courtGift(w, r.target, date, cost).map((x) => ({ ...x, type: 'court' }));
+    }
+    case 'court_envoy': {
+      w.player.wealth -= cost;
+      return courtEnvoy(w, date).map((x) => ({ ...x, type: 'court' }));
+    }
+    case 'court_pressure':
+      return courtPressure(w, date).map((x) => ({ ...x, type: 'court' }));
     case 'guard': {
       w.player.wealth -= cost;
       w.player.guardUntil = toIndex(date) + 6;

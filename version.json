@@ -1,11 +1,13 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
     "js/engine/compress.js",
     "js/engine/constants.js",
+    "js/engine/court.js",
     "js/engine/economy.js",
+    "js/engine/events.js",
     "js/engine/factions.js",
     "js/engine/houses.js",
     "js/engine/intel.js",
@@ -23,6 +25,7 @@
     "js/engine/validate.js",
     "js/engine/world.js",
     "js/main.js",
+    "js/ui/court.js",
     "js/ui/map.js"
   ]
 }

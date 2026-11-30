@@ -1,8 +1,11 @@
 // シナリオの読み込み。ブラウザでは fetch、テストでは fs を使う読み込み関数を渡す。
 
+import { setCourtData } from './court.js';
+import { setEventDefs } from './events.js';
+
 export async function loadScenario(baseUrl, readJson) {
   const meta = await readJson(`${baseUrl}/scenario.json`);
-  const [persons, houses, regions, sources, marriages, allegiances, offices, estates, landEvents, map] = await Promise.all([
+  const [persons, houses, regions, sources, marriages, allegiances, offices, estates, landEvents, map, court, events] = await Promise.all([
     readJson(`${baseUrl}/persons.json`),
     readJson(`${baseUrl}/houses.json`),
     readJson(`${baseUrl}/regions.json`),
@@ -13,8 +16,13 @@ export async function loadScenario(baseUrl, readJson) {
     readJson(`${baseUrl}/estates.json`),
     readJson(`${baseUrl}/land_events.json`),
     readJson(`${baseUrl}/map.json`),
+    readJson(`${baseUrl}/court.json`),
+    readJson(`${baseUrl}/events.json`),
   ]);
-  return { meta, persons, houses, regions: mergeMapRegions(regions, map), sources, marriages, allegiances, offices, estates, landEvents, map };
+  // 朝廷と史実イベントの定義は静的データ。セーブには含めず、読み込み時に登録する
+  setCourtData(court);
+  setEventDefs(events.events ?? []);
+  return { meta, persons, houses, regions: mergeMapRegions(regions, map), sources, marriages, allegiances, offices, estates, landEvents, map, court, events: events.events ?? [] };
 }
 
 /** 地図の地点（旧国・拠点）を地域データに統合する。既存の地域には座標と地形を加える */

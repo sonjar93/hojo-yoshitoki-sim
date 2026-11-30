@@ -24,6 +24,7 @@ import { deepClone } from './world.js';
 import { confiscateHolder, holdingsOf, annualIncomeOf } from './economy.js';
 import { infoLevelAbout, known } from './intel.js';
 import { launchCampaign } from './military.js';
+import { courtAllowsSupremacy, courtInfluenceBonus } from './court.js';
 
 export const LEVELS = [
   { level: 1, label: '一御家人', scope: '個人交渉、家臣獲得、私的な贈答' },
@@ -32,13 +33,15 @@ export const LEVELS = [
   { level: 4, label: '幕府中枢', scope: '人事・追討・所領処分への強い介入' },
   { level: 5, label: '執権等の中枢役職', scope: '幕府政務・御家人統制の主導' },
   { level: 6, label: '幕府実権者', scope: '将軍・御家人に対する広範な政治的影響' },
-  { level: 7, label: '日本の最高権力者', scope: '朝廷を含む政治体制の実質的主導（Phase 8）' },
+  { level: 7, label: '日本の最高権力者', scope: '朝廷を含む政治体制の実質的主導' },
 ];
 
 // ---------- 鎌倉殿・役職 ----------
 
-/** 鎌倉殿（頼朝流源氏の当主） */
+/** 鎌倉殿（頼朝流源氏の当主。源氏が絶えた後は迎えられた鎌倉殿） */
 export function kamakuraDono(w) {
+  const lord = w.kamakuraLordId;
+  if (lord && w.persons[lord]?.status === 'alive') return lord;
   const id = w.houses.house_minamoto_kawachi?.headId;
   return id && w.persons[id]?.status === 'alive' ? id : null;
 }
@@ -81,7 +84,7 @@ export function powersOf(w, personId) {
   return s;
 }
 
-function setHolder(w, office, personId, date, reason) {
+export function setHolder(w, office, personId, date, reason) {
   const prev = office.holderId;
   if (prev) {
     const h = office.history.find((x) => x.personId === prev && !x.to);
@@ -94,12 +97,12 @@ function setHolder(w, office, personId, date, reason) {
 /** 役職の設置・廃止（史実の設置年月） */
 export function establishOffices(w, date, notify, opts = {}) {
   for (const o of Object.values(w.offices ?? {})) {
-    if (!o.active && !o.closed && compareMonth(o.established, date) <= 0) {
+    if (!o.active && !o.closed && o.established && compareMonth(o.established, date) <= 0) {
       o.active = true;
       const instExists = Object.values(w.offices).some((x) => x !== o && x.active && x.institution === o.institution);
       if (!opts.quiet) notify(instExists ? `${formatDate(date)}、${o.name}の職が設けられました（史実準拠）。` : `${formatDate(date)}、${o.institution}が置かれ、${o.name}の職が設けられました（史実準拠）。`, []);
     }
-    if (o.active && o.abolished && compareMonth(o.abolished, date) <= 0) {
+    if (o.active && o.abolished && compareMonth(o.abolished, date) <= 0 && (!o.abolished.byEvent || w.eventState?.flags?.jokyu_bakufu_win)) {
       const succ = w.offices[o.abolished.successor];
       const holder = o.holderId;
       setHolder(w, o, null, date, 'abolished');
@@ -208,6 +211,8 @@ export function influence(w, personId = w.player.personId) {
   const ap = appointer(w);
   if (ap && ap !== personId) add(Math.min(10, meritCount(w, ap, personId)), '奉公・功績');
   add((p.stats.politics ?? 30) * 0.05, '政治の才');
+  add(courtInfluenceBonus(w, personId), '官位・官職');
+  if (personId === w.player.personId && w.eventState?.flags?.player_council) add(6, '十三人の合議');
   out.score = Math.max(0, Math.min(120, out.score));
 
   // 段階（役職などの条件つき）
@@ -220,11 +225,10 @@ export function influence(w, personId = w.player.personId) {
   if (out.score >= 65 && level >= 4 && offs.some((o) => ['office_shikken', 'office_mandokoro_betto'].includes(o.id))) level = 5;
   const kdMinorOrAbsent = !kd || !w.persons[kd].adult || (kd && willingness(w, kd, personId) >= 70);
   if (out.score >= 80 && level >= 5 && offs.some((o) => o.id === 'office_shikken') && kdMinorOrAbsent) level = 6;
-  const cap = w.rules?.influenceCap ?? 6;
-  if (level > cap) {
-    level = cap;
-    out.capNote = '第7段階は朝廷・院政の実装（Phase 8）で解放されます。';
-  }
+  if (level >= 6 && courtAllowsSupremacy(w)) level = 7;
+  else if (level >= 6) out.capNote = '第7段階には、朝廷が幕府の優位を受け入れていること（朝廷従属度が高く、反幕府派の結束が弱いこと）が必要です。';
+  const cap = w.rules?.influenceCap ?? 7;
+  if (level > cap) level = cap;
   out.level = level;
   out.label = LEVELS[level - 1].label;
   out.scope = LEVELS[level - 1].scope;
@@ -334,6 +338,7 @@ export function judgeCommand(w, actionId, targetId, actorId = w.player.personId)
   const f = (key, label, ok, text) => factors.push({ key, label, ok, text });
   if (!t || t.status !== 'alive') return { mode: 'impossible', factors, reason: '相手は存命ではありません。' };
   if (targetId === actorId) return { mode: 'impossible', factors, reason: '自分自身は対象にできません。' };
+  if (t.houseId === 'house_imperial') return { mode: 'impossible', factors, reason: '天皇・院・皇族を処分することはできません（朝廷の権威を残すことが前提です）。' };
 
   const powers = powersOf(w, actorId);
   const hasAuth = def.powers.some((p) => powers.has(p));

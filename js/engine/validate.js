@@ -78,6 +78,15 @@ export function validateWorld(w) {
   for (const r of w.player?.reservedActions ?? []) {
     if (typeof r !== 'object' || !r.actionId) errors.push('予定行動の形式が不正です');
   }
+  // 朝廷・史実イベント（Phase 8）
+  if (w.meta?.schemaVersion >= 8) {
+    if (!w.court?.metrics) errors.push('朝廷の状態がありません');
+    for (const [k, v] of Object.entries(w.court?.metrics ?? {})) if (!(v >= 0 && v <= 100)) errors.push(`朝廷の項目 ${k} が範囲外: ${v}`);
+    if (w.kamakuraLordId && !w.persons[w.kamakuraLordId]) errors.push('鎌倉殿が存在しない人物を参照');
+    for (const [id, st] of Object.entries(w.eventState?.events ?? {})) {
+      if (!['announced', 'resolved'].includes(st.status)) errors.push(`イベント ${id} の状態が不正: ${st.status}`);
+    }
+  }
   const pl = w.player && w.persons[w.player.personId];
   if (!pl) errors.push('操作人物が存在しません');
 

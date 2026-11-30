@@ -135,6 +135,8 @@ test('家督相続は指名・成人・家中の支持で判定される', async
   const w = await newWorld();
   // 時政が義時ではなく時房を指名していた場合（1215年時点で時房は成人）
   w.houses.house_hojo_main.heirId = 'person_hojo_tokifusa';
+  // 牧氏の変（1205年）で家督が動かない歴史として確かめる
+  w.eventState.events.maki_incident = { status: 'resolved', outcome: 'test', resolvedAt: { year: 1180, month: 4 } };
   const { world } = advanceTo(w, 1215, 2);
   assert.equal(world.houses.house_hojo_main.headId, 'person_hojo_tokifusa');
   // 指名がなければ史実の順（義時）

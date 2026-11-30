@@ -33,11 +33,11 @@ def km(a, b):
 
 
 # 旧国：id, 名, 道, 経度, 緯度, 地形, 雪国か, 初期の勢力の時系列
-WEST_HEIKE = [{"from": {"year": 1180, "month": 1}, "stance": "heike"}, {"from": {"year": 1185, "month": 4}, "stance": "court"}]
+WEST_HEIKE = [{"from": {"year": 1180, "month": 1}, "stance": "heike"}, {"from": {"year": 1185, "month": 4}, "stance": "court", "flag": "heike_fallen"}]
 COURT = [{"from": {"year": 1180, "month": 1}, "stance": "court"}]
 NEUTRAL = [{"from": {"year": 1180, "month": 1}, "stance": "neutral"}]
-OSHU = [{"from": {"year": 1180, "month": 1}, "stance": "neutral"}, {"from": {"year": 1189, "month": 10}, "stance": "genji"}]
-BANDO_HEIKE = [{"from": {"year": 1180, "month": 1}, "stance": "heike"}, {"from": {"year": 1180, "month": 10}, "stance": "genji"}]
+OSHU = [{"from": {"year": 1180, "month": 1}, "stance": "neutral"}, {"from": {"year": 1189, "month": 10}, "stance": "genji", "flag": "oshu_conquered"}]
+BANDO_HEIKE = [{"from": {"year": 1180, "month": 1}, "stance": "heike"}, {"from": {"year": 1180, "month": 10}, "stance": "genji", "notFlag": "no_kyohei"}]
 
 PROVINCES = [
     # 畿内

@@ -17,6 +17,8 @@ import { DEATH_KIND_LABELS } from './constants.js';
 import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
 import { resolveSuccession } from './houses.js';
+import { eventOwnsDeath, processEvents } from './events.js';
+import { kokushiIncome, stepCourt } from './court.js';
 
 export class MonthProcessError extends Error {
   constructor(code, message) {
@@ -33,7 +35,7 @@ export const STEPS = [
   { id: 'npc', name: 'NPCの意思決定・派閥・離反' },
   { id: 'playerActions', name: 'プレイヤー行動の実行' },
   { id: 'military', name: '軍勢の移動・補給・戦闘・一時占拠' },
-  { id: 'events', name: '史実の婚姻・陣営・人物の移動' },
+  { id: 'events', name: '史実イベント・朝廷・婚姻・陣営・人物の移動' },
   { id: 'commit', name: 'ログ確定・月次処理確定' },
 ];
 
@@ -71,6 +73,11 @@ export function advanceMonth(world, opts = {}) {
       const n = (text, ids) => notice(w, ctx, 'land', text, ids ?? []);
       const items = runEconomy(w, ctx.date, n, { apId: ap });
       payUpkeep(w, ctx.date, (text, ids) => notice(w, ctx, 'house', text, ids), (label, amount) => items.push({ label, amount }));
+      const kokushi = w.persons[w.player.personId]?.status === 'alive' ? kokushiIncome(w, w.player.personId) : 0;
+      if (kokushi > 0) {
+        w.player.wealth = (w.player.wealth ?? 0) + kokushi;
+        items.push({ label: '国司の得分', amount: kokushi });
+      }
       annualRewards(w, ctx.date, n, ap);
       w.player.ledger = [...(w.player.ledger ?? []), { date: { ...ctx.date }, items }].slice(-12);
     },
@@ -143,9 +150,7 @@ export function killPerson(w, ctx, p, death) {
   const clean = Object.fromEntries(Object.entries(death).filter(([, v]) => v !== undefined && v !== null));
   p.death = { year: ctx.date.year, month: ctx.date.month, ...clean };
   const kindLabel = DEATH_KIND_LABELS[death.kind] ?? '';
-  const note = death.historical && death.kind !== 'natural' && death.eventDependent
-    ? '（史実準拠。事件の分岐はイベント実装後に有効）'
-    : '';
+  const note = death.historical && death.kind !== 'natural' && death.eventDependent && !death.eventId ? '（史実準拠）' : '';
   const age = ageAt(p, ctx.date);
   const ageText = age ? `享年${age.value}${age.estimated ? '（推定）' : ''}` : '享年不詳';
   notice(
@@ -259,6 +264,7 @@ function stepLifecycle(w, ctx) {
     if (p.status !== 'alive') continue;
     const hd = p.historicalDeath;
     if (hd && !p.historyDiverged) {
+      if (eventOwnsDeath(w, p)) continue; // 事件による死は、その事件のイベントが決める（仕様書13章）
       if (compareMonth(hd, date) <= 0) {
         killPerson(w, ctx, p, {
           kind: hd.kind,
@@ -324,7 +330,7 @@ function stepEvents(w, ctx) {
       const id = `stance:${h.id}:${c.year}-${c.month}`;
       if (w.eventState.fired[id] || compareMonth(c, ctx.date) > 0) continue;
       w.eventState.fired[id] = true;
-      if (!h.headId || w.persons[h.headId]?.status !== 'alive') continue;
+      if (!h.headId || w.persons[h.headId]?.status !== 'alive' || h.stanceLocked || h.fallen) continue;
       h.stance = c.stance;
       notice(w, ctx, 'move', c.text, [h.headId], { certainty: c.certainty });
     }
@@ -345,6 +351,14 @@ function stepEvents(w, ctx) {
       }
     }
   }
+
+  // 史実イベント（発生条件・選択・代替結果つき）
+  processEvents(w, ctx.date, {
+    notify: (text, ids, certainty, type, extra) => notice(w, ctx, type ?? 'event', text, (ids ?? []).filter(Boolean), { ...(certainty ? { certainty } : {}), ...(extra ?? {}) }),
+    kill: (p, death) => killPerson(w, ctx, p, death),
+  });
+  // 朝廷：天皇・院・摂関の交代、叙位任官、朝廷との関係の自然な変化
+  stepCourt(w, ctx.date, (text, ids, certainty) => notice(w, ctx, 'court', text, ids ?? [], certainty ? { certainty } : {}));
 
   // 役職の設置・廃止と、空席の補充（人事）。移動・登場の後に行う
   establishOffices(w, ctx.date, pn);

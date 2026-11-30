@@ -172,5 +172,49 @@
     ],
     "holderCertainty": "A",
     "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。下総国の歴代守護は史料で確認。"
+  },
+  {
+    "id": "office_kyoto_shugo",
+    "name": "京都守護",
+    "institution": "京都守護",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "abolished": {
+      "year": 1221,
+      "month": 6,
+      "successor": "office_rokuhara",
+      "byEvent": "jokyu_battle"
+    },
+    "historicalHolders": [
+      "person_hojo_tokimasa"
+    ],
+    "weight": 15,
+    "stat": "negotiation",
+    "powers": [
+      "court_liaison"
+    ],
+    "note": "京の治安と朝廷との交渉にあたる。初代は北条時政（1185年11月・A）。承久の乱後は六波羅探題に改められる（A）。"
+  },
+  {
+    "id": "office_rokuhara",
+    "name": "六波羅探題",
+    "institution": "六波羅探題",
+    "established": null,
+    "byEvent": "jokyu_battle",
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_hojo_yasutoki",
+      "person_hojo_tokifusa"
+    ],
+    "weight": 30,
+    "stat": "politics",
+    "powers": [
+      "court_liaison",
+      "court_watch"
+    ],
+    "note": "承久の乱の後、京に置かれて朝廷を監視し西国の御家人を統べた。初代は北条泰時・時房（1221年・A）。この歴史では乱に幕府が勝った場合にのみ置かれる。"
   }
 ]

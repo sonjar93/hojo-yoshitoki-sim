@@ -300,3 +300,16 @@ ul.tree li { margin: .25rem 0; font-size: .92rem; }
 .notices li.war { border-left-color: var(--shu-dark); }
 .tag.war { background: var(--shu); color: #fff6ea; }
 @media (max-width: 1000px) { .map-wrap { grid-template-columns: 1fr; } .map-viewport { height: 62vh; } .map-side { max-height: none; } }
+
+/* ---------- Phase 8：朝廷・史実イベント ---------- */
+.tag.event { background: #3d2b1f; color: #f3e6cc; }
+.tag.decision { background: var(--shu); color: #fff6ea; }
+.tag.court { background: #e9dcb8; color: #6b4e12; }
+.card.decision { border-left: 4px solid var(--shu); }
+.decision-item + .decision-item { border-top: 1px dashed rgba(0,0,0,.15); margin-top: .8rem; padding-top: .8rem; }
+.decision-item p { margin: .3rem 0 .5rem; }
+.action.chosen { outline: 2px solid var(--shu); background: #fff4e8; }
+.action .tag { margin-left: .4rem; font-size: .7rem; }
+.bar.inv .fill { background: #8a5a44; }
+td.diverged { color: var(--shu); font-weight: 600; }
+.court-bars .bar { grid-template-columns: 10em 1fr 2.2em; }

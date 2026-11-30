@@ -72,11 +72,17 @@ export function nodeStance(w, id, date = w.calendar) {
   }
   const n = node(w, id);
   if (!n) return 'neutral';
-  const h = Object.values(w.houses).find((x) => x.baseRegionId === id && x.headId && w.persons[x.headId]?.status === 'alive');
+  const h = Object.values(w.houses).find((x) => x.baseRegionId === id && !x.fallen && x.headId && w.persons[x.headId]?.status === 'alive');
   if (h) return h.stance;
   if (n.stanceTimeline) {
     let s = 'neutral';
-    for (const t of n.stanceTimeline) if (toIndex(t.from) <= toIndex(date)) s = t.stance;
+    const flags = w.eventState?.flags ?? {};
+    for (const t of n.stanceTimeline) {
+      if (toIndex(t.from) > toIndex(date)) continue;
+      if (t.flag && !flags[t.flag]) continue; // 史実の展開がこの歴史で起きた場合のみ
+      if (t.notFlag && flags[t.notFlag]) continue;
+      s = t.stance;
+    }
     return s;
   }
   return n.parent ? nodeStance(w, n.parent, date) : 'neutral';
@@ -307,7 +313,7 @@ export function ensureGarrisons(w, date) {
     const head = w.persons[h.headId];
     const g = (w.units ?? []).find((u) => u.garrison && u.houseId === h.id && u.status === 'active');
     const hostile = isHostileStance(ps, h.stance);
-    if (!hostile || !head || head.status !== 'alive' || !h.baseRegionId || !node(w, h.baseRegionId)) {
+    if (!hostile || h.fallen || !head || head.status !== 'alive' || !h.baseRegionId || !node(w, h.baseRegionId)) {
       if (g && !g.defends) g.status = 'disbanded';
       continue;
     }

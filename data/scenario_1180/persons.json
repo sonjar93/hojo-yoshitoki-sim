@@ -251,7 +251,8 @@
       "day": 24,
       "kind": "battle",
       "cause": "石橋山の戦いの後、討死",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "ishibashiyama"
     },
     "fatherId": "person_hojo_tokimasa",
     "motherId": null,
@@ -590,7 +591,8 @@
       "day": 18,
       "kind": "assassination",
       "cause": "伊豆修禅寺で殺害",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "yoriie_end"
     },
     "fatherId": "person_minamoto_yoritomo",
     "motherId": "person_hojo_masako",
@@ -652,7 +654,8 @@
       "day": 27,
       "kind": "assassination",
       "cause": "鶴岡八幡宮で公暁に殺害",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "sanetomo_assassination"
     },
     "fatherId": "person_minamoto_yoritomo",
     "motherId": "person_hojo_masako",
@@ -713,7 +716,8 @@
       "day": 27,
       "kind": "execution",
       "cause": "実朝殺害の直後に討たれる",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "sanetomo_assassination"
     },
     "fatherId": "person_minamoto_yoriie",
     "motherId": null,
@@ -777,7 +781,8 @@
       "kind": "suicide",
       "cause": "陸奥国衣川で自害",
       "certainty": "A",
-      "note": "文治5年閏4月30日。ゲーム内では4月として処理"
+      "note": "文治5年閏4月30日。ゲーム内では4月として処理",
+      "eventId": "yoshitsune_end"
     },
     "fatherId": "person_minamoto_yoshitomo",
     "motherId": null,
@@ -849,7 +854,8 @@
       "day": 27,
       "kind": "battle",
       "cause": "衣笠城合戦で討死",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "kinugasa"
     },
     "fatherId": null,
     "motherId": null,
@@ -1042,7 +1048,8 @@
       "day": 3,
       "kind": "battle",
       "cause": "和田合戦で討死",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "wada_battle"
     },
     "fatherId": null,
     "motherId": null,
@@ -1108,7 +1115,8 @@
       "day": 20,
       "kind": "battle",
       "cause": "駿河国で討たれる（梶原景時の変）",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "kagetoki_end"
     },
     "fatherId": null,
     "motherId": null,
@@ -1171,7 +1179,8 @@
       "day": 2,
       "kind": "assassination",
       "cause": "北条時政邸で謀殺（比企能員の変）",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "hiki_incident"
     },
     "fatherId": null,
     "motherId": null,
@@ -1324,7 +1333,8 @@
       "day": 22,
       "kind": "battle",
       "cause": "二俣川の戦いで討死（畠山重忠の乱）",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "hatakeyama_revolt"
     },
     "fatherId": null,
     "motherId": null,
@@ -1447,7 +1457,8 @@
       "kind": "execution",
       "cause": "頼朝の命により誅殺",
       "certainty": "A",
-      "note": "寿永2年12月。日付は諸説"
+      "note": "寿永2年12月。日付は諸説",
+      "eventId": "hirotsune_purge"
     },
     "fatherId": null,
     "motherId": null,
@@ -1575,7 +1586,8 @@
       "month": 2,
       "kind": "suicide",
       "cause": "捕らえられた後に自害",
-      "certainty": "B"
+      "certainty": "B",
+      "eventId": "ito_end"
     },
     "fatherId": null,
     "motherId": null,
@@ -1635,7 +1647,8 @@
       "day": 26,
       "kind": "execution",
       "cause": "降伏後に斬首",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "oba_fate"
     },
     "fatherId": null,
     "motherId": null,
@@ -1698,7 +1711,8 @@
       "day": 17,
       "kind": "battle",
       "cause": "頼朝方の襲撃で討たれる",
-      "certainty": "A"
+      "certainty": "A",
+      "eventId": "yamaki_raid"
     },
     "fatherId": null,
     "motherId": null,
@@ -1798,7 +1812,9 @@
       "short": []
     },
     "behaviorNote": "",
-    "sources": []
+    "sources": [],
+    "courtRank": "ju1",
+    "courtRankNote": "従一位・前太政大臣（A）"
   },
   {
     "id": "person_goshirakawa",
@@ -2574,5 +2590,721 @@
     },
     "behaviorNote": "",
     "sources": []
+  },
+  {
+    "id": "person_antoku",
+    "name": "安徳天皇",
+    "reading": "あんとく てんのう",
+    "commonName": "",
+    "aliases": [
+      "言仁親王"
+    ],
+    "sex": "male",
+    "rank": "天皇",
+    "houseId": "house_imperial",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1178,
+      "month": 11,
+      "day": 12,
+      "certainty": "A",
+      "note": "治承2年11月12日"
+    },
+    "historicalDeath": {
+      "year": 1185,
+      "month": 3,
+      "day": 24,
+      "kind": "battle",
+      "cause": "壇ノ浦の戦いで入水",
+      "certainty": "A",
+      "eventId": "dannoura"
+    },
+    "fatherId": "person_takakura",
+    "motherId": null,
+    "familyNote": "母は平徳子（建礼門院）（A）。未登録。1180年2月に践祚、4月に即位（A）。",
+    "stats": {
+      "politics": 3,
+      "military": 1,
+      "administration": 1,
+      "negotiation": 1,
+      "intellect": 5,
+      "intelligence": 1,
+      "leadership": 1,
+      "culture": 5,
+      "health": 55
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 20,
+      "loyalty": 50,
+      "caution": 50,
+      "suspicion": 30,
+      "honor": 60,
+      "cooperation": 60,
+      "temper": 30,
+      "mercy": 60,
+      "riskTolerance": 30
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "幼帝。平家とともに行動する。",
+    "sources": [],
+    "birthParentText": "高倉天皇の皇子",
+    "comingOfAgeAge": 11,
+    "scheduledMoves": [
+      {
+        "year": 1183,
+        "month": 7,
+        "location": "prov_sanuki",
+        "certainty": "B",
+        "text": "安徳天皇は平家とともに都を落ち、西国へ移りました（寿永2年7月・史実準拠。のち讃岐国屋島）。"
+      }
+    ]
+  },
+  {
+    "id": "person_taira_munemori",
+    "name": "平宗盛",
+    "reading": "たいらの むねもり",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "公卿",
+    "houseId": "house_taira_main",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "year",
+      "year": 1147,
+      "scenarioMonth": 1,
+      "certainty": "A",
+      "note": "久安3年生まれ"
+    },
+    "historicalDeath": {
+      "year": 1185,
+      "month": 6,
+      "day": 21,
+      "kind": "execution",
+      "cause": "近江国篠原で斬首",
+      "certainty": "A",
+      "eventId": "munemori_end"
+    },
+    "fatherId": "person_taira_kiyomori",
+    "motherId": null,
+    "familyNote": "清盛の三男（A）。清盛の死後、平家一門を率いる（A）。",
+    "stats": {
+      "politics": 50,
+      "military": 35,
+      "administration": 45,
+      "negotiation": 45,
+      "intellect": 40,
+      "intelligence": 30,
+      "leadership": 40,
+      "culture": 55,
+      "health": 55
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 55,
+      "loyalty": 50,
+      "caution": 55,
+      "suspicion": 45,
+      "honor": 50,
+      "cooperation": 45,
+      "temper": 40,
+      "mercy": 45,
+      "riskTolerance": 35
+    },
+    "goals": {
+      "long": [
+        "平家一門の存続"
+      ],
+      "short": [
+        "源氏の追討"
+      ]
+    },
+    "behaviorNote": "平家の棟梁を継ぐ。決断に迷うことが多いとされる（人物評はゲーム仮説）。",
+    "sources": []
+  },
+  {
+    "id": "person_kujo_kanezane",
+    "name": "九条兼実",
+    "reading": "くじょう かねざね",
+    "commonName": "",
+    "aliases": [
+      "藤原兼実"
+    ],
+    "sex": "male",
+    "rank": "公卿",
+    "houseId": "house_kujo",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "year",
+      "year": 1149,
+      "scenarioMonth": 1,
+      "certainty": "A",
+      "note": "久安5年生まれ"
+    },
+    "historicalDeath": {
+      "year": 1207,
+      "month": 4,
+      "day": 5,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "藤原忠通の子（A）。日記『玉葉』を残す。1186年に摂政、1191年に関白（A）。1196年の政変で失脚（A）。",
+    "stats": {
+      "politics": 75,
+      "military": 10,
+      "administration": 75,
+      "negotiation": 65,
+      "intellect": 85,
+      "intelligence": 55,
+      "leadership": 40,
+      "culture": 90,
+      "health": 50
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 60,
+      "loyalty": 55,
+      "caution": 65,
+      "suspicion": 60,
+      "honor": 80,
+      "cooperation": 50,
+      "temper": 45,
+      "mercy": 50,
+      "riskTolerance": 35
+    },
+    "goals": {
+      "long": [
+        "摂関家の家格と朝廷政務の主導"
+      ],
+      "short": [
+        "院近臣の抑制"
+      ]
+    },
+    "behaviorNote": "頼朝と結び、朝廷の政務を担う。院近臣と対立しやすい。",
+    "sources": []
+  },
+  {
+    "id": "person_minamoto_michichika",
+    "name": "源通親",
+    "reading": "みなもとの みちちか",
+    "commonName": "",
+    "aliases": [
+      "土御門通親",
+      "久我通親"
+    ],
+    "sex": "male",
+    "rank": "公卿",
+    "houseId": "house_koga",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "year",
+      "year": 1149,
+      "scenarioMonth": 1,
+      "certainty": "A",
+      "note": "久安5年生まれ"
+    },
+    "historicalDeath": {
+      "year": 1202,
+      "month": 10,
+      "day": 21,
+      "kind": "natural",
+      "cause": "急死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "村上源氏（久我家）（A）。院近臣として後白河院・後鳥羽天皇に仕え、1196年の政変で九条兼実を退けた（A）。",
+    "stats": {
+      "politics": 85,
+      "military": 10,
+      "administration": 70,
+      "negotiation": 85,
+      "intellect": 85,
+      "intelligence": 70,
+      "leadership": 45,
+      "culture": 80,
+      "health": 55
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 85,
+      "loyalty": 40,
+      "caution": 55,
+      "suspicion": 60,
+      "honor": 55,
+      "cooperation": 55,
+      "temper": 40,
+      "mercy": 45,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [
+        "朝廷内の主導権"
+      ],
+      "short": [
+        "九条兼実の排除"
+      ]
+    },
+    "behaviorNote": "院・天皇の側近として朝廷内の主導権を狙う。",
+    "sources": []
+  },
+  {
+    "id": "person_tsuchimikado",
+    "name": "土御門天皇",
+    "reading": "つちみかど てんのう",
+    "commonName": "",
+    "aliases": [
+      "為仁親王"
+    ],
+    "sex": "male",
+    "rank": "皇族",
+    "houseId": "house_imperial",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1195,
+      "month": 12,
+      "day": 2,
+      "certainty": "A",
+      "note": "建久6年12月2日"
+    },
+    "historicalDeath": {
+      "year": 1231,
+      "month": 10,
+      "day": 11,
+      "kind": "natural",
+      "cause": "配流先の阿波で死去",
+      "certainty": "A"
+    },
+    "fatherId": "person_gotoba",
+    "motherId": null,
+    "familyNote": "1198年1月に践祚（A）。承久の乱には関与しなかったが、自ら望んで土佐（のち阿波）に移る（A）。",
+    "stats": {
+      "politics": 5,
+      "military": 1,
+      "administration": 5,
+      "negotiation": 5,
+      "intellect": 10,
+      "intelligence": 5,
+      "leadership": 5,
+      "culture": 10,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 30,
+      "loyalty": 60,
+      "caution": 60,
+      "suspicion": 40,
+      "honor": 70,
+      "cooperation": 65,
+      "temper": 30,
+      "mercy": 65,
+      "riskTolerance": 30
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "穏やかな性格とされる（ゲーム仮説）。",
+    "sources": [],
+    "birthParentText": "後鳥羽天皇の皇子",
+    "comingOfAgeAge": 11
+  },
+  {
+    "id": "person_juntoku",
+    "name": "順徳天皇",
+    "reading": "じゅんとく てんのう",
+    "commonName": "",
+    "aliases": [
+      "守成親王"
+    ],
+    "sex": "male",
+    "rank": "皇族",
+    "houseId": "house_imperial",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1197,
+      "month": 9,
+      "day": 10,
+      "certainty": "A",
+      "note": "建久8年9月10日"
+    },
+    "historicalDeath": {
+      "year": 1242,
+      "month": 9,
+      "day": 12,
+      "kind": "natural",
+      "cause": "配流先の佐渡で死去",
+      "certainty": "A"
+    },
+    "fatherId": "person_gotoba",
+    "motherId": null,
+    "familyNote": "1210年11月に践祚（A）。承久の乱では父・後鳥羽院とともに倒幕を図り、佐渡に配流（A）。",
+    "stats": {
+      "politics": 5,
+      "military": 1,
+      "administration": 5,
+      "negotiation": 5,
+      "intellect": 10,
+      "intelligence": 5,
+      "leadership": 5,
+      "culture": 10,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 70,
+      "loyalty": 60,
+      "caution": 40,
+      "suspicion": 50,
+      "honor": 80,
+      "cooperation": 45,
+      "temper": 55,
+      "mercy": 40,
+      "riskTolerance": 60
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "父院に従い、幕府に批判的とされる（ゲーム仮説）。",
+    "sources": [],
+    "birthParentText": "後鳥羽天皇の皇子",
+    "comingOfAgeAge": 11
+  },
+  {
+    "id": "person_chukyo",
+    "name": "仲恭天皇",
+    "reading": "ちゅうきょう てんのう",
+    "commonName": "",
+    "aliases": [
+      "懐成親王"
+    ],
+    "sex": "male",
+    "rank": "皇族",
+    "houseId": "house_imperial",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1218,
+      "month": 10,
+      "day": 10,
+      "certainty": "A",
+      "note": "建保6年10月10日"
+    },
+    "historicalDeath": {
+      "year": 1234,
+      "month": 5,
+      "day": 20,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": "person_juntoku",
+    "motherId": null,
+    "familyNote": "1221年4月に践祚、承久の乱後の7月に廃位（A）。",
+    "stats": {
+      "politics": 1,
+      "military": 1,
+      "administration": 1,
+      "negotiation": 1,
+      "intellect": 5,
+      "intelligence": 1,
+      "leadership": 1,
+      "culture": 5,
+      "health": 55
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 20,
+      "loyalty": 50,
+      "caution": 50,
+      "suspicion": 30,
+      "honor": 50,
+      "cooperation": 60,
+      "temper": 30,
+      "mercy": 60,
+      "riskTolerance": 30
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "幼帝。",
+    "sources": [],
+    "birthParentText": "順徳天皇の皇子",
+    "comingOfAgeAge": 11
+  },
+  {
+    "id": "person_go_takakura",
+    "name": "後高倉院",
+    "reading": "ごたかくらいん",
+    "commonName": "",
+    "aliases": [
+      "守貞親王"
+    ],
+    "sex": "male",
+    "rank": "皇族",
+    "houseId": "house_imperial",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1179,
+      "month": 2,
+      "day": 28,
+      "certainty": "A",
+      "note": "治承3年2月28日"
+    },
+    "historicalDeath": {
+      "year": 1223,
+      "month": 5,
+      "day": 14,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": "person_takakura",
+    "motherId": null,
+    "familyNote": "守貞親王（A）。皇位につかないまま、承久の乱後に幕府の意向で院政を行った（A）。",
+    "stats": {
+      "politics": 30,
+      "military": 5,
+      "administration": 30,
+      "negotiation": 30,
+      "intellect": 40,
+      "intelligence": 20,
+      "leadership": 20,
+      "culture": 60,
+      "health": 45
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 30,
+      "loyalty": 60,
+      "caution": 60,
+      "suspicion": 40,
+      "honor": 60,
+      "cooperation": 65,
+      "temper": 30,
+      "mercy": 60,
+      "riskTolerance": 30
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [],
+    "birthParentText": "高倉天皇の皇子",
+    "comingOfAgeAge": 11
+  },
+  {
+    "id": "person_go_horikawa",
+    "name": "後堀河天皇",
+    "reading": "ごほりかわ てんのう",
+    "commonName": "",
+    "aliases": [
+      "茂仁親王"
+    ],
+    "sex": "male",
+    "rank": "皇族",
+    "houseId": "house_imperial",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1212,
+      "month": 2,
+      "day": 18,
+      "certainty": "A",
+      "note": "建暦2年2月18日"
+    },
+    "historicalDeath": {
+      "year": 1234,
+      "month": 8,
+      "day": 6,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": "person_go_takakura",
+    "motherId": null,
+    "familyNote": "承久の乱後の1221年7月、幕府の意向で践祚（A）。",
+    "stats": {
+      "politics": 5,
+      "military": 1,
+      "administration": 5,
+      "negotiation": 5,
+      "intellect": 10,
+      "intelligence": 5,
+      "leadership": 5,
+      "culture": 10,
+      "health": 45
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 20,
+      "loyalty": 60,
+      "caution": 60,
+      "suspicion": 40,
+      "honor": 60,
+      "cooperation": 65,
+      "temper": 30,
+      "mercy": 60,
+      "riskTolerance": 30
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "",
+    "sources": [],
+    "birthParentText": "後高倉院の皇子",
+    "comingOfAgeAge": 11
+  },
+  {
+    "id": "person_saionji_kintsune",
+    "name": "西園寺公経",
+    "reading": "さいおんじ きんつね",
+    "commonName": "",
+    "aliases": [],
+    "sex": "male",
+    "rank": "公卿",
+    "houseId": "house_saionji",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "year",
+      "year": 1171,
+      "scenarioMonth": 1,
+      "certainty": "A",
+      "note": "承安元年生まれ"
+    },
+    "historicalDeath": {
+      "year": 1244,
+      "month": 8,
+      "day": 29,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "妻は源頼朝の姪（一条能保の娘）で、鎌倉と縁が深い（A）。承久の乱では幕府に院の挙兵を知らせ、幽閉された（A）。",
+    "stats": {
+      "politics": 70,
+      "military": 10,
+      "administration": 60,
+      "negotiation": 75,
+      "intellect": 70,
+      "intelligence": 70,
+      "leadership": 40,
+      "culture": 75,
+      "health": 65
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 75,
+      "loyalty": 50,
+      "caution": 60,
+      "suspicion": 55,
+      "honor": 55,
+      "cooperation": 55,
+      "temper": 35,
+      "mercy": 45,
+      "riskTolerance": 55
+    },
+    "goals": {
+      "long": [
+        "鎌倉と結んだ家の栄達"
+      ],
+      "short": []
+    },
+    "behaviorNote": "鎌倉と結んで朝廷内での地位を高める。",
+    "sources": []
+  },
+  {
+    "id": "person_kujo_yoritsune",
+    "name": "九条頼経",
+    "reading": "くじょう よりつね",
+    "commonName": "",
+    "aliases": [
+      "藤原頼経",
+      "三寅"
+    ],
+    "sex": "male",
+    "rank": "公卿",
+    "houseId": "house_kujo",
+    "origin": "京",
+    "residence": "region_kyoto",
+    "birth": {
+      "kind": "exact",
+      "year": 1218,
+      "month": 1,
+      "day": 16,
+      "certainty": "A",
+      "note": "建保6年1月16日"
+    },
+    "historicalDeath": {
+      "year": 1256,
+      "month": 8,
+      "day": 11,
+      "kind": "natural",
+      "cause": "病死",
+      "certainty": "A"
+    },
+    "fatherId": null,
+    "motherId": null,
+    "familyNote": "九条道家の子。母方を通じて頼朝の遠縁にあたる（A）。実朝の死後、次の鎌倉殿として鎌倉に迎えられた（1219年7月・A）。将軍宣下は1226年（A）。",
+    "stats": {
+      "politics": 5,
+      "military": 1,
+      "administration": 5,
+      "negotiation": 5,
+      "intellect": 10,
+      "intelligence": 5,
+      "leadership": 5,
+      "culture": 10,
+      "health": 60
+    },
+    "statsSource": "ゲーム仮説",
+    "personality": {
+      "ambition": 40,
+      "loyalty": 50,
+      "caution": 50,
+      "suspicion": 40,
+      "honor": 60,
+      "cooperation": 55,
+      "temper": 30,
+      "mercy": 55,
+      "riskTolerance": 40
+    },
+    "goals": {
+      "long": [],
+      "short": []
+    },
+    "behaviorNote": "幼い鎌倉殿。",
+    "sources": [],
+    "birthParentText": "九条道家の子",
+    "childName": "三寅",
+    "comingOfAgeAge": 8
   }
 ]

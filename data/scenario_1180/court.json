@@ -1,0 +1,646 @@
+{
+  "note": "天皇・院政・摂関・叙位任官の史実データ。条件（requires）は events.json と同じ書式。確度は仕様書16-2のA〜D。",
+  "initial": {
+    "metrics": {
+      "emperor": 10,
+      "cloistered": 10,
+      "courtiers": 5,
+      "regent": 10,
+      "appointments": 0,
+      "military": 5,
+      "autonomy": 95,
+      "antiBakufu": 20
+    },
+    "note": "1180年4月時点の値はゲーム上の仮置き（D）。鎌倉方はまだ存在しない。"
+  },
+  "reigns": [
+    {
+      "personId": "person_antoku",
+      "from": {
+        "year": 1180,
+        "month": 2
+      },
+      "certainty": "A",
+      "note": "治承4年2月践祚"
+    },
+    {
+      "personId": "person_gotoba",
+      "from": {
+        "year": 1183,
+        "month": 8
+      },
+      "certainty": "A",
+      "note": "寿永2年8月、安徳天皇の西走中に践祚"
+    },
+    {
+      "personId": "person_tsuchimikado",
+      "from": {
+        "year": 1198,
+        "month": 1
+      },
+      "certainty": "A"
+    },
+    {
+      "personId": "person_juntoku",
+      "from": {
+        "year": 1210,
+        "month": 11
+      },
+      "certainty": "A"
+    },
+    {
+      "personId": "person_chukyo",
+      "from": {
+        "year": 1221,
+        "month": 4
+      },
+      "certainty": "A"
+    },
+    {
+      "personId": "person_go_horikawa",
+      "from": {
+        "year": 1221,
+        "month": 7
+      },
+      "certainty": "A",
+      "requires": [
+        {
+          "flag": "jokyu_bakufu_win"
+        }
+      ],
+      "note": "承久の乱で幕府が勝った場合のみ"
+    }
+  ],
+  "insei": [
+    {
+      "personId": "person_takakura",
+      "from": {
+        "year": 1180,
+        "month": 2
+      },
+      "certainty": "A",
+      "note": "後白河法皇は1179年の政変以来幽閉中"
+    },
+    {
+      "personId": "person_goshirakawa",
+      "from": {
+        "year": 1181,
+        "month": 1
+      },
+      "certainty": "A",
+      "note": "高倉上皇の死後、院政を再開"
+    },
+    {
+      "personId": "person_gotoba",
+      "from": {
+        "year": 1198,
+        "month": 1
+      },
+      "certainty": "A"
+    },
+    {
+      "personId": "person_go_takakura",
+      "from": {
+        "year": 1221,
+        "month": 7
+      },
+      "certainty": "A",
+      "requires": [
+        {
+          "flag": "jokyu_bakufu_win"
+        }
+      ],
+      "note": "幕府の意向による院政"
+    }
+  ],
+  "regents": [
+    {
+      "name": "近衛基通",
+      "from": {
+        "year": 1180,
+        "month": 2
+      },
+      "certainty": "A",
+      "note": "未登録の人物"
+    },
+    {
+      "name": "松殿師家",
+      "from": {
+        "year": 1183,
+        "month": 11
+      },
+      "certainty": "A",
+      "note": "木曽義仲の擁立。未登録"
+    },
+    {
+      "name": "近衛基通",
+      "from": {
+        "year": 1184,
+        "month": 1
+      },
+      "certainty": "A"
+    },
+    {
+      "personId": "person_kujo_kanezane",
+      "from": {
+        "year": 1186,
+        "month": 3
+      },
+      "certainty": "A",
+      "requires": [
+        {
+          "notFlag": "kanezane_fallen"
+        }
+      ]
+    },
+    {
+      "name": "近衛基通",
+      "from": {
+        "year": 1196,
+        "month": 11
+      },
+      "certainty": "A",
+      "requires": [
+        {
+          "flag": "kanezane_fallen"
+        }
+      ]
+    },
+    {
+      "name": "九条良経",
+      "from": {
+        "year": 1202,
+        "month": 12
+      },
+      "certainty": "A",
+      "note": "兼実の子。未登録"
+    },
+    {
+      "name": "近衛家実",
+      "from": {
+        "year": 1206,
+        "month": 3
+      },
+      "certainty": "A"
+    },
+    {
+      "name": "九条道家",
+      "from": {
+        "year": 1221,
+        "month": 4
+      },
+      "certainty": "A",
+      "note": "三寅（頼経）の父。未登録"
+    },
+    {
+      "name": "近衛家実",
+      "from": {
+        "year": 1221,
+        "month": 7
+      },
+      "certainty": "A",
+      "requires": [
+        {
+          "flag": "jokyu_bakufu_win"
+        }
+      ]
+    }
+  ],
+  "titles": [
+    {
+      "id": "hyoe_jo",
+      "name": "兵衛尉",
+      "kind": "guard",
+      "minTier": 0,
+      "requestable": true,
+      "unique": false,
+      "income": 0
+    },
+    {
+      "id": "saemon_jo",
+      "name": "左衛門尉",
+      "kind": "guard",
+      "minTier": 0,
+      "requestable": true,
+      "unique": false,
+      "income": 0
+    },
+    {
+      "id": "kebiishi",
+      "name": "検非違使",
+      "kind": "guard",
+      "minTier": 0,
+      "requestable": true,
+      "unique": false,
+      "income": 0
+    },
+    {
+      "id": "izu_kami",
+      "name": "伊豆守",
+      "kind": "kami",
+      "province": "伊豆国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 2
+    },
+    {
+      "id": "sagami_kami",
+      "name": "相模守",
+      "kind": "kami",
+      "province": "相模国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 3
+    },
+    {
+      "id": "musashi_kami",
+      "name": "武蔵守",
+      "kind": "kami",
+      "province": "武蔵国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 3
+    },
+    {
+      "id": "suruga_kami",
+      "name": "駿河守",
+      "kind": "kami",
+      "province": "駿河国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 2
+    },
+    {
+      "id": "totomi_kami",
+      "name": "遠江守",
+      "kind": "kami",
+      "province": "遠江国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 2
+    },
+    {
+      "id": "shimousa_kami",
+      "name": "下総守",
+      "kind": "kami",
+      "province": "下総国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 2
+    },
+    {
+      "id": "echigo_kami",
+      "name": "越後守",
+      "kind": "kami",
+      "province": "越後国",
+      "minTier": 1,
+      "requestable": true,
+      "income": 2
+    },
+    {
+      "id": "mutsu_kami",
+      "name": "陸奥守",
+      "kind": "kami",
+      "province": "陸奥国",
+      "minTier": 3,
+      "requestable": true,
+      "income": 3
+    },
+    {
+      "id": "ukyo_gon_daibu",
+      "name": "右京権大夫",
+      "kind": "capital",
+      "minTier": 5,
+      "requestable": true,
+      "income": 1
+    },
+    {
+      "id": "gon_dainagon",
+      "name": "権大納言",
+      "kind": "high",
+      "minTier": 11,
+      "requestable": false,
+      "income": 0
+    },
+    {
+      "id": "ukon_taisho",
+      "name": "右近衛大将",
+      "kind": "high",
+      "minTier": 11,
+      "requestable": false,
+      "income": 0
+    },
+    {
+      "id": "udaijin",
+      "name": "右大臣",
+      "kind": "high",
+      "minTier": 12,
+      "requestable": false,
+      "income": 0
+    },
+    {
+      "id": "seii_taishogun",
+      "name": "征夷大将軍",
+      "kind": "shogun",
+      "minTier": 9,
+      "requestable": false,
+      "income": 0
+    },
+    {
+      "id": "sessho",
+      "name": "摂政",
+      "kind": "regent",
+      "minTier": 13,
+      "requestable": false,
+      "income": 0
+    },
+    {
+      "id": "kanpaku",
+      "name": "関白",
+      "kind": "regent",
+      "minTier": 13,
+      "requestable": false,
+      "income": 0
+    }
+  ],
+  "titlesNote": "国司（国守）の得分（月額）はゲーム上の仮置き（D）。国司に任じられても、その国の所領の実効支配は変わらない（仕様書12-2）。",
+  "rankEvents": [
+    {
+      "id": "yoritomo_1184",
+      "personId": "person_minamoto_yoritomo",
+      "date": {
+        "year": 1184,
+        "month": 3
+      },
+      "rank": "sho4ge",
+      "certainty": "A",
+      "requires": [
+        {
+          "kamakura": "person_minamoto_yoritomo"
+        }
+      ],
+      "text": "{name}は平家追討の功により正四位下に叙されました。"
+    },
+    {
+      "id": "yoritomo_1185",
+      "personId": "person_minamoto_yoritomo",
+      "date": {
+        "year": 1185,
+        "month": 4
+      },
+      "rank": "ju2",
+      "certainty": "A",
+      "requires": [
+        {
+          "kamakura": "person_minamoto_yoritomo"
+        },
+        {
+          "flag": "heike_fallen"
+        }
+      ],
+      "text": "{name}は従二位に叙されました。"
+    },
+    {
+      "id": "yoritomo_1189",
+      "personId": "person_minamoto_yoritomo",
+      "date": {
+        "year": 1189,
+        "month": 1
+      },
+      "rank": "sho2",
+      "certainty": "A",
+      "requires": [
+        {
+          "kamakura": "person_minamoto_yoritomo"
+        }
+      ],
+      "text": "{name}は正二位に叙されました。"
+    },
+    {
+      "id": "yoritomo_1190_resign",
+      "personId": "person_minamoto_yoritomo",
+      "date": {
+        "year": 1190,
+        "month": 12
+      },
+      "drop": [
+        "gon_dainagon",
+        "ukon_taisho"
+      ],
+      "certainty": "A",
+      "requires": [
+        {
+          "flag": "jouraku_1190"
+        }
+      ],
+      "text": "{name}は権大納言・右近衛大将を辞しました（「前右大将」と呼ばれる）。"
+    },
+    {
+      "id": "kanezane_sessho",
+      "personId": "person_kujo_kanezane",
+      "date": {
+        "year": 1186,
+        "month": 3
+      },
+      "titles": [
+        "sessho"
+      ],
+      "certainty": "A",
+      "text": "{name}が摂政となりました。"
+    },
+    {
+      "id": "kanezane_kanpaku",
+      "personId": "person_kujo_kanezane",
+      "date": {
+        "year": 1191,
+        "month": 12
+      },
+      "titles": [
+        "kanpaku"
+      ],
+      "drop": [
+        "sessho"
+      ],
+      "certainty": "A",
+      "requires": [
+        {
+          "notFlag": "kanezane_fallen"
+        }
+      ],
+      "text": "{name}が関白となりました。"
+    },
+    {
+      "id": "tokimasa_totomi",
+      "personId": "person_hojo_tokimasa",
+      "date": {
+        "year": 1200,
+        "month": 4
+      },
+      "rank": "ju5ge",
+      "titles": [
+        "totomi_kami"
+      ],
+      "certainty": "B",
+      "requires": [
+        {
+          "free": "person_hojo_tokimasa"
+        },
+        {
+          "stance": [
+            "house_hojo_main",
+            "genji"
+          ]
+        }
+      ],
+      "text": "{name}は従五位下・遠江守に任じられました（史実準拠）。"
+    },
+    {
+      "id": "yoriie_shogun",
+      "personId": "person_minamoto_yoriie",
+      "date": {
+        "year": 1202,
+        "month": 7
+      },
+      "rank": "ju2",
+      "titles": [
+        "seii_taishogun"
+      ],
+      "certainty": "A",
+      "requires": [
+        {
+          "kamakura": "person_minamoto_yoriie"
+        }
+      ],
+      "text": "{name}は従二位に叙され、征夷大将軍に任じられました。"
+    },
+    {
+      "id": "sanetomo_shogun",
+      "personId": "person_minamoto_sanetomo",
+      "date": {
+        "year": 1203,
+        "month": 9
+      },
+      "titles": [
+        "seii_taishogun"
+      ],
+      "certainty": "A",
+      "requires": [
+        {
+          "kamakura": "person_minamoto_sanetomo"
+        }
+      ],
+      "text": "{name}は征夷大将軍に任じられました。"
+    },
+    {
+      "id": "yoshitoki_sagami",
+      "personId": "person_hojo_yoshitoki",
+      "date": {
+        "year": 1204,
+        "month": 3
+      },
+      "rank": "ju5ge",
+      "titles": [
+        "sagami_kami"
+      ],
+      "certainty": "A",
+      "requires": [
+        {
+          "free": "person_hojo_yoshitoki"
+        },
+        {
+          "influence": 3
+        },
+        {
+          "stance": [
+            "house_hojo_main",
+            "genji"
+          ]
+        }
+      ],
+      "text": "{name}は従五位下・相模守に任じられました（史実準拠）。"
+    },
+    {
+      "id": "yoshitoki_ju4",
+      "personId": "person_hojo_yoshitoki",
+      "date": {
+        "year": 1216,
+        "month": 1
+      },
+      "rank": "ju4ge",
+      "certainty": "C",
+      "requires": [
+        {
+          "free": "person_hojo_yoshitoki"
+        },
+        {
+          "influence": 5
+        }
+      ],
+      "text": "{name}は従四位下に叙されました（時期は推定）。"
+    },
+    {
+      "id": "yoshitoki_ukyo",
+      "personId": "person_hojo_yoshitoki",
+      "date": {
+        "year": 1217,
+        "month": 12
+      },
+      "titles": [
+        "ukyo_gon_daibu"
+      ],
+      "certainty": "C",
+      "requires": [
+        {
+          "free": "person_hojo_yoshitoki"
+        },
+        {
+          "influence": 5
+        }
+      ],
+      "text": "{name}は右京権大夫を兼ねました（時期は推定）。"
+    },
+    {
+      "id": "yoshitoki_mutsu",
+      "personId": "person_hojo_yoshitoki",
+      "date": {
+        "year": 1218,
+        "month": 12
+      },
+      "titles": [
+        "mutsu_kami"
+      ],
+      "drop": [
+        "sagami_kami"
+      ],
+      "certainty": "C",
+      "requires": [
+        {
+          "free": "person_hojo_yoshitoki"
+        },
+        {
+          "influence": 5
+        }
+      ],
+      "text": "{name}は陸奥守に転じました（承久3年の官宣旨に「陸奥守」とある。任官の月は要確認）。"
+    },
+    {
+      "id": "sanetomo_udaijin",
+      "personId": "person_minamoto_sanetomo",
+      "date": {
+        "year": 1218,
+        "month": 12
+      },
+      "rank": "sho2",
+      "titles": [
+        "udaijin"
+      ],
+      "certainty": "A",
+      "requires": [
+        {
+          "kamakura": "person_minamoto_sanetomo"
+        }
+      ],
+      "text": "{name}は右大臣に任じられました。武家として初めての大臣です。"
+    }
+  ]
+}

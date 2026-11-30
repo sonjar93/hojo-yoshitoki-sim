@@ -272,7 +272,8 @@
     "baseCertainty": "A",
     "initialStance": "朝廷を主導する平家政権。",
     "successionBaseline": [
-      "person_taira_kiyomori"
+      "person_taira_kiyomori",
+      "person_taira_munemori"
     ],
     "prestige": 95,
     "prestigeCertainty": "D",
@@ -287,7 +288,7 @@
     "branchOf": null,
     "baseRegionId": "region_kyoto",
     "baseCertainty": "A",
-    "headNote": "「当主」は治天の君に相当する人物として暫定的に扱う。朝廷の複数勢力化は Phase 8。",
+    "headNote": "「当主」は皇室の長老として暫定的に扱う。天皇・治天の君（院政を行う院）は朝廷画面で別に管理する（Phase 8）。",
     "initialStance": "1180年2月に安徳天皇が即位（未登録）。後白河法皇は幽閉中。",
     "successionBaseline": [
       "person_goshirakawa",
@@ -366,5 +367,56 @@
         "text": "三善康信が鎌倉方の政務に加わりました（史実準拠）。"
       }
     ]
+  },
+  {
+    "id": "house_kujo",
+    "name": "九条家（摂関家）",
+    "headId": "person_kujo_kanezane",
+    "branchOf": null,
+    "baseRegionId": "region_kyoto",
+    "baseCertainty": "A",
+    "initialStance": "摂関家の一流。兼実は1180年時点で右大臣（A）。",
+    "successionBaseline": [
+      "person_kujo_kanezane"
+    ],
+    "prestige": 90,
+    "prestigeCertainty": "D",
+    "stance": "court",
+    "surname": "藤原",
+    "heirId": null
+  },
+  {
+    "id": "house_koga",
+    "name": "久我家（村上源氏）",
+    "headId": "person_minamoto_michichika",
+    "branchOf": null,
+    "baseRegionId": "region_kyoto",
+    "baseCertainty": "A",
+    "initialStance": "院近臣として院政を支える。",
+    "successionBaseline": [
+      "person_minamoto_michichika"
+    ],
+    "prestige": 75,
+    "prestigeCertainty": "D",
+    "stance": "court",
+    "surname": "源",
+    "heirId": null
+  },
+  {
+    "id": "house_saionji",
+    "name": "西園寺家",
+    "headId": "person_saionji_kintsune",
+    "branchOf": null,
+    "baseRegionId": "region_kyoto",
+    "baseCertainty": "A",
+    "initialStance": "鎌倉との縁を通じて台頭する（A）。",
+    "successionBaseline": [
+      "person_saionji_kintsune"
+    ],
+    "prestige": 65,
+    "prestigeCertainty": "D",
+    "stance": "court",
+    "surname": "藤原",
+    "heirId": null
   }
 ]

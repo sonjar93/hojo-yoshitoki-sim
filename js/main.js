@@ -15,6 +15,9 @@ import { setOfferChoice } from './engine/actions.js';
 import { RIGHT_LABELS, ESTATE_TYPE_LABELS, CERTAINTY_STAGE, rightsOf, effectiveRight, holderName, holdingsOf, annualIncomeOf, bakufuPool, contestableEstates, inspectableEstates, judgeLawsuit } from './engine/economy.js';
 import { retainerCap, setRetainerRole } from './engine/actions.js';
 import { createMapView } from './ui/map.js';
+import { createCourtView } from './ui/court.js';
+import { chooseEventOption } from './engine/events.js';
+import { titleText } from './engine/court.js';
 import { known, FIELD_LABELS, SOURCE_LABELS, ROLE_LABELS, describeValue, confidence, confidenceLabel, freshnessMonths } from './engine/intel.js';
 import { estimatedActionSupport } from './engine/politics.js';
 import { influence, judgeCommand, COMMANDS, LEVELS, officesHeld, politicalSupport, distrustSummary, appointer, kamakuraDono, isRestrained } from './engine/politics.js';
@@ -35,6 +38,7 @@ const state = {
 
 const $app = document.getElementById('app');
 let mapView = null;
+let courtView = null;
 const $modal = document.getElementById('modal-root');
 
 // ---------- 小道具 ----------
@@ -64,7 +68,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
+const TYPE_LABEL = { event: '史実', decision: '決断', court: '朝廷', war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -93,6 +97,7 @@ async function boot() {
     toast('ブラウザの保存領域を使えません。セーブ機能が無効です。', true);
   }
   mapView = createMapView({ state, esc, personLink, toast, render, openModal, closeModal });
+  courtView = createCourtView({ state, esc, personLink, cert });
   renderTitle();
 }
 
@@ -118,7 +123,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 7：地図・軍勢・合戦）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 8：朝廷・院政・官位・イベント分岐）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -158,6 +163,7 @@ const TABS = [
   { id: 'map', label: '地図' },
   { id: 'family', label: '家・婚姻' },
   { id: 'politics', label: '政治・派閥' },
+  { id: 'court', label: '朝廷' },
   { id: 'land', label: '所領・経済' },
   { id: 'intel', label: '情報' },
   { id: 'people', label: '人物一覧' },
@@ -212,6 +218,7 @@ function renderTab() {
     case 'land': return renderLand();
     case 'intel': return renderIntel();
     case 'map': return mapView.render();
+    case 'court': return courtView.render();
     default: return renderHome();
   }
 }
@@ -253,12 +260,13 @@ function renderHome() {
       </section>
     </div>
     <div class="stack">
+      ${courtView.decisionsCard()}
       <section class="card">
         <div class="card-head"><h3>今月の行動</h3><span class="muted">残り ${w.player.actionPoints} / ${w.player.maxActionPoints}</span></div>
         ${act.ok ? '' : `<div class="locked">${esc(act.reason)}</div>`}
         ${actionGroups(w, act)}
         <div class="reserved">${w.player.reservedActions.map((r, i) => `<span class="chip">${esc(describeReserved(w, r))}<button data-cancel="${i}" title="取り消す">×</button></span>`).join('') || '<span class="muted">予定された行動はありません。「次の月へ」で実行されます。</span>'}</div>
-        <p class="tiny" style="margin-top:.8rem">縁談の打診は「家・婚姻」、派閥への参加は「政治・派閥」から行えます。所領・諜報・合戦・朝廷は今後の開発段階（Phase 5〜8）で追加されます。</p>
+        <p class="tiny" style="margin-top:.8rem">縁談の打診は「家・婚姻」、派閥への参加は「政治・派閥」、軍勢の移動は「地図」、官位と朝廷工作は「朝廷」から行えます。</p>
       </section>
       <section class="card">
         <div class="card-head"><h3>知らせ</h3><span class="muted">${esc(formatDate(w.calendar))}</span></div>
@@ -277,6 +285,7 @@ const GROUPS = [
   ['land', '所領'],
   ['intel', '情報'],
   ['war', '軍事（移動・戦闘は「地図」で）'],
+  ['court', '朝廷（官位・献上は「朝廷」で）'],
   ['command', '処分（実行判定つき）'],
 ];
 
@@ -287,7 +296,7 @@ function actionGroups(w, act) {
     if (!defs.length) return '';
     return `<div class="tiny" style="margin:.6rem 0 .3rem">${esc(label)}</div><div class="actions">${defs
       .map((a) => {
-        const attr = a.target === 'mobilize' ? 'data-map-mobilize="1"' : a.target === 'estate' ? `data-tab="land"` : a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
+        const attr = a.target === 'courtTitle' || a.target === 'courtActor' ? 'data-tab="court"' : a.target === 'mobilize' ? 'data-map-mobilize="1"' : a.target === 'estate' ? `data-tab="land"` : a.target === 'person' ? `data-pick="${a.id}"` : a.target === 'command' ? `data-cmd-pick="${a.id}"` : a.target === 'office' ? 'data-recommend-open="1"' : `data-action="${a.id}"`;
         const err = !a.target && !noAp ? actionBlocker(w, { actionId: a.id }) : null;
         return `<button class="action" ${attr} ${noAp || err ? 'disabled' : ''} title="${esc(err ?? '')}"><b>${esc(a.name)}${a.target ? ' …' : ''}</b><span>${esc(err ?? a.description)}</span></button>`;
       })
@@ -767,11 +776,12 @@ function renderTimeline() {
     }
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
-  const opts = [['all', 'すべて'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['war', '合戦'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const opts = [['all', 'すべて'], ['event', '史実の出来事'], ['court', '朝廷'], ['decision', '決断'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['war', '合戦'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
   return `
   <h2>年表・記録</h2>
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
   <span class="muted">このゲーム内で実際に起きた出来事のみを記録しています。</span></div>
+  ${state.tlFilter === 'all' || state.tlFilter === 'event' ? courtView.branchesCard() : ''}
   <div class="timeline">${rows.join('') || '<p class="muted">記録はまだありません。</p>'}</div>`;
 }
 
@@ -850,6 +860,7 @@ function showPerson(id) {
           ${p.aliases?.length ? `<dt>別名</dt><dd>${esc(p.aliases.join('、'))}</dd>` : ''}
           <dt>家</dt><dd>${esc(house?.name ?? '—')}${house?.headId === id ? '（当主）' : ''}</dd>
           <dt>身分</dt><dd>${esc(p.rank ?? '')}${p.role ? `／${esc(p.role)}` : ''}</dd>
+          ${titleText(p) ? `<dt>官位</dt><dd>${esc(titleText(p))}</dd>` : ''}
           <dt>所在</dt><dd>${p.status === 'alive' ? esc(regionName(p.location)) : '—'}</dd>
         </dl></div>
         <div class="section"><h4>生涯</h4><dl class="kv">
@@ -995,6 +1006,25 @@ document.addEventListener('click', (ev) => {
   }
   if (d.tab) {
     state.tab = d.tab;
+    return render();
+  }
+  if (d.eventChoose) {
+    try {
+      chooseEventOption(state.world, d.eventChoose, d.choice);
+      toast('態度を決めました（その月の処理で反映されます）');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.courtTitle || d.courtGift) {
+    try {
+      if (d.courtTitle) reserveAction(state.world, 'court_title', { titleId: d.courtTitle });
+      else reserveAction(state.world, 'court_gift', { target: d.courtGift });
+      toast(`${ACTIONS[d.courtTitle ? 'court_title' : 'court_gift'].name}を予定しました`);
+    } catch (e) {
+      toast(e.message, true);
+    }
     return render();
   }
   if (d.person) return showPerson(d.person);
