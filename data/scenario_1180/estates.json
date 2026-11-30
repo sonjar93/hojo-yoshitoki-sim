@@ -24,7 +24,8 @@
         "certainty": "C",
         "note": "時政を伊豆の在庁官人とする説（推定）"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_izu_ema",
@@ -44,7 +45,8 @@
         "certainty": "D",
         "note": "伊東氏一族の支配とする仮配置"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_izu_ito",
@@ -64,7 +66,8 @@
         "certainty": "B",
         "note": "伊東氏の本拠"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_izu_yamaki",
@@ -84,7 +87,8 @@
         "certainty": "B",
         "note": "目代の館"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_sagami_miura",
@@ -111,7 +115,10 @@
         "certainty": "A",
         "note": "三浦介（相模国の在庁官人）"
       }
-    ]
+    ],
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 31
   },
   {
     "id": "estate_sagami_wada",
@@ -131,7 +138,8 @@
         "certainty": "B",
         "note": "和田氏の名字の地"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_sagami_oba",
@@ -156,8 +164,19 @@
         "holderId": "house_oba",
         "certainty": "B",
         "note": "大庭氏（下司）"
+      },
+      {
+        "kind": "shokan",
+        "role": "下司",
+        "holderType": "house",
+        "holderId": "house_oba",
+        "certainty": "B",
+        "note": "大庭氏（伊勢神宮領大庭御厨の下司）"
       }
-    ]
+    ],
+    "landType": "shoen",
+    "honjoKind": "shrine",
+    "annualTribute": 28
   },
   {
     "id": "estate_sagami_kamakura",
@@ -176,7 +195,8 @@
         "certainty": "D",
         "note": "1180年4月時点の支配者は不詳（仮配置）"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_musashi_hiki",
@@ -196,7 +216,8 @@
         "certainty": "C",
         "note": "比企氏の基盤（推定）"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_musashi_hatakeyama",
@@ -216,7 +237,10 @@
         "certainty": "B",
         "note": "畠山氏の名字の地"
       }
-    ]
+    ],
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 21
   },
   {
     "id": "estate_shimousa_chiba",
@@ -249,7 +273,10 @@
         "certainty": "C",
         "note": "本所は不詳（推定）"
       }
-    ]
+    ],
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 31
   },
   {
     "id": "estate_kazusa",
@@ -276,7 +303,8 @@
         "certainty": "A",
         "note": "上総介（上総国の在庁官人）"
       }
-    ]
+    ],
+    "landType": "kokugaryo"
   },
   {
     "id": "estate_mokkan_1",
@@ -305,7 +333,10 @@
     "availableFrom": {
       "year": 1184,
       "month": 3
-    }
+    },
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 14
   },
   {
     "id": "estate_mokkan_2",
@@ -334,7 +365,10 @@
     "availableFrom": {
       "year": 1184,
       "month": 3
-    }
+    },
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 14
   },
   {
     "id": "estate_mokkan_3",
@@ -363,7 +397,10 @@
     "availableFrom": {
       "year": 1184,
       "month": 3
-    }
+    },
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 14
   },
   {
     "id": "estate_mokkan_4",
@@ -392,7 +429,10 @@
     "availableFrom": {
       "year": 1184,
       "month": 3
-    }
+    },
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 14
   },
   {
     "id": "estate_mokkan_5",
@@ -421,6 +461,479 @@
     "availableFrom": {
       "year": 1184,
       "month": 3
-    }
+    },
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualTribute": 14
+  },
+  {
+    "id": "estate_mokkan_w1",
+    "name": "摂津国の平家没官領（仮）",
+    "province": "摂津国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualYield": 40,
+    "annualTribute": 14,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家滅亡後、西国の平家の所領も没官され、鎌倉殿の恩賞の元手となった（A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1185,
+      "month": 5
+    },
+    "addedText": "平家が滅び、西国の平家の所領も没官されて鎌倉殿に与えられました（史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_mokkan_w2",
+    "name": "備前国の平家没官領（仮）",
+    "province": "備前国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualYield": 40,
+    "annualTribute": 14,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家滅亡後、西国の平家の所領も没官され、鎌倉殿の恩賞の元手となった（A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1185,
+      "month": 5
+    },
+    "addedText": "平家が滅び、西国の平家の所領も没官されて鎌倉殿に与えられました（史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_mokkan_w3",
+    "name": "讃岐国の平家没官領（仮）",
+    "province": "讃岐国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualYield": 40,
+    "annualTribute": 14,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家滅亡後、西国の平家の所領も没官され、鎌倉殿の恩賞の元手となった（A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1185,
+      "month": 5
+    },
+    "addedText": "平家が滅び、西国の平家の所領も没官されて鎌倉殿に与えられました（史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_mokkan_w4",
+    "name": "長門国の平家没官領（仮）",
+    "province": "長門国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualYield": 40,
+    "annualTribute": 14,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家滅亡後、西国の平家の所領も没官され、鎌倉殿の恩賞の元手となった（A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1185,
+      "month": 5
+    },
+    "addedText": "平家が滅び、西国の平家の所領も没官されて鎌倉殿に与えられました（史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_mokkan_w5",
+    "name": "筑前国の平家没官領（仮）",
+    "province": "筑前国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualYield": 40,
+    "annualTribute": 14,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家滅亡後、西国の平家の所領も没官され、鎌倉殿の恩賞の元手となった（A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1185,
+      "month": 5
+    },
+    "addedText": "平家が滅び、西国の平家の所領も没官されて鎌倉殿に与えられました（史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_mokkan_w6",
+    "name": "伊予国の平家没官領（仮）",
+    "province": "伊予国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "unknown",
+    "annualYield": 40,
+    "annualTribute": 14,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "平家滅亡後、西国の平家の所領も没官され、鎌倉殿の恩賞の元手となった（A）。個々の所在はゲーム上の仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "B",
+        "note": "関東御領（平家没官領）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1185,
+      "month": 5
+    },
+    "addedText": "平家が滅び、西国の平家の所領も没官されて鎌倉殿に与えられました（史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_1",
+    "name": "摂津国の承久没収地（仮）",
+    "province": "摂津国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "noble",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_2",
+    "name": "近江国の承久没収地（仮）",
+    "province": "近江国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "temple",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_3",
+    "name": "美濃国の承久没収地（仮）",
+    "province": "美濃国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "imperial",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_4",
+    "name": "播磨国の承久没収地（仮）",
+    "province": "播磨国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "noble",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_5",
+    "name": "備後国の承久没収地（仮）",
+    "province": "備後国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "temple",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_6",
+    "name": "安芸国の承久没収地（仮）",
+    "province": "安芸国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "noble",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_7",
+    "name": "但馬国の承久没収地（仮）",
+    "province": "但馬国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "imperial",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
+  },
+  {
+    "id": "estate_jokyu_8",
+    "name": "伊予国の承久没収地（仮）",
+    "province": "伊予国",
+    "regionId": null,
+    "type": "shoen",
+    "landType": "shoen",
+    "honjoKind": "noble",
+    "annualYield": 50,
+    "annualTribute": 18,
+    "yieldCertainty": "D",
+    "honjoText": "不詳",
+    "note": "承久の乱で院方についた者から没収した所領（3000余箇所とされる・A）。幕府は新たに地頭を置いた（新補地頭）。個々の所在は仮配置。",
+    "rights": [
+      {
+        "kind": "honjo",
+        "holderType": "external",
+        "certainty": "D",
+        "note": "本所（仮）"
+      },
+      {
+        "kind": "chigyou",
+        "holderType": "bakufu",
+        "certainty": "A",
+        "note": "承久没収地（新補地頭の補任先）"
+      }
+    ],
+    "availableFrom": {
+      "year": 1221,
+      "month": 7
+    },
+    "requiresFlag": "jokyu_bakufu_win",
+    "addedText": "承久の乱で院方についた者の所領が没収され、新たな地頭の補任先として幕府の手に入りました（新補地頭・史実準拠。個々の所在は仮配置）。"
   }
 ]

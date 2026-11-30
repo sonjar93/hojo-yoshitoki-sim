@@ -25,6 +25,7 @@ import { confiscateHolder, holdingsOf, annualIncomeOf } from './economy.js';
 import { infoLevelAbout, known } from './intel.js';
 import { launchCampaign } from './military.js';
 import { courtAllowsSupremacy, courtInfluenceBonus } from './court.js';
+import { endAppointment, recordAppointment } from './appointments.js';
 
 export const LEVELS = [
   { level: 1, label: '一御家人', scope: '個人交渉、家臣獲得、私的な贈答' },
@@ -84,14 +85,22 @@ export function powersOf(w, personId) {
   return s;
 }
 
-export function setHolder(w, office, personId, date, reason) {
+export function setHolder(w, office, personId, date, reason, opts = {}) {
   const prev = office.holderId;
+  const officeType = office.institution === '守護' ? 'shugo' : 'bakufu_office';
   if (prev) {
     const h = office.history.find((x) => x.personId === prev && !x.to);
     if (h) h.to = { year: date.year, month: date.month, reason };
+    endAppointment(w, { personId: prev, officeId: office.id }, date, reason);
   }
   office.holderId = personId;
-  if (personId) office.history.push({ personId, from: { year: date.year, month: date.month }, to: null });
+  if (personId) {
+    office.history.push({ personId, from: { year: date.year, month: date.month }, to: null });
+    recordAppointment(w, {
+      personId, officeType, officeId: office.id, jurisdictionId: office.province ?? null, label: office.name, date,
+      recommenderId: opts.recommenderId, certainty: (office.historicalHolders ?? []).includes(personId) ? 'B' : 'D',
+    });
+  }
 }
 
 /** 役職の設置・廃止（史実の設置年月） */
@@ -153,13 +162,20 @@ export function fillVacancies(w, date, notify, opts = {}) {
     if (!o.active) continue;
     if (o.holderId && validHolder(w, o.holderId)) continue;
     if (o.holderId) setHolder(w, o, null, date, 'vacated');
+    const isShugo = o.institution === '守護';
     const cands = Object.values(w.persons).filter((p) => {
       if (!validHolder(w, p.id) || p.fictional || p.id === ap || p.sex === 'female') return false;
       const r = w.regions?.[p.location];
+      if (isShugo) {
+        // 守護は国単位：史実の在任者か、その国に本拠・所在を持つ御家人から選ぶ（いなければ空席のまま）
+        const base = w.regions?.[w.houses[p.houseId]?.baseRegionId];
+        return o.historicalHolders.includes(p.id) || r?.province === o.province || base?.province === o.province || base?.name === o.province;
+      }
       return r && BANDO.has(r.province);
     });
     if (!cands.length) continue;
-    const best = cands.map((p) => ({ id: p.id, s: appointmentScore(w, o, p.id, ap) })).sort((a, b) => b.s - a.s)[0];
+    const shugoHeld = (id) => Object.values(w.offices).filter((x) => x.institution === '守護' && x.holderId === id).length;
+    const best = cands.map((p) => ({ id: p.id, s: appointmentScore(w, o, p.id, ap) - (isShugo ? shugoHeld(p.id) * 20 : 0) })).sort((a, b) => b.s - a.s)[0];
     setHolder(w, o, best.id, date, 'appointed');
     const hist = o.historicalHolders.includes(best.id);
     {
@@ -212,6 +228,12 @@ export function influence(w, personId = w.player.personId) {
   if (ap && ap !== personId) add(Math.min(10, meritCount(w, ap, personId)), '奉公・功績');
   add((p.stats.politics ?? 30) * 0.05, '政治の才');
   add(courtInfluenceBonus(w, personId), '官位・官職');
+  // 仕様書 v1.1：朝廷信用・国衙への影響力・荘園領主との関係
+  if (personId === w.player.personId && w.court?.metrics) add(Math.min(5, ((w.court.metrics.cloistered + w.court.metrics.courtiers) / 2) / 20), '朝廷信用');
+  const zaichou = (w.landRights ?? []).filter((r) => !r.end && r.kind === 'zaichou' && ((r.holderType === 'person' && r.holderId === personId) || (isHead && r.holderType === 'house' && r.holderId === h.id))).length;
+  if (zaichou) add(Math.min(4, zaichou * 2), '国衙への影響力（在庁）');
+  const jitoEst = Object.values(w.estates ?? {}).filter((e) => (w.landRights ?? []).some((r) => !r.end && r.estateId === e.id && r.kind === 'jitou' && ((r.holderType === 'person' && r.holderId === personId) || (isHead && r.holderType === 'house' && r.holderId === h.id))));
+  if (jitoEst.length) add(Math.max(-4, Math.min(3, (jitoEst.reduce((s2, e) => s2 + (e.honjoRelation ?? 50), 0) / jitoEst.length - 50) / 10)), '荘園領主との関係');
   if (personId === w.player.personId && w.eventState?.flags?.player_council) add(6, '十三人の合議');
   out.score = Math.max(0, Math.min(120, out.score));
 

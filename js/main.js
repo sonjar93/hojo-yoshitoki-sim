@@ -5,7 +5,7 @@ import { formatDate, monthKey } from './engine/calendar.js';
 import { loadScenario, browserReadJson } from './engine/scenario.js';
 import { createWorld, visiblePersons, player } from './engine/world.js';
 import { advanceMonth } from './engine/monthly.js';
-import { ACTIONS, reserveAction, cancelAction, canAct, actionBlocker, describeReserved, reservedCost, GIFT_COST, MAX_PERSONAL_RETAINERS, RETAINER_UPKEEP } from './engine/actions.js';
+import { ACTIONS, MANOR_KINDS, reserveAction, cancelAction, canAct, actionBlocker, describeReserved, reservedCost, GIFT_COST, MAX_PERSONAL_RETAINERS, RETAINER_UPKEEP } from './engine/actions.js';
 import { getRelation, kinshipLabel, REL_LABELS, MEMORY_LABELS, marriagesOf, spouseIdOf, activeSpouses, vassalsOf, lordsOf, lordOf, willingness } from './engine/relations.js';
 import { currentCandidates, guardianOf, proposalBlocker } from './engine/marriage.js';
 import { successionCandidates, designateHeir } from './engine/houses.js';
@@ -17,6 +17,8 @@ import { retainerCap, setRetainerRole } from './engine/actions.js';
 import { createMapView } from './ui/map.js';
 import { createCourtView } from './ui/court.js';
 import { createRecordsView } from './ui/records.js';
+import { createInstitutionsView } from './ui/institutions.js';
+import { respondOrder } from './engine/orders.js';
 import { infoLevelAbout } from './engine/intel.js';
 import { chooseEventOption, pendingDecisions } from './engine/events.js';
 import { titleText } from './engine/court.js';
@@ -44,6 +46,7 @@ const $app = document.getElementById('app');
 let mapView = null;
 let courtView = null;
 let recordsView = null;
+let instView = null;
 const $modal = document.getElementById('modal-root');
 
 // ---------- 小道具 ----------
@@ -73,7 +76,7 @@ function cert(c) {
   return c ? `<span class="cert ${esc(c)}" title="${esc(CERTAINTY[c] ?? '')}">${esc(c)}</span>` : '';
 }
 
-const TYPE_LABEL = { age: '時代', event: '史実', decision: '決断', court: '朝廷', war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
+const TYPE_LABEL = { order: '使者', politics: '政治', age: '時代', event: '史実', decision: '決断', court: '朝廷', war: '合戦', intel: '情報', land: '所領', birth: '誕生', death: '死去', adult: '元服', move: '動向', house: '家', marriage: '婚姻', era: '改元', action: '行動', system: '記録', npc: '人の動き', faction: '派閥', office: '人事' };
 
 function regionName(id) {
   const r = state.world?.regions?.[id];
@@ -104,6 +107,7 @@ async function boot() {
   mapView = createMapView({ state, esc, personLink, toast, render, openModal, closeModal });
   courtView = createCourtView({ state, esc, personLink, cert });
   recordsView = createRecordsView({ state, esc, personLink, cert });
+  instView = createInstitutionsView({ state, esc, personLink, cert });
   renderTitle();
 }
 
@@ -129,7 +133,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（Phase 9：通しプレイ対応）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（仕様書 v1.1：官職・幕府機構・荘園公領制）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -266,6 +270,7 @@ function renderHome() {
       </section>
     </div>
     <div class="stack">
+      ${instView.ordersCard({ compact: true })}
       ${courtView.decisionsCard()}
       <section class="card">
         <div class="card-head"><h3>今月の行動</h3><span class="muted">残り ${w.player.actionPoints} / ${w.player.maxActionPoints}</span></div>
@@ -455,7 +460,7 @@ function renderLand() {
   const rightRow = (r) => {
     const e = w.estates[r.estateId];
     const eff = effectiveRight(w, e.id);
-    return `<tr><td>${esc(e.name)}<div class="tiny">${esc(e.province)}・${esc(ESTATE_TYPE_LABELS[e.type] ?? '')}</div></td><td>${(r.kindsText ?? [r]).map((x) => `${esc(RIGHT_LABELS[x.kind])}${cert(x.certainty)}<span class="tiny">${esc(CERTAINTY_STAGE[x.certainty])}</span>`).join('<br>')}</td>
+    return `<tr><td><button class="linklike" data-manor-open="${e.id}">${esc(e.name)}</button><div class="tiny">${esc(e.province)}・${esc(ESTATE_TYPE_LABELS[e.type] ?? '')}</div></td><td>${(r.kindsText ?? [r]).map((x) => `${esc(RIGHT_LABELS[x.kind])}${cert(x.certainty)}<span class="tiny">${esc(CERTAINTY_STAGE[x.certainty])}</span>`).join('<br>')}</td>
       <td>${e.annualYield}貫<span class="tiny">（仮置き）</span></td><td>${e.security}</td><td class="tiny">${eff ? esc(holderName(w, eff)) : '—'}${e.dispute ? '<br><b style="color:var(--shu)">押領・紛争あり</b>' : ''}</td>
       <td>${inspect.has(e.id) ? `<button class="btn btn-small" data-land-act="inspect" data-target="${e.id}" ${noAp ? 'disabled' : ''}>見回る</button>` : ''}</td></tr>`;
   };
@@ -494,7 +499,7 @@ function renderLand() {
       <section class="card"><div class="card-head"><h3>諸国の所領と権利</h3>
           <select data-land-filter><option value="">すべての国</option>${provs.map((p) => `<option ${p === f ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
         <table class="list"><thead><tr><th>所領</th><th>権利（確度）</th></tr></thead><tbody>
-        ${estates.map((e) => `<tr><td>${esc(e.name)}<div class="tiny">${esc(e.province)}・${esc(ESTATE_TYPE_LABELS[e.type] ?? '')}・治安 ${e.security}${w.famine?.[e.province] === w.calendar.year ? '・<b>不作</b>' : ''}</div></td>
+        ${estates.map((e) => `<tr><td><button class="linklike" data-manor-open="${e.id}">${esc(e.name)}</button><div class="tiny">${esc(e.province)}・${esc(ESTATE_TYPE_LABELS[e.type] ?? '')}・治安 ${e.security}${w.famine?.[e.province] === w.calendar.year ? '・<b>不作</b>' : ''}</div></td>
           <td class="tiny">${rightsOf(w, e.id).map((r) => `${esc(RIGHT_LABELS[r.kind])}：${esc(holderName(w, r))}${cert(r.certainty)}`).join('<br>')}</td></tr>`).join('')}
         </tbody></table>
         <p class="tiny">国全域を一つの家が持つ形にはしていません。A・B＝確認済み、C＝推定、D＝仮配置。年貢高と取り分の比率はゲーム上の仮置きです。</p>
@@ -619,10 +624,13 @@ function renderPolitics() {
         ${dist.houses.filter((h) => h.distrust >= 25 || h.fear >= 30).length ? `<div class="tiny" style="margin-top:.6rem">義時への不信が強い家</div><ul class="notices">${dist.houses.filter((h) => h.distrust >= 25 || h.fear >= 30).sort((a, b) => b.distrust - a.distrust).slice(0, 6).map((h) => `<li>${esc(h.name)}　<span class="tiny">不信 ${h.distrust}・恐怖 ${h.fear}</span></li>`).join('')}</ul>` : '<p class="tiny">目立った不信を抱く家はありません。</p>'}
         ${dist.factions.length ? `<div class="tiny" style="margin-top:.4rem">派閥ごと：${dist.factions.map((f) => `${esc(displayName(w.persons[f.leaderId]))}派 不信${f.distrust}`).join('・')}</div>` : ''}
       </section>
-      <section class="card"><div class="card-head"><h3>幕府の役職</h3><span class="muted">鎌倉殿 ${kd ? personLink(kd) : '不在'}${ap && ap !== kd ? `・政務を裁く者 ${personLink(ap)}` : ''}</span></div>
-        ${offices.length ? `<table class="list"><thead><tr><th>役職</th><th>就任者</th><th>権限</th></tr></thead><tbody>${offices.map((o) => `<tr><td>${esc(o.name)}</td><td>${o.holderId ? personLink(o.holderId) : '<span class="muted">空席</span>'}</td><td class="tiny">${esc(o.powers.map((x) => POWER_LABEL[x] ?? x).join('・'))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">幕府の機関はまだ置かれていません（侍所は1180年11月）。</p>'}
-        <div style="margin-top:.6rem"><button class="btn btn-small" data-recommend-open="1" ${noAp || inf.level < 2 ? 'disabled' : ''}>推挙する…</button> <span class="tiny">${inf.level < 2 ? '推挙は第2段階から' : '空席が出たときの人事に影響します'}</span></div>
+      <section class="card"><div class="card-head"><h3>鎌倉殿と人事</h3><span class="muted">鎌倉殿 ${kd ? personLink(kd) : '不在'}${ap && ap !== kd ? `・政務を裁く者 ${personLink(ap)}` : ''}</span></div>
+        ${offices.length ? '' : '<p class="muted">幕府の機関はまだ置かれていません（侍所は1180年11月）。</p>'}
+        <div><button class="btn btn-small" data-recommend-open="1" ${noAp || inf.level < 2 ? 'disabled' : ''}>空席の人事に人を推す…</button> <span class="tiny">${inf.level < 2 ? '第2段階から' : '空席が出たときの人事に影響します'}</span></div>
       </section>
+      ${instView.appointCard()}
+      ${instView.bakufuCard()}
+      ${instView.masakoCard()}
       <section class="card"><div class="card-head"><h3>義時の立場</h3></div>
         <dl class="kv"><dt>陣営</dt><dd>${esc({ genji: '源氏方', heike: '平家方', court: '朝廷', neutral: '中立' }[w.houses[w.persons[pid].houseId]?.stance] ?? '—')}${lord ? `（主：${personLink(lord)}）` : ''}</dd>
         <dt>影響力の評価</dt><dd>${playerStanding(w)} <span class="tiny">（高いほど人が近づき、野心家・猜疑心の強い者は警戒する）</span></dd>
@@ -916,6 +924,7 @@ function showPerson(id) {
           <p class="tiny">義時が見聞き・報告で得た範囲の見立てです（実際とずれていることがあります）。</p></div>`;
         })()}
         ${p.behaviorNote ? `<div class="section"><h4>行動原理（ゲーム上の仮説）</h4><p style="margin:0">${esc(p.behaviorNote)}</p></div>` : ''}
+        ${instView.appointmentsSection(p)}
         ${recordsView.personHistory(p)}
         ${src.length ? `<div class="section"><h4>参考資料</h4><ul class="tiny" style="margin:0;padding-left:1.1rem">${src.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}</li>`).join('')}</ul></div>` : ''}
       </div>
@@ -955,7 +964,7 @@ function showEnding() {
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['age', 'event', 'decision', 'court', 'war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
+  const important = notices.filter((n) => ['order', 'politics', 'age', 'event', 'decision', 'court', 'war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -1038,6 +1047,63 @@ document.addEventListener('click', (ev) => {
   }
   if (d.tlview) {
     state.tlView = d.tlview;
+    return render();
+  }
+  if (d.appointOpen) {
+    openModal(instView.appointModal(), 'narrow');
+    return;
+  }
+  if (d.appointSubmit) {
+    try {
+      const f = state.appoint;
+      reserveAction(state.world, 'request_recommendation', { candidateId: f.candidateId, kind: f.kind, targetId: f.targetId, recommenderId: f.recommenderId, donation: Number(f.donation) || 0 });
+      toast('推挙の依頼を予定しました');
+      closeModal();
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.oppose) {
+    try {
+      reserveAction(state.world, 'oppose_appointment', { apptId: d.oppose });
+      toast('反対運動を予定しました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.orderRespond) {
+    try {
+      const rep = document.querySelector(`[data-order-rep="${d.orderRespond}"]`)?.value;
+      const out = respondOrder(state.world, d.orderRespond, d.response, state.world.calendar, { replacementId: rep });
+      toast(out[0]?.text ?? '応じました');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.manor) {
+    try {
+      reserveAction(state.world, 'manor', { targetId: d.target, manorKind: d.manor });
+      toast(`${MANOR_KINDS[d.manor]}を予定しました`);
+      closeModal();
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return render();
+  }
+  if (d.manorOpen) {
+    openModal(instView.manorModal(d.manorOpen), 'narrow');
+    return;
+  }
+  if (d.masako) {
+    try {
+      reserveAction(state.world, 'ask_masako', { kind: d.masako, targetId: d.masako === 'mediate' ? state.masakoTarget : undefined });
+      toast('政子への働きかけを予定しました');
+    } catch (e) {
+      toast(e.message, true);
+    }
     return render();
   }
   if (d.eventChoose) {
@@ -1254,6 +1320,11 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', (ev) => {
   const el = ev.target;
   if (mapView && mapView.handleChange(el)) return;
+  if (el.matches('[data-appoint][type=number]')) {
+    state.appoint.donation = el.value;
+    openModal(instView.appointModal(), 'narrow');
+    return;
+  }
   if (el.matches('[data-intel-filter]')) {
     state.intelFilter = el.value;
     render();
@@ -1270,6 +1341,13 @@ document.addEventListener('change', (ev) => {
     render();
   } else if (el.matches('[data-land-filter]')) {
     state.landFilter = el.value;
+    render();
+  } else if (el.matches('[data-appoint]')) {
+    state.appoint[el.dataset.appoint] = el.value;
+    if (el.dataset.appoint === 'kind') state.appoint.targetId = '';
+    if (el.type !== 'number') openModal(instView.appointModal(), 'narrow');
+  } else if (el.matches('[data-masako-target]')) {
+    state.masakoTarget = el.value;
     render();
   } else if (el.matches('[data-bio]')) {
     state.bioPerson = el.value;

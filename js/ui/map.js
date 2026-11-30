@@ -21,7 +21,7 @@ import {
   supplyLineOk,
   isWinter,
 } from '../engine/military.js';
-import { effectiveRight, holderName, ESTATE_TYPE_LABELS } from '../engine/economy.js';
+import { effectiveRight, holderName, rightsOf, ESTATE_TYPE_LABELS, HONJO_KIND_LABELS, LAND_TYPE_LABELS } from '../engine/economy.js';
 import { known } from '../engine/intel.js';
 import { isHostileStance } from '../engine/relations.js';
 
@@ -43,7 +43,7 @@ export function createMapView(ctx) {
   // ctx: { state, esc, personLink, toast, render, openModal, closeModal, reserveMobilize }
   const { state, esc } = ctx;
   const ensure = () => {
-    state.map ??= { s: null, tx: 0, ty: 0, selNode: null, selUnit: null, mode: 'select', layers: { roads: true, stance: true, labels: true } };
+    state.map ??= { s: null, tx: 0, ty: 0, selNode: null, selUnit: null, mode: 'select', layers: { roads: true, stance: true, labels: true, shugo: false, jito: false } };
   };
   ensure();
 
@@ -160,6 +160,35 @@ export function createMapView(ctx) {
       }
       out.push('</g>');
     }
+    // 守護の管轄（国単位）と、荘園・公領・地頭（所領単位）は別のレイヤー（仕様書 v1.1 8.1）
+    if (layers.shugo) {
+      for (const o of Object.values(w.offices ?? {}).filter((x) => x.institution === '守護' && x.active)) {
+        const n = nodes().find((x) => x.level === 'province' && x.name === o.province);
+        if (!n) continue;
+        const holder = o.holderId ? w.persons[o.holderId] : null;
+        out.push(`<g class="shugo-mark"><circle cx="${n.x}" cy="${n.y}" r="${11 * inv}" fill="none" stroke="#a7843a" stroke-width="${2.4 * inv}"/><text x="${n.x}" y="${n.y - 14 * inv}" font-size="${10 * inv}" text-anchor="middle" stroke-width="${3 * inv}" class="lbl shugo">守護：${esc(holder ? displayName(holder) : '空席')}</text></g>`);
+      }
+    }
+    if (layers.jito) {
+      const byPlace = {};
+      for (const e of Object.values(w.estates ?? {})) {
+        const n = e.regionId ? R[e.regionId] : nodes().find((x) => x.level === 'province' && x.name === e.province);
+        if (n) (byPlace[n.id] ??= []).push(e);
+      }
+      for (const [nid, es] of Object.entries(byPlace)) {
+        const n = R[nid];
+        es.forEach((e, i) => {
+          const rs = rightsOf(w, e.id);
+          const jito = rs.find((r) => r.kind === 'jitou');
+          const lord = rs.some((r) => r.kind === 'honjo' || r.kind === 'ryoke');
+          const strong = ['temple', 'shrine', 'imperial', 'regent'].includes(e.honjoKind);
+          const fill = jito ? (e.jitoMode === 'oryo' || e.arrears > 0 ? '#b23a26' : '#3f5a3a') : strong ? '#6b4e8a' : '#bdb3a1';
+          const x = n.x + (8 + i * 8) * inv;
+          const y = n.y + 8 * inv;
+          out.push(`<g class="manor-mark">${lord && jito ? `<rect x="${x - 4.4 * inv}" y="${y - 4.4 * inv}" width="${8.8 * inv}" height="${8.8 * inv}" fill="none" stroke="#6b4e8a" stroke-width="${1.2 * inv}"/>` : ''}<rect x="${x - 3 * inv}" y="${y - 3 * inv}" width="${6 * inv}" height="${6 * inv}" fill="${fill}"><title>${esc(e.name)}：${esc(LAND_TYPE_LABELS[e.landType] ?? '')}${jito ? `・地頭 ${esc(holderName(w, jito))}` : '・地頭なし（未補任）'}${lord ? `・本所 ${esc(HONJO_KIND_LABELS[e.honjoKind ?? 'unknown'])}` : ''}${e.arrears > 0 ? '・年貢未納あり' : ''}</title></rect></g>`);
+        });
+      }
+    }
     // 部隊
     const byNode = {};
     for (const u of units.filter((x) => x.status === 'active')) (byNode[u.location] ??= []).push(u);
@@ -265,9 +294,12 @@ export function createMapView(ctx) {
           <label><input type="checkbox" data-map-layer="roads" ${state.map.layers.roads ? 'checked' : ''}>道</label>
           <label><input type="checkbox" data-map-layer="stance" ${state.map.layers.stance ? 'checked' : ''}>勢力</label>
           <label><input type="checkbox" data-map-layer="labels" ${state.map.layers.labels ? 'checked' : ''}>地名</label>
+          <label><input type="checkbox" data-map-layer="shugo" ${state.map.layers.shugo ? 'checked' : ''}>守護</label>
+          <label><input type="checkbox" data-map-layer="jito" ${state.map.layers.jito ? 'checked' : ''}>荘園・地頭</label>
         </div>
         <div class="map-legend tiny">${Object.values(STANCE).map((s) => `<span><span class="sw" style="background:${s.color}"></span>${s.label}</span>`).join('')}
-          <span>━ 街道 ┅ 峠道・海路</span><span>■ 館・城 ● 国・拠点</span>${w.weather?.rain ? '<span>☂ 雨</span>' : ''}${isWinter(w.calendar) ? '<span>❄ 冬</span>' : ''}</div>
+          <span>━ 街道 ┅ 峠道・海路</span><span>■ 館・城 ● 国・拠点</span>${w.weather?.rain ? '<span>☂ 雨</span>' : ''}${isWinter(w.calendar) ? '<span>❄ 冬</span>' : ''}
+          ${state.map.layers.shugo ? '<span>◯ 守護の管轄（国単位）</span>' : ''}${state.map.layers.jito ? '<span><span class="sw" style="background:#3f5a3a"></span>地頭あり</span><span><span class="sw" style="background:#b23a26"></span>未納・押領</span><span><span class="sw" style="background:#6b4e8a"></span>寺社・皇室・摂関家領（地頭なし）</span><span><span class="sw" style="background:#bdb3a1"></span>地頭なし</span><span>□ 本所の権利と地頭が重なる</span>' : ''}</div>
       </div>
       <aside class="map-side">
         <section class="card"><div class="card-head"><h3>地点</h3></div>${nodePanel()}</section>

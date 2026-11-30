@@ -23,7 +23,7 @@ import {
   leaderAccepts,
   potentialFollowers,
 } from './factions.js';
-import { toIndex } from './calendar.js';
+import { compareMonth, toIndex } from './calendar.js';
 import {
   COMMANDS,
   appointer,
@@ -37,6 +37,9 @@ import {
 import { formAlliance, allianceBetween } from './factions.js';
 import { bakufuPool, contestableEstates, grantJitou, inspectableEstates, resolveLawsuit } from './economy.js';
 import { mobilize, personalTroops, houseTroops, playerStance } from './military.js';
+import { askMasako, masakoBlocker, MASAKO_ACTIONS } from './masako.js';
+import { contractUkesho, donateKishin, manorBlocker, partitionChubun, settleWayo, withholdTribute } from './manors.js';
+import { candidatesForPlayer, opposeAppointment, pendingAppointments, recommendersFor, requestRecommendation, requestTargets } from './recommend.js';
 import { COURT_TARGETS, courtEnvoy, courtGift, courtPressure, requestTitle, requestableTitles, titleDef } from './court.js';
 import { learnFromMeeting, runSpyMission, gatherRumors, detectMeetings, spreadFalseRumor, pickRetainer, retainersWithRole, ROLE_LABELS } from './intel.js';
 
@@ -61,6 +64,8 @@ export const RECRUIT_COST = 15;
 export const RETAINER_UPKEEP = 2;
 
 const EXP_PER_POINT = 100;
+
+export const MANOR_KINDS = { ukesho: '地頭請を結ぶ', oryo: '年貢を押さえる（押領）', wayo: '本所と和与する', chubun: '下地中分を申し出る', kishin: '本所に寄進する' };
 
 export const ACTIONS = {
   train_martial: {
@@ -126,6 +131,22 @@ export const ACTIONS = {
   recommend: {
     id: 'recommend', category: 'politics', name: '推挙する', target: 'office',
     description: '役職に人を推挙する（自分自身も可）。空席が出たときの人事に影響する。推挙された者は恩義を感じる。',
+  },
+  request_recommendation: {
+    id: 'request_recommendation', category: 'politics', name: '推挙を依頼する', target: 'appointRequest', cost: 10,
+    description: '自分・親族・家臣・同盟者を官職や幕府の職に就けるよう、有力者に推挙を頼む（10貫＋任官運動の献金）。成功・延期・反対運動・失敗がある。推挙者には恩義を負う。',
+  },
+  ask_masako: {
+    id: 'ask_masako', category: 'politics', name: '政子に働きかける', target: 'masako',
+    description: '政子（尼将軍）に、御家人への呼びかけ・政争の仲介・朝廷との交渉・幼い鎌倉殿の後見を頼む。政子が義時を信頼していなければ断られる。',
+  },
+  manor: {
+    id: 'manor', category: 'land', name: '荘園の運営', target: 'manor',
+    description: '地頭として本所・領家と交渉する：地頭請・押領（年貢を押さえる）・和与・下地中分、または本所への寄進（20貫）。',
+  },
+  oppose_appointment: {
+    id: 'oppose_appointment', category: 'politics', name: '任命に反対する', target: 'pendingAppt',
+    description: '任命待ちの他人の任官に反対運動を起こす。相手の弱み（害意の噂など）や同調する有力者が要る。失敗すれば恨みだけが残る。',
   },
   request_reward: {
     id: 'request_reward', category: 'politics', name: '恩賞を願い出る',
@@ -303,6 +324,32 @@ export function actionBlocker(w, r, { forExecution = false } = {}) {
     if (!t || t.status !== 'alive' || !t.adult || isRestrained(t)) return '推挙できない人物です。';
     if (influence(w, pid).level < 2) return '推挙するには影響力の第2段階（北条家有力者）以上が必要です。';
   }
+  if (r.actionId === 'request_recommendation') {
+    if (!candidatesForPlayer(w).some((p) => p.id === r.candidateId)) return '候補者は、義時本人・親族・家臣・同盟者から選んでください。';
+    if (!['court', 'bakufu', 'jito'].includes(r.kind)) return '求める職の種類を選んでください。';
+    if (!kamakuraDono(w)) return '鎌倉殿のもとでなければ推挙を頼めません。';
+    if (!recommendersFor(w, r.kind).some((p) => p.id === r.recommenderId)) return '推挙を頼む相手を選んでください。';
+    if (!requestTargets(w, r.kind).some((t) => t.id === r.targetId)) return '求める職を選んでください。';
+    if (r.kind === 'jito' && compareMonth(date, { year: 1180, month: 10 }) < 0) return '地頭職の補任は、鎌倉方の成立（1180年10月）以降です。';
+    if ((r.donation ?? 0) > (w.player.wealth ?? 0) - (def.cost ?? 0)) return '献金に回す資金が足りません。';
+    if (pendingAppointments(w).some((x) => x.personId === r.candidateId)) return 'その候補者はすでに任命待ちです。';
+  }
+  if (r.actionId === 'ask_masako') {
+    const err = masakoBlocker(w, r.kind, { targetId: r.targetId });
+    if (err) return err;
+  }
+  if (r.actionId === 'manor') {
+    if (!MANOR_KINDS[r.manorKind]) return '荘園での行いを選んでください。';
+    const err = manorBlocker(w, r.manorKind, r.targetId);
+    if (err) return err;
+    if (r.manorKind === 'kishin' && (w.player.wealth ?? 0) < 20) return '寄進に要る20貫が足りません。';
+  }
+  if (r.actionId === 'oppose_appointment') {
+    const ap = pendingAppointments(w).find((x) => x.id === r.apptId);
+    if (!ap) return '反対できる任命待ちを選んでください。';
+    if (ap.request?.byPlayer) return '自分が願い出た任命には反対できません。';
+    if (ap.request?.opposedBy?.includes(pid)) return 'すでに反対運動を起こしています。';
+  }
   if (def.category === 'court') {
     const kd = kamakuraDono(w);
     if (!kd || stanceOf(w, pid) !== 'genji') return '鎌倉殿のもとに仕えていなければ朝廷と関われません。';
@@ -381,6 +428,10 @@ export function describeReserved(w, entry) {
     const inter = r.intermediaryId ? `・仲介 ${displayName(w.persons[r.intermediaryId])}` : '';
     return `${def.name}：${fullDisplayName(t)}${inter}${r.gift ? `・贈答${r.gift}貫` : ''}`;
   }
+  if (r.actionId === 'request_recommendation') return `${def.name}：${displayName(w.persons[r.candidateId])}→${requestTargets(w, r.kind).find((t) => t.id === r.targetId)?.label ?? ''}（推挙：${displayName(w.persons[r.recommenderId])}）`;
+  if (r.actionId === 'ask_masako') return `${def.name}：${MASAKO_ACTIONS[r.kind]?.label ?? ''}${r.targetId ? `（${displayName(w.persons[r.targetId])}）` : ''}`;
+  if (r.actionId === 'manor') return `${MANOR_KINDS[r.manorKind] ?? def.name}：${w.estates[r.targetId]?.name ?? ''}`;
+  if (r.actionId === 'oppose_appointment') return `${def.name}：${pendingAppointments(w).find((x) => x.id === r.apptId)?.label ?? ''}`;
   if (r.actionId === 'court_title') return `${def.name}：${titleDef(r.titleId)?.name ?? ''}`;
   if (r.actionId === 'court_gift') return `${def.name}：${COURT_TARGETS[r.target]?.label ?? ''}`;
   if (r.actionId === 'mobilize') return `${def.name}：${r.source === 'personal' ? '義時直属' : r.source === 'house' ? '北条家' : w.houses[r.houseId]?.name ?? ''}`;
@@ -600,6 +651,18 @@ export function executeAction(w, entry, date) {
     case 'spread_rumor':
       w.player.wealth -= cost;
       return spreadFalseRumor(w, r.targetId, date, appointer(w));
+    case 'request_recommendation': {
+      w.player.wealth -= cost + (r.donation ?? 0);
+      return requestRecommendation(w, { candidateId: r.candidateId, kind: r.kind, targetId: r.targetId, recommenderId: r.recommenderId, donation: r.donation ?? 0, byPlayer: true }, date).map((x) => ({ ...x, type: 'office' }));
+    }
+    case 'ask_masako':
+      return askMasako(w, r.kind, date, { targetId: r.targetId }).map((x) => ({ ...x, type: 'politics' }));
+    case 'manor': {
+      const fn = { ukesho: contractUkesho, oryo: withholdTribute, wayo: settleWayo, chubun: partitionChubun, kishin: donateKishin }[r.manorKind];
+      return fn(w, r.targetId, date).map((x) => ({ ...x, type: 'land' }));
+    }
+    case 'oppose_appointment':
+      return opposeAppointment(w, r.apptId, date).map((x) => ({ ...x, type: 'office' }));
     case 'court_title': {
       w.player.wealth -= cost;
       w.player.lastTitleRequest = toIndex(date);

@@ -67,6 +67,7 @@ function stability(w, date) {
   if (f.wada_battle_bitter) (v -= 8), notes.push('和田合戦で鎌倉が戦場になった');
   if (f.maki_prevails) (v -= 8), notes.push('牧氏の企てが続いている');
   if (f.council13) v += 5;
+  if (f.masako_guardian) (v += 4), notes.push('政子が幼い鎌倉殿を後見している');
   // 対立する派閥が多いほど不安定
   const facs = activeFactions(w).filter((x) => x.stance === 'genji');
   if (facs.length > 2) v -= (facs.length - 2) * 4;

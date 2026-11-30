@@ -9,6 +9,7 @@ import { nextRandom } from './rng.js';
 import { displayName } from './persons.js';
 import { addMemory, getRelation, willingness } from './relations.js';
 import { appointer, kamakuraDono, meritCount } from './politics.js';
+import { endAppointment, recordAppointment } from './appointments.js';
 
 // ---------- 史実データ（シナリオから読み込む。セーブには含めない） ----------
 
@@ -77,16 +78,18 @@ export function titleText(p) {
   return [r.tier ? r.name : null, ...ts].filter(Boolean).join('・');
 }
 
-export function grantRank(w, personId, rankId, date) {
+export function grantRank(w, personId, rankId, date, opts = {}) {
   const p = w.persons[personId];
   if (!p || !RANK_BY_ID[rankId]) return false;
   if (rankOf(p).tier >= RANK_BY_ID[rankId].tier) return false;
+  endAppointment(w, { personId, officeType: 'court_rank' }, date, 'promoted');
+  recordAppointment(w, { personId, officeType: 'court_rank', officeId: rankId, label: RANK_BY_ID[rankId].name, recommenderId: opts.recommenderId, date, certainty: opts.certainty, historical: opts.historical });
   p.courtRank = rankId;
   (p.courtHistory ??= []).push({ date: { year: date.year, month: date.month }, kind: 'rank', id: rankId });
   return true;
 }
 
-export function grantTitle(w, personId, titleId, date) {
+export function grantTitle(w, personId, titleId, date, opts = {}) {
   const p = w.persons[personId];
   const def = titleDef(titleId);
   if (!p || !def || hasTitle(p, titleId)) return false;
@@ -96,14 +99,16 @@ export function grantTitle(w, personId, titleId, date) {
   }
   (p.courtTitles ??= []).push({ titleId, from: { year: date.year, month: date.month }, to: null });
   (p.courtHistory ??= []).push({ date: { year: date.year, month: date.month }, kind: 'title', id: titleId });
+  recordAppointment(w, { personId, officeType: def.kind === 'kami' ? 'kokushi' : 'court_office', officeId: titleId, jurisdictionId: def.province ?? null, label: def.name, recommenderId: opts.recommenderId, date, certainty: opts.certainty, historical: opts.historical });
   // 国司・京職・武官は、任官に見合う位階を伴う（摂関・大臣などの位階は史実データで別に与える）
-  if (['kami', 'capital', 'guard'].includes(def.kind) && def.minTier && rankOf(p).tier < def.minTier) grantRank(w, personId, RANKS[def.minTier].id, date);
+  if (['kami', 'capital', 'guard'].includes(def.kind) && def.minTier && rankOf(p).tier < def.minTier) grantRank(w, personId, RANKS[def.minTier].id, date, opts);
   return true;
 }
 
-export function dropTitle(w, personId, titleId, date) {
+export function dropTitle(w, personId, titleId, date, reason = 'resigned') {
   const p = w.persons[personId];
-  for (const t of titlesOf(p)) if (t.titleId === titleId) t.to = { year: date.year, month: date.month };
+  for (const t of titlesOf(p)) if (t.titleId === titleId) t.to = { year: date.year, month: date.month, reason };
+  endAppointment(w, { personId, officeId: titleId }, date, reason);
 }
 
 // ---------- 天皇・治天の君・摂関 ----------
@@ -325,8 +330,9 @@ export function applyRankEvent(w, e, date, notify = () => {}) {
   if (!p || p.status !== 'alive') return false;
   if (e.requires?.length && !REQ(w, e.requires, date)) return false;
   let changed = false;
-  if (e.rank) changed = grantRank(w, pid, e.rank, date) || changed;
-  for (const t of e.titles ?? []) changed = grantTitle(w, pid, t, date) || changed;
+  const o = { certainty: e.certainty, historical: true };
+  if (e.rank) changed = grantRank(w, pid, e.rank, date, o) || changed;
+  for (const t of e.titles ?? []) changed = grantTitle(w, pid, t, date, o) || changed;
   for (const t of e.drop ?? []) {
     if (hasTitle(p, t)) {
       dropTitle(w, pid, t, date);
@@ -410,7 +416,7 @@ function requestToCourt(w, def, date, recommender) {
     adjustCourt(w, { courtiers: 1 });
     return [{ text: `${via}${displayName(me)}は${def.name}への任官を朝廷に願い出たが、朝廷は応じなかった（見込み ${Math.round(chance * 100)}%）。`, ids: recommender ? [recommender] : [] }];
   }
-  grantTitle(w, pid, def.id, date);
+  grantTitle(w, pid, def.id, date, { recommenderId: recommender });
   const h = w.houses[me.houseId];
   if (h) h.prestige = Math.min(100, (h.prestige ?? 30) + 2);
   if (recommender) addMemory(w, pid, recommender, 'favor', `${def.name}に推挙してくれた`, date, { obligation: 10 });

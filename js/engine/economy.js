@@ -11,9 +11,13 @@ import { nextRandom } from './rng.js';
 import { displayName } from './persons.js';
 import { addMemory, getRelation, isHostileStance, stanceOf, willingness } from './relations.js';
 import { deepClone } from './world.js';
+import { endAppointment, recordAppointment } from './appointments.js';
 
 export const RIGHT_LABELS = {
-  honjo: '本所・領家',
+  honjo: '本所',
+  ryoke: '領家',
+  azukari: '預所',
+  shokan: '荘官',
   jitou: '地頭職',
   zaichou: '在庁・国衙',
   chigyou: '知行',
@@ -21,9 +25,14 @@ export const RIGHT_LABELS = {
   occupation: '一時占拠',
 };
 export const ESTATE_TYPE_LABELS = { shoen: '荘園', kouryou: '公領', go: '郷', mikuriya: '御厨' };
+export const LAND_TYPE_LABELS = { shoen: '荘園', kokugaryo: '公領（国衙領）', mixed: '荘園・公領の混在', disputed: '係争中' };
+export const HONJO_KIND_LABELS = { shrine: '神社', temple: '寺院', imperial: '皇室', regent: '摂関家', noble: '公家', bakufu: '幕府（関東御領）', unknown: '不詳' };
 export const CERTAINTY_STAGE = { A: '確認済み', B: '確認済み', C: '推定', D: '仮配置' };
 
-const SHARE = { honjo: 0.35, jitou: 0.25, zaichou: 0.1 };
+const SHARE = { honjo: 0.35, jitou: 0.25, zaichou: 0.1, shokan: 0.05, azukari: 0.03 };
+// 本所と領家がともにあれば、本所の取り分を分け合う
+const RYOKE_SPLIT = 0.45;
+export const JITO_MODE_LABELS = { normal: '通常（地頭が徴収し本所へ納入）', ukesho: '地頭請（定額を請け負う）', oryo: '押領（年貢を押さえている）' };
 const SEASON = [0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 2, 2, 2, 0.667]; // 9～11月に年貢
 
 // ---------- 初期化 ----------
@@ -70,11 +79,21 @@ export function addRight(w, estateId, r, date) {
     end: null,
   };
   w.landRights.push(right);
+  // 地頭職は鎌倉殿・幕府の補任、荘官は荘園領主の任命として台帳に残す（仕様書 v1.1）
+  if ((right.kind === 'jitou' || right.kind === 'shokan') && ['person', 'house'].includes(right.holderType) && date) {
+    const pid = right.holderType === 'person' ? right.holderId : w.houses[right.holderId]?.headId ?? null;
+    recordAppointment(w, {
+      personId: pid, holderType: right.holderType, holderId: right.holderId, officeType: right.kind === 'jitou' ? 'jito' : 'shokan', officeId: right.id,
+      jurisdictionId: estateId, label: `${w.estates[estateId]?.name ?? ''}の${right.kind === 'jitou' ? '地頭職' : right.role ?? r.role ?? '荘官'}`, date,
+      authority: right.kind === 'shokan' ? 'manor_lord' : undefined, recommenderId: r.recommenderId, certainty: right.certainty,
+    });
+  }
   return right;
 }
 
-function endRight(right, date, reason) {
+export function endRight(w, right, date, reason) {
   right.end = { year: date.year, month: date.month, reason };
+  if (right.kind === 'jitou' || right.kind === 'shokan') endAppointment(w, { officeId: right.id }, date, reason);
 }
 
 export function rightsOf(w, estateId) {
@@ -114,7 +133,7 @@ function sameHolder(a, b) {
 // ---------- 権利の移動 ----------
 
 export function setEffective(w, estateId, holderType, holderId, date, certainty = 'D', note = '') {
-  for (const r of rightsOf(w, estateId)) if (r.kind === 'effective' || r.kind === 'occupation') endRight(r, date, 'replaced');
+  for (const r of rightsOf(w, estateId)) if (r.kind === 'effective' || r.kind === 'occupation') endRight(w, r, date, 'replaced');
   return addRight(w, estateId, { kind: 'effective', holderType, holderId, certainty, note }, date);
 }
 
@@ -130,7 +149,7 @@ export function confiscateHolder(w, holderType, holderId, date, reason) {
   const moved = [];
   for (const r of holdingsOf(w, holderType, holderId)) {
     if (r.kind === 'honjo' || r.kind === 'zaichou') continue;
-    endRight(r, date, `confiscated:${reason}`);
+    endRight(w, r, date, `confiscated:${reason}`);
     if (!moved.includes(r.estateId)) moved.push(r.estateId);
   }
   for (const id of moved) {
@@ -145,7 +164,9 @@ export function confiscateHolder(w, holderType, holderId, date, reason) {
 /** 恩賞として幕府の所領に地頭職を与える（現地の実効支配も地頭に移る） */
 export function grantJitou(w, estateId, holderType, holderId, date, note = '恩賞') {
   for (const r of rightsOf(w, estateId)) {
-    if (r.holderType === 'bakufu' && (r.kind === 'chigyou' || r.kind === 'effective')) endRight(r, date, 'granted');
+    if (r.holderType === 'bakufu' && (r.kind === 'chigyou' || r.kind === 'effective')) endRight(w, r, date, 'granted');
+    // 一つの所領に地頭は一人：新たな補任は前任の地頭職を改める
+    if (r.kind === 'jitou' && !(r.holderType === holderType && r.holderId === holderId)) endRight(w, r, date, 'replaced');
   }
   addRight(w, estateId, { kind: 'jitou', holderType, holderId, certainty: 'D', note }, date);
   setEffective(w, estateId, holderType, holderId, date, 'D', note);
@@ -170,7 +191,7 @@ function collectRate(w, r, apId) {
   return Math.min(1, 0.6 + admin / 250 + steward);
 }
 
-/** 1か月分の収入の配分。戻り値 [{ right, amount }] と、押領分 */
+/** 1か月分の収入の配分。戻り値 [{ right, amount }]。地頭の徴収と本所への納入・得分も記録する（estate.ledger） */
 export function estateIncome(w, estate, date, apId) {
   const rights = rightsOf(w, estate.id);
   const eff = effectiveRight(w, estate.id);
@@ -180,36 +201,70 @@ export function estateIncome(w, estate, date, apId) {
   const base = (estate.annualYield / 12) * factor;
   const out = [];
   let rest = 1;
-  for (const kind of ['honjo', 'jitou', 'zaichou']) {
+  const hasRyoke = rights.some((r) => r.kind === 'ryoke');
+  for (const kind of ['honjo', 'ryoke', 'jitou', 'zaichou', 'shokan', 'azukari']) {
     const rs = rights.filter((r) => r.kind === kind);
     if (!rs.length) continue;
-    rest -= SHARE[kind];
-    for (const r of rs) out.push({ right: r, share: SHARE[kind] / rs.length });
+    let share = kind === 'ryoke' ? SHARE.honjo * RYOKE_SPLIT : kind === 'honjo' && hasRyoke ? SHARE.honjo * (1 - RYOKE_SPLIT) : SHARE[kind];
+    rest -= share;
+    for (const r of rs) out.push({ right: r, share: share / rs.length });
   }
   // 残り：知行の持ち主（なければ実効支配者）
   const chig = rights.filter((r) => r.kind === 'chigyou');
   if (chig.length) for (const r of chig) out.push({ right: r, share: rest / chig.length });
   else if (eff) out.push({ right: eff, share: rest });
 
+  // 地頭の在り方：地頭請（定額）・押領（本所への納入を止める）
+  const jito = rights.find((r) => r.kind === 'jitou' && r.holderType !== 'external');
+  const mode = jito ? estate.jitoMode ?? 'normal' : 'normal';
+  const lord = (r) => r.kind === 'honjo' || r.kind === 'ryoke';
   let seized = 0;
+  let toLord = 0;
+  let owed = 0;
   const res = [];
-  estate.dispute = null;
+  estate.dispute = estate.arrears > 0 ? { kind: 'arrears' } : null;
   for (const o of out) {
     let amt = base * o.share;
+    if (jito && lord(o.right)) {
+      if (mode === 'ukesho') amt = ((estate.ukeshoAmount ?? 0) / 12) * (o.share / (SHARE.honjo || 1));
+      owed += amt;
+      if (mode === 'oryo') {
+        // 押領：本所・領家に届くはずの年貢を地頭が押さえる（未納として積み上がる）
+        estate.arrears = (estate.arrears ?? 0) + amt;
+        seized += amt;
+        continue;
+      }
+      toLord += amt;
+      res.push({ right: o.right, amount: amt });
+      continue;
+    }
     if (o.right.holderType === 'external') {
       res.push({ right: o.right, amount: amt });
       continue;
     }
     amt *= collectRate(w, o.right, apId);
     // 権利者が現地を押さえていなければ、半分しか届かず、残りは実効支配者が押さえる（押領）
-    if (eff && !sameHolder(o.right, eff) && o.right.kind !== 'honjo' && o.right.kind !== 'zaichou' && o.right !== eff) {
+    if (eff && !sameHolder(o.right, eff) && !lord(o.right) && o.right.kind !== 'zaichou' && o.right !== eff) {
       seized += amt * 0.5;
       amt *= 0.5;
       estate.dispute = { claimant: { type: o.right.holderType, id: o.right.holderId }, occupant: { type: eff.holderType, id: eff.holderId } };
     }
     res.push({ right: o.right, amount: amt });
   }
-  if (seized && eff) res.push({ right: eff, amount: seized, seized: true });
+  if (mode === 'ukesho' && jito) {
+    // 地頭請：本所への定額を差し引いた残りは地頭の取り分
+    const surplus = Math.max(0, base * SHARE.honjo - toLord);
+    if (surplus) res.push({ right: jito, amount: surplus * collectRate(w, jito, apId) });
+  }
+  if (seized) res.push({ right: mode === 'oryo' && jito ? jito : eff, amount: seized, seized: true });
+  if (jito) {
+    const L = (estate.ledger && estate.ledger.year === date.year) ? estate.ledger : (estate.ledger = { year: date.year, collected: 0, toLord: 0, owed: 0, jitoTokubun: 0, withheld: 0 });
+    L.collected += base;
+    L.toLord += toLord;
+    L.owed += owed;
+    L.withheld += mode === 'oryo' ? owed : 0;
+    L.jitoTokubun += res.filter((x) => x.right === jito).reduce((s2, x) => s2 + x.amount, 0);
+  }
   return res;
 }
 
@@ -248,15 +303,19 @@ export function runEconomy(w, date, notify, opts = {}) {
     }
   }
   // 新たに使えるようになる所領（平家没官領など）
+  const addedTexts = new Set();
   for (const e of w.scenarioEstates ?? []) {
-    if (!e.added && compareMonth(e.availableFrom, date) <= 0) {
-      e.added = true;
-      addEstate(w, e, date);
+    if (e.added || compareMonth(e.availableFrom, date) > 0) continue;
+    if (e.requiresFlag && !w.eventState?.flags?.[e.requiresFlag]) {
+      // 前提の出来事が起きないまま時が過ぎれば、その所領は生じない（例：承久の乱で幕府が勝たなかった）
+      if (compareMonth({ year: e.availableFrom.year + 3, month: e.availableFrom.month }, date) <= 0) e.added = 'never';
+      continue;
     }
+    e.added = true;
+    addEstate(w, e, date);
+    addedTexts.add(e.addedText ?? '平家から没収された所領（平家没官領）が鎌倉殿に与えられ、幕府が恩賞として与えられる所領が増えました（史実準拠。個々の所在は仮配置）。');
   }
-  if ((w.scenarioEstates ?? []).some((e) => e.added && compareMonth(e.availableFrom, date) === 0)) {
-    notify(`平家から没収された所領（平家没官領）が鎌倉殿に与えられ、幕府が恩賞として与えられる所領が増えました（史実準拠。個々の所在は仮配置）。`, []);
-  }
+  for (const t of addedTexts) notify(t, []);
   for (const ev of w.landEvents ?? []) {
     if (!ev.done && compareMonth(ev, date) <= 0) {
       ev.done = true;

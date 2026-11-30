@@ -14,12 +14,17 @@ import { runEconomy, annualRewards } from './economy.js';
 import { runInformation } from './intel.js';
 import { stepMilitary } from './military.js';
 import { DEATH_KIND_LABELS } from './constants.js';
-import { driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
+import { addMemory, driftRelationships, activeMarriagesOf, spouseIdOf } from './relations.js';
 import { birthConditionMet, endMarriage, formMarriage, processFertility } from './marriage.js';
 import { resolveSuccession } from './houses.js';
 import { eventOwnsDeath, processEras, processEvents } from './events.js';
 import { kokushiIncome, stepCourt } from './court.js';
 import { evaluate, evaluationSummary } from './evaluation.js';
+import { endAppointment, workloadOf } from './appointments.js';
+import { processAppointments } from './recommend.js';
+import { stepOrders } from './orders.js';
+import { stepManors } from './manors.js';
+import { stepMasako } from './masako.js';
 import { kamakuraDono } from './politics.js';
 
 export class MonthProcessError extends Error {
@@ -149,6 +154,8 @@ export function killPerson(w, ctx, p, death) {
   if (p.status !== 'alive') return false;
   // 義時の死：家督相続などで状態が変わる前の、生前最後の姿で天下掌握を評価する
   const finalEval = p.id === w.player.personId ? evaluate(w, ctx.date) : null;
+  // 官職・役職は死によって離任する（家に属する地頭職は家に残るが、継承には安堵が要る）
+  endAppointment(w, { personId: p.id, holderType: 'person' }, ctx.date, 'death');
   p.status = 'dead';
   // JSON保存で消える undefined を残さない（セーブ前後で状態を完全一致させるため）
   const clean = Object.fromEntries(Object.entries(death).filter(([, v]) => v !== undefined && v !== null));
@@ -384,6 +391,8 @@ function stepEvents(w, ctx) {
     }
   }
 
+  // 任命待ち（推挙・官職欲求）の審議
+  processAppointments(w, ctx.date, (text, ids) => notice(w, ctx, 'office', text, ids ?? []));
   // 時代の変わり目（その時代に名の見える人々の登場）
   processEras(w, ctx.date, (text, ids) => notice(w, ctx, 'age', text, ids ?? []));
   // 史実イベント（発生条件・選択・代替結果つき）
@@ -394,6 +403,22 @@ function stepEvents(w, ctx) {
   // 朝廷：天皇・院・摂関の交代、叙位任官、朝廷との関係の自然な変化
   stepCourt(w, ctx.date, (text, ids, certainty) => notice(w, ctx, 'court', text, ids ?? [], certainty ? { certainty } : {}));
 
+  // 権力集中への警戒：中枢の機関を2つ以上握る義時を、有力者が警戒する
+  const load = workloadOf(w, w.player.personId);
+  if (load.concentration && w.persons[w.player.personId]?.status === 'alive') {
+    const watchers = Object.values(w.persons).filter((p) => p.status === 'alive' && p.adult && !p.fictional && p.id !== w.player.personId && ((p.personality?.ambition ?? 50) >= 60 || p.id === 'person_hojo_masako' || p.houseId === 'house_minamoto_kawachi'));
+    for (const p of watchers) if (nextRandom(w.random) < 0.08) addMemory(w, p.id, w.player.personId, 'wariness', '幕府の中枢の職を一手に握っている', ctx.date, { wariness: 3 });
+    if (!w.player.concentrationWarned) {
+      w.player.concentrationWarned = true;
+      notice(w, ctx, 'office', '義時が幕府の中枢の職を兼ねて握ったことで、御家人や北条一門、将軍家の周辺に警戒が広がり始めています。', []);
+    }
+  } else w.player.concentrationWarned = false;
+
+  // 朝廷の解任命令と使者、本所の訴え（仕様書 v1.1）
+  stepOrders(w, ctx.date, (text, ids, type) => notice(w, ctx, type ?? 'order', text, ids ?? []));
+  stepManors(w, ctx.date, (text, ids) => notice(w, ctx, 'land', text, ids ?? []));
+  stepMasako(w, ctx.date, (text, ids) => notice(w, ctx, 'politics', text, ids ?? []));
+
   // 役職の設置・廃止と、空席の補充（人事）。移動・登場の後に行う
   establishOffices(w, ctx.date, pn);
 }
@@ -402,7 +427,10 @@ function stepCommit(w, ctx) {
   w.calendar = { ...ctx.date };
   w.lastCommittedMonth = ctx.key;
   w.player.reservedActions = [];
-  w.player.actionPoints = w.player.maxActionPoints;
+  // 兼任の負担：幕府の職を3つ以上兼ねると、政務に追われて行動回数が1減る
+  const load = workloadOf(w, w.player.personId);
+  w.player.workload = load;
+  w.player.actionPoints = Math.max(1, w.player.maxActionPoints - load.apPenalty);
   w.notifications = ctx.notices.slice();
   delete w.processing;
 }

@@ -463,7 +463,7 @@ E.append({
       {'kill':TANEYOSHI,'kind':'suicide'},{'kill':HIROTSUNA,'kind':'execution'},{'kill':GOTO,'kind':'execution'},{'kill':HIDEYASU,'kind':'execution'},
       {'exile':KONO,'place':'奥州'},{'exile':OUCHI,'place':'配流'},{'confine':CHIKAHIRO,'place':'出家・籠居'},{'fallHouse':'house_hideyasu'},
       {'notice':'院方についた御家人は処刑・配流され、所領は没収されて幕府方の御家人に恩賞として分け与えられました（新補地頭）。'}],
-     mods=[(ch('march'),15),(ch('defend'),-15),(ch('negotiate'),-40),([{'influence':5}],10),([{'dead':MASAKO}],-10),([{'relationBelow':[YOSHIMURA,'player','trust',30]}],-15)],historical=True),
+     mods=[(ch('march'),15),(ch('defend'),-15),(ch('negotiate'),-40),([{'influence':5}],10),([{'dead':MASAKO}],-10),([{'flag':'masako_speech'}],12),([{'relationBelow':[YOSHIMURA,'player','trust',30]}],-15)],historical=True),
    O('court_victory',10,'院方の勢いは強く、御家人の多くが去就に迷いました。幕府軍は敗れ、鎌倉は危機に陥りました。',
      [{'risk':0.6,'kind':'execution','cause':'承久の乱で院方に追討される'},{'flag':'jokyu_court_win'},{'court':{'autonomy':30,'antiBakufu':10,'military':-30}},{'prestige':['house_hojo_main',-20]}],
      mods=[(ch('defend'),10),([{'relationBelow':[YOSHIMURA,'player','trust',30]}],15),([{'subordinationBelow':25}],10),([{'influenceBelow':4}],10)]),

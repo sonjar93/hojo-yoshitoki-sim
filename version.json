@@ -1,7 +1,8 @@
 {
-  "version": "0.9.1",
+  "version": "0.10.0",
   "modules": [
     "js/engine/actions.js",
+    "js/engine/appointments.js",
     "js/engine/calendar.js",
     "js/engine/compress.js",
     "js/engine/constants.js",
@@ -12,13 +13,17 @@
     "js/engine/factions.js",
     "js/engine/houses.js",
     "js/engine/intel.js",
+    "js/engine/manors.js",
     "js/engine/marriage.js",
+    "js/engine/masako.js",
     "js/engine/migration.js",
     "js/engine/military.js",
     "js/engine/monthly.js",
     "js/engine/npc.js",
+    "js/engine/orders.js",
     "js/engine/persons.js",
     "js/engine/politics.js",
+    "js/engine/recommend.js",
     "js/engine/relations.js",
     "js/engine/rng.js",
     "js/engine/save.js",
@@ -27,6 +32,7 @@
     "js/engine/world.js",
     "js/main.js",
     "js/ui/court.js",
+    "js/ui/institutions.js",
     "js/ui/map.js",
     "js/ui/records.js"
   ]

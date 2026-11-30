@@ -4009,6 +4009,14 @@
       {
        "when": [
         {
+         "flag": "masako_speech"
+        }
+       ],
+       "add": 12
+      },
+      {
+       "when": [
+        {
          "relationBelow": [
           "person_miura_yoshimura",
           "player",

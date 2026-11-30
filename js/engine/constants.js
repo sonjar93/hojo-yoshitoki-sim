@@ -1,7 +1,7 @@
 // バージョン情報。セーブデータの互換性判定に使う。
 // schemaVersion を上げたら js/engine/migration.js に移行処理を必ず追加すること。
-export const GAME_VERSION = '0.9.1';
-export const SCHEMA_VERSION = 9;
+export const GAME_VERSION = '0.10.0';
+export const SCHEMA_VERSION = 10;
 export const SAVE_FORMAT = 'hojo-yoshitoki-save';
 
 // 史実データの確度ラベル（仕様書 16-2）

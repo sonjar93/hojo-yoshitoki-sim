@@ -18,7 +18,17 @@
       "discipline",
       "confine"
     ],
-    "note": "御家人の統率・警察を担う。初代別当は和田義盛（A）。1213年の和田合戦後に北条義時が兼ねる（A）。"
+    "note": "御家人の統率・警察を担う。初代別当は和田義盛（A）。1213年の和田合戦後に北条義時が兼ねる（A）。",
+    "authority": {
+      "honor": 3,
+      "admin": 2,
+      "personnel": 2,
+      "military": 5,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 1
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_kumonjo_betto",
@@ -43,7 +53,17 @@
       "administration",
       "recommend"
     ],
-    "note": "一般政務・財政を担う。のち政所に改められる。"
+    "note": "一般政務・財政を担う。のち政所に改められる。",
+    "authority": {
+      "honor": 3,
+      "admin": 5,
+      "personnel": 2,
+      "military": 0,
+      "finance": 4,
+      "judicial": 1,
+      "documents": 5
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_monchujo_shitsuji",
@@ -62,7 +82,17 @@
     "powers": [
       "lawsuit"
     ],
-    "note": "訴訟・裁判を担う。初代執事は三善康信（A）。"
+    "note": "訴訟・裁判を担う。初代執事は三善康信（A）。",
+    "authority": {
+      "honor": 2,
+      "admin": 3,
+      "personnel": 0,
+      "military": 0,
+      "finance": 0,
+      "judicial": 5,
+      "documents": 3
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_mandokoro_betto",
@@ -83,7 +113,17 @@
       "administration",
       "recommend"
     ],
-    "note": "公文所を改めた政務機関。別当は大江広元（A）。"
+    "note": "公文所を改めた政務機関。別当は大江広元（A）。",
+    "authority": {
+      "honor": 4,
+      "admin": 5,
+      "personnel": 3,
+      "military": 0,
+      "finance": 5,
+      "judicial": 2,
+      "documents": 5
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_shikken",
@@ -107,7 +147,17 @@
       "confine",
       "exile"
     ],
-    "note": "将軍を補佐して幕政を主導する。1203年に北条時政が就いたのが始まりとされる（B）。"
+    "note": "将軍を補佐して幕政を主導する。1203年に北条時政が就いたのが始まりとされる（B）。",
+    "authority": {
+      "honor": 5,
+      "admin": 4,
+      "personnel": 5,
+      "military": 3,
+      "finance": 3,
+      "judicial": 4,
+      "documents": 4
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_shugo_izu",
@@ -125,10 +175,21 @@
     "weight": 10,
     "stat": "leadership",
     "powers": [
-      "province_discipline"
+      "province_discipline",
+      "taibon_sankajo"
     ],
     "holderCertainty": "B",
-    "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。伊豆国の歴代守護は有力説。"
+    "note": "一国単位の軍事・警察の職。大犯三箇条（大番催促・謀反人の追捕・殺害人の追捕）が中心で、国司の行政権や荘園領主・地頭の権利は奪わない（仕様書 v1.1 3.1）。",
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_shugo_sagami",
@@ -147,10 +208,21 @@
     "weight": 10,
     "stat": "leadership",
     "powers": [
-      "province_discipline"
+      "province_discipline",
+      "taibon_sankajo"
     ],
     "holderCertainty": "A",
-    "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。相模国の歴代守護は史料で確認。"
+    "note": "一国単位の軍事・警察の職。大犯三箇条（大番催促・謀反人の追捕・殺害人の追捕）が中心で、国司の行政権や荘園領主・地頭の権利は奪わない（仕様書 v1.1 3.1）。",
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_shugo_shimousa",
@@ -168,10 +240,21 @@
     "weight": 10,
     "stat": "leadership",
     "powers": [
-      "province_discipline"
+      "province_discipline",
+      "taibon_sankajo"
     ],
     "holderCertainty": "A",
-    "note": "文治元年（1185年）11月の勅許により置かれた守護（A）。下総国の歴代守護は史料で確認。"
+    "note": "一国単位の軍事・警察の職。大犯三箇条（大番催促・謀反人の追捕・殺害人の追捕）が中心で、国司の行政権や荘園領主・地頭の権利は奪わない（仕様書 v1.1 3.1）。",
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_kyoto_shugo",
@@ -196,7 +279,17 @@
     "powers": [
       "court_liaison"
     ],
-    "note": "京の治安と朝廷との交渉にあたる。初代は北条時政（1185年11月・A）。承久の乱後は六波羅探題に改められる（A）。"
+    "note": "京の治安と朝廷との交渉にあたる。初代は北条時政（1185年11月・A）。承久の乱後は六波羅探題に改められる（A）。",
+    "authority": {
+      "honor": 3,
+      "admin": 2,
+      "personnel": 1,
+      "military": 3,
+      "finance": 0,
+      "judicial": 2,
+      "documents": 2
+    },
+    "eligibility": "gokenin"
   },
   {
     "id": "office_rokuhara",
@@ -215,6 +308,416 @@
       "court_liaison",
       "court_watch"
     ],
-    "note": "承久の乱の後、京に置かれて朝廷を監視し西国の御家人を統べた。初代は北条泰時・時房（1221年・A）。この歴史では乱に幕府が勝った場合にのみ置かれる。"
+    "note": "承久の乱の後、京に置かれて朝廷を監視し西国の御家人を統べた。初代は北条泰時・時房（1221年・A）。この歴史では乱に幕府が勝った場合にのみ置かれる。",
+    "authority": {
+      "honor": 4,
+      "admin": 3,
+      "personnel": 3,
+      "military": 4,
+      "finance": 1,
+      "judicial": 4,
+      "documents": 3
+    },
+    "eligibility": "gokenin"
+  },
+  {
+    "id": "office_shugo_hitachi",
+    "name": "常陸国守護",
+    "institution": "守護",
+    "province": "常陸国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_hatta_tomoie"
+    ],
+    "holderCertainty": "B",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_shimotsuke",
+    "name": "下野国守護",
+    "institution": "守護",
+    "province": "下野国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_oyama_tomomasa"
+    ],
+    "holderCertainty": "B",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_suruga",
+    "name": "駿河国守護",
+    "institution": "守護",
+    "province": "駿河国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_hojo_tokimasa"
+    ],
+    "holderCertainty": "C",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。北条氏が守護を務めたとされる（推定）。"
+  },
+  {
+    "id": "office_shugo_totomi",
+    "name": "遠江国守護",
+    "institution": "守護",
+    "province": "遠江国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_yasuda_yoshisada"
+    ],
+    "holderCertainty": "B",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_shinano",
+    "name": "信濃国守護",
+    "institution": "守護",
+    "province": "信濃国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_hiki_yoshikazu"
+    ],
+    "holderCertainty": "B",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_kozuke",
+    "name": "上野国守護",
+    "institution": "守護",
+    "province": "上野国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_hiki_yoshikazu"
+    ],
+    "holderCertainty": "C",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_omi",
+    "name": "近江国守護",
+    "institution": "守護",
+    "province": "近江国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_sasaki_sadatsuna",
+      "person_sasaki_hirotsuna"
+    ],
+    "holderCertainty": "A",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_kai",
+    "name": "甲斐国守護",
+    "institution": "守護",
+    "province": "甲斐国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [
+      "person_takeda_nobuyoshi"
+    ],
+    "holderCertainty": "C",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。"
+  },
+  {
+    "id": "office_shugo_kazusa",
+    "name": "上総国守護",
+    "institution": "守護",
+    "province": "上総国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [],
+    "holderCertainty": "C",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。在任者は確定しない。"
+  },
+  {
+    "id": "office_shugo_awa",
+    "name": "安房国守護",
+    "institution": "守護",
+    "province": "安房国",
+    "established": {
+      "year": 1185,
+      "month": 11
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [],
+    "holderCertainty": "C",
+    "weight": 10,
+    "stat": "leadership",
+    "powers": [
+      "province_discipline",
+      "taibon_sankajo"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 0,
+      "personnel": 0,
+      "military": 4,
+      "finance": 0,
+      "judicial": 1,
+      "documents": 0
+    },
+    "eligibility": "gokenin",
+    "note": "一国単位の軍事・警察の職。大犯三箇条が中心で、国司の行政権や荘園領主・地頭の権利は奪わない。在任者は確定しない。"
+  },
+  {
+    "id": "office_rensho",
+    "name": "連署",
+    "institution": "連署",
+    "established": {
+      "year": 1225,
+      "month": 7
+    },
+    "establishedCertainty": "C",
+    "historicalHolders": [
+      "person_hojo_tokifusa"
+    ],
+    "weight": 35,
+    "stat": "politics",
+    "powers": [
+      "recommend"
+    ],
+    "authority": {
+      "honor": 4,
+      "admin": 3,
+      "personnel": 3,
+      "military": 1,
+      "finance": 2,
+      "judicial": 3,
+      "documents": 5
+    },
+    "eligibility": "hojo",
+    "note": "執権を補佐し、幕府の文書に執権と並んで署判する。北条時房の就任を1224年とする説もある（C）。執権の独走を抑える役も持つ。"
+  },
+  {
+    "id": "office_hyojoshu",
+    "name": "評定衆",
+    "institution": "評定衆",
+    "established": {
+      "year": 1225,
+      "month": 12
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [],
+    "weight": 20,
+    "stat": "administration",
+    "powers": [
+      "lawsuit"
+    ],
+    "authority": {
+      "honor": 3,
+      "admin": 3,
+      "personnel": 1,
+      "military": 0,
+      "finance": 1,
+      "judicial": 4,
+      "documents": 2
+    },
+    "eligibility": "gokenin",
+    "note": "重要な政務・訴訟を合議する（1225年設置・A）。"
+  },
+  {
+    "id": "office_hikitsuke",
+    "name": "引付衆",
+    "institution": "引付",
+    "established": {
+      "year": 1249,
+      "month": 12
+    },
+    "establishedCertainty": "A",
+    "historicalHolders": [],
+    "weight": 10,
+    "stat": "administration",
+    "powers": [
+      "lawsuit"
+    ],
+    "authority": {
+      "honor": 2,
+      "admin": 2,
+      "personnel": 0,
+      "military": 0,
+      "finance": 0,
+      "judicial": 4,
+      "documents": 2
+    },
+    "eligibility": "gokenin",
+    "note": "訴訟の審理を分担し、裁判を速める（1249年設置・A）。"
   }
 ]

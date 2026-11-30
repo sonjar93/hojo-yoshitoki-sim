@@ -11,6 +11,9 @@ import { seedKnowledge } from './intel.js';
 import { compareMonth } from './calendar.js';
 import { initCourt, courtData, applyRankEvent } from './court.js';
 import { markLegacyEvents, eraDefs } from './events.js';
+import { recordAppointment } from './appointments.js';
+import { establishOffices } from './politics.js';
+import { courtData as courtDefs } from './court.js';
 
 const HOUSE_DEFAULTS = { prestige: 30, stance: 'neutral', surname: '', heirId: null };
 const RULE_DEFAULTS = { startingWealth: 20, monthlyAllowance: 4, monthlyAllowanceHead: 10 };
@@ -268,6 +271,69 @@ function migrate8to9(w, ctx = {}) {
   return w;
 }
 
+/** schema 9 → 10：任命台帳・朝廷の命令・荘園公領制・幕府機構の拡張（仕様書 v1.1） */
+function migrate9to10(w, ctx = {}) {
+  const sc = ctx.scenario;
+  const date = w.calendar;
+  w.orders ??= [];
+  w.documents ??= [];
+  // 任命台帳を、これまでの役職・官位・地頭職から起こす（失われる記録がないように）
+  if (!w.appointments) {
+    w.appointments = [];
+    for (const o of Object.values(w.offices ?? {})) {
+      for (const h of o.history ?? []) {
+        const r = recordAppointment(w, { personId: h.personId, officeType: o.institution === '守護' ? 'shugo' : 'bakufu_office', officeId: o.id, jurisdictionId: o.province ?? null, label: o.name, date: h.from, certainty: (o.historicalHolders ?? []).includes(h.personId) ? 'B' : 'D', docType: null });
+        if (h.to) {
+          r.status = 'dismissed';
+          r.dismissedAt = { ...h.to };
+        }
+      }
+    }
+    for (const p of Object.values(w.persons)) {
+      for (const t of p.courtTitles ?? []) {
+        const def = courtDefs().titles.find((x) => x.id === t.titleId);
+        const r = recordAppointment(w, { personId: p.id, officeType: def?.kind === 'kami' ? 'kokushi' : 'court_office', officeId: t.titleId, jurisdictionId: def?.province ?? null, label: def?.name ?? t.titleId, date: t.from, docType: null });
+        if (t.to || p.status === 'dead') {
+          r.status = 'dismissed';
+          r.dismissedAt = t.to ? { ...t.to } : { ...(p.death ?? date) };
+        }
+      }
+      if (p.courtRank && p.courtRank !== 'none' && p.status === 'alive') recordAppointment(w, { personId: p.id, officeType: 'court_rank', officeId: p.courtRank, label: p.courtRank, date: (p.courtHistory ?? []).filter((x) => x.kind === 'rank').at(-1)?.date ?? date, docType: null });
+    }
+    for (const r of w.landRights ?? []) {
+      if (r.kind !== 'jitou' || !['person', 'house'].includes(r.holderType)) continue;
+      const pid = r.holderType === 'person' ? r.holderId : w.houses[r.holderId]?.headId ?? null;
+      const a = recordAppointment(w, { personId: pid, holderType: r.holderType, holderId: r.holderId, officeType: 'jito', officeId: r.id, jurisdictionId: r.estateId, label: `${w.estates[r.estateId]?.name ?? ''}の地頭職`, date: r.since ?? date, certainty: r.certainty, docType: null });
+      if (r.end) {
+        a.status = 'dismissed';
+        a.dismissedAt = { ...r.end };
+      }
+    }
+  }
+  if (sc) {
+    const srcE = Object.fromEntries((sc.estates ?? []).map((e) => [e.id, e]));
+    for (const e of Object.values(w.estates)) {
+      const s = srcE[e.id] ?? srcE[e.partOf];
+      e.landType ??= s?.landType ?? ({ go: 'kokugaryo', kouryou: 'kokugaryo' }[e.type] ?? 'shoen');
+      if (e.landType === 'shoen') {
+        e.honjoKind ??= s?.honjoKind ?? 'unknown';
+        e.annualTribute ??= s?.annualTribute ?? Math.round(e.annualYield * 0.35);
+      }
+    }
+    // 新しく加えた所領（西国の平家没官領・承久の没収地）
+    const known = new Set([...Object.keys(w.estates), ...(w.scenarioEstates ?? []).map((e) => e.id)]);
+    for (const e of sc.estates ?? []) if (e.availableFrom && !known.has(e.id)) (w.scenarioEstates ??= []).push(deepClone(e));
+    for (const o of sc.offices ?? []) {
+      if (!w.offices[o.id]) w.offices[o.id] = { ...deepClone(o), active: false, holderId: null, history: [] };
+      else Object.assign(w.offices[o.id], { authority: deepClone(o.authority), powers: deepClone(o.powers), province: o.province ?? w.offices[o.id].province, eligibility: o.eligibility });
+    }
+    establishOffices(w, date, () => {}, { quiet: true });
+    for (const s of sc.sources ?? []) if (!w.sources.some((x) => x.id === s.id)) w.sources.push(deepClone(s));
+    w.meta.scenarioVersion = sc.meta.version;
+  }
+  return w;
+}
+
 export const MIGRATIONS = {
   1: migrate1to2,
   2: migrate2to3,
@@ -277,6 +343,7 @@ export const MIGRATIONS = {
   6: migrate6to7,
   7: migrate7to8,
   8: migrate8to9,
+  9: migrate9to10,
 };
 
 export class MigrationError extends Error {}
