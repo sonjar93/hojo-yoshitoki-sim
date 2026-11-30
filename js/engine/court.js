@@ -294,7 +294,7 @@ export function stepCourt(w, date, notify) {
   drift('antiBakufu', anti, 0.1);
   // 関係の4項目は、働きかけがなければ少しずつ薄れる
   for (const k of ['emperor', 'cloistered', 'courtiers', 'regent']) {
-    if (m[k] > 30) m[k] = clamp(m[k] - 0.6);
+    if (m[k] > 30) m[k] = clamp(m[k] - 0.4);
   }
   // 天皇が幼ければ天皇との関係は院・摂関に従う
   const em = w.persons[emperorId(w, date)];
@@ -439,7 +439,7 @@ export function courtGift(w, target, date, amount = 30) {
   const heads = courtHeads(w, date);
   const personId = target === 'chiten' ? heads.chiten?.id : target === 'emperor' ? heads.emperor?.id : target === 'regent' ? heads.regent?.id : null;
   const recent = (w.court.giftLog ?? []).filter((g) => g.target === target && toIndex(date) - g.at < 6).length;
-  const gain = Math.max(2, Math.round((amount / 3) / (1 + recent)));
+  const gain = Math.max(2, Math.round((amount / 2.5) / (1 + recent)));
   adjustCourt(w, { [t.metric]: gain, ...t.also });
   (w.court.giftLog ??= []).push({ target, at: toIndex(date) });
   w.court.giftLog = w.court.giftLog.filter((g) => toIndex(date) - g.at < 12);

@@ -16,7 +16,9 @@ import { RIGHT_LABELS, ESTATE_TYPE_LABELS, CERTAINTY_STAGE, rightsOf, effectiveR
 import { retainerCap, setRetainerRole } from './engine/actions.js';
 import { createMapView } from './ui/map.js';
 import { createCourtView } from './ui/court.js';
-import { chooseEventOption } from './engine/events.js';
+import { createRecordsView } from './ui/records.js';
+import { infoLevelAbout } from './engine/intel.js';
+import { chooseEventOption, pendingDecisions } from './engine/events.js';
 import { titleText } from './engine/court.js';
 import { known, FIELD_LABELS, SOURCE_LABELS, ROLE_LABELS, describeValue, confidence, confidenceLabel, freshnessMonths } from './engine/intel.js';
 import { estimatedActionSupport } from './engine/politics.js';
@@ -32,13 +34,16 @@ const state = {
   saves: null,
   tab: 'home',
   busy: false,
-  filters: { q: '', house: '', status: 'alive' },
+  filters: { q: '', house: '', status: 'alive', office: '', age: '', rel: '', info: '' },
+  tlView: 'log',
+  bioPerson: null,
   tlFilter: 'all',
 };
 
 const $app = document.getElementById('app');
 let mapView = null;
 let courtView = null;
+let recordsView = null;
 const $modal = document.getElementById('modal-root');
 
 // ---------- 小道具 ----------
@@ -98,6 +103,7 @@ async function boot() {
   }
   mapView = createMapView({ state, esc, personLink, toast, render, openModal, closeModal });
   courtView = createCourtView({ state, esc, personLink, cert });
+  recordsView = createRecordsView({ state, esc, personLink, cert });
   renderTitle();
 }
 
@@ -123,7 +129,7 @@ function renderTitle() {
       <button class="btn" data-act="open-saves" ${state.saves ? '' : 'disabled'}>セーブデータを選ぶ</button>
       <label class="btn" style="cursor:pointer">ファイルから読み込む<input type="file" accept=".json,application/json" data-act="import" hidden></label>
     </div>
-    <div class="title-foot">Version ${esc(GAME_VERSION)}（開発 Phase 8：朝廷・院政・官位・イベント分岐）<br>
+    <div class="title-foot">Version ${esc(GAME_VERSION)}（Phase 9：通しプレイ対応）<br>
     人物の能力値・性格はゲームバランス用の仮置きで、史実の評価ではありません。</div>
   </div></div>`;
 }
@@ -595,6 +601,7 @@ function renderPolitics() {
   return `<h2>政治・派閥</h2>
   <div class="grid-home">
     <div class="stack">
+      ${recordsView.outlookCard()}
       <section class="card"><div class="card-head"><h3>影響力</h3><span class="muted">第${inf.level}段階</span></div>
         <div class="levels">${LEVELS.map((l) => `<span class="lv ${l.level === inf.level ? 'now' : l.level < inf.level ? 'past' : ''}" title="${esc(l.scope)}">${l.level}</span>`).join('')}</div>
         <p style="margin:.5rem 0 .2rem"><b>${esc(inf.label)}</b>　<span class="tiny">${esc(inf.scope)}</span></p>
@@ -733,6 +740,18 @@ function renderPeople() {
   if (f.status !== 'all') list = list.filter((p) => p.status === f.status);
   if (f.house) list = list.filter((p) => p.houseId === f.house);
   if (q) list = list.filter((p) => [p.name, p.reading, p.childName, p.commonName, ...(p.aliases ?? [])].some((s) => s && s.includes(q)));
+  if (f.office === 'any') list = list.filter((p) => officesHeld(w, p.id).length || titleText(p));
+  else if (f.office === 'bakufu') list = list.filter((p) => officesHeld(w, p.id).length);
+  else if (f.office === 'court') list = list.filter((p) => titleText(p));
+  const AGE = { child: [0, 14], young: [15, 29], prime: [30, 49], old: [50, 200] };
+  if (f.age && AGE[f.age]) list = list.filter((p) => { const a = ageAt(p, w.calendar)?.value; return a != null && a >= AGE[f.age][0] && a <= AGE[f.age][1]; });
+  const pid = w.player.personId;
+  const disp = (p) => { const k = knownDisposition(w, p.id); if (!k) return null; const v = k.value; return (v.affection ?? 40) + (v.trust ?? 30) - (v.grudge ?? 0) * 1.5 - (v.wariness ?? 0) * 0.5; };
+  if (f.rel === 'friendly') list = list.filter((p) => p.id !== pid && (disp(p) ?? 0) >= 90);
+  else if (f.rel === 'hostile') list = list.filter((p) => p.id !== pid && disp(p) != null && disp(p) < 45);
+  else if (f.rel === 'unknown') list = list.filter((p) => p.id !== pid && disp(p) == null);
+  else if (f.rel === 'kin') list = list.filter((p) => p.id !== pid && kinshipLabel(w, pid, p.id));
+  if (f.info) list = list.filter((p) => p.id !== pid && infoLevelAbout(w, p.id).level === f.info);
   list.sort((a, b) => (a.houseId === b.houseId ? 0 : a.houseId < b.houseId ? -1 : 1) || (ageAt(b, w.calendar)?.value ?? 0) - (ageAt(a, w.calendar)?.value ?? 0));
 
   const houses = Object.values(w.houses);
@@ -746,6 +765,10 @@ function renderPeople() {
       <option value="dead" ${f.status === 'dead' ? 'selected' : ''}>故人</option>
       <option value="all" ${f.status === 'all' ? 'selected' : ''}>すべて</option>
     </select>
+    <select data-filter="office">${[['', '役職・官位を問わない'], ['any', '役職か官位あり'], ['bakufu', '幕府の役職あり'], ['court', '官位あり']].map(([v, t]) => `<option value="${v}" ${f.office === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select data-filter="age">${[['', '年齢を問わない'], ['child', '14歳以下'], ['young', '15〜29歳'], ['prime', '30〜49歳'], ['old', '50歳以上']].map(([v, t]) => `<option value="${v}" ${f.age === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select data-filter="rel">${[['', '関係を問わない'], ['kin', '義時の親族'], ['friendly', '好意的（見立て）'], ['hostile', '冷淡・敵意（見立て）'], ['unknown', '本心が分からない']].map(([v, t]) => `<option value="${v}" ${f.rel === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select data-filter="info">${[['', '情報の確度を問わない'], ['高', '情報：確度高'], ['中', '情報：確度中'], ['低', '情報：確度低'], ['なし', '情報なし']].map(([v, t]) => `<option value="${v}" ${f.info === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <span class="muted">${list.length}人</span>
   </div>
   <table class="list">
@@ -777,8 +800,13 @@ function renderTimeline() {
     return `${head}<div class="tl-item ${esc(l.type)}"><span class="muted">${l.date.month}月</span>　<span class="tag ${esc(l.type)}">${esc(TYPE_LABEL[l.type] ?? '')}</span>${esc(l.text)}${cert(l.certainty)}</div>`;
   });
   const opts = [['all', 'すべて'], ['event', '史実の出来事'], ['court', '朝廷'], ['decision', '決断'], ['birth', '誕生'], ['death', '死去'], ['adult', '元服'], ['marriage', '婚姻'], ['faction', '派閥'], ['office', '人事'], ['land', '所領'], ['intel', '情報'], ['war', '合戦'], ['npc', '人の動き'], ['move', '動向'], ['house', '家'], ['era', '改元'], ['action', '行動']];
+  const views = [['log', '年表'], ['bio', '人物伝'], ['land', '所領の移り変わり'], ['power', '勢力の移り変わり']];
+  const tabsHtml = `<div class="seg">${views.map(([v, t]) => `<button class="btn btn-small ${state.tlView === v ? 'btn-primary' : ''}" data-tlview="${v}">${t}</button>`).join('')}</div>`;
+  if (state.tlView === 'bio') return `<h2>年表・記録</h2>${tabsHtml}${recordsView.biography()}`;
+  if (state.tlView === 'land') return `<h2>年表・記録</h2>${tabsHtml}${recordsView.landHistory()}`;
+  if (state.tlView === 'power') return `<h2>年表・記録</h2>${tabsHtml}${recordsView.powerHistory()}`;
   return `
-  <h2>年表・記録</h2>
+  <h2>年表・記録</h2>${tabsHtml}
   <div class="filters"><select data-tl>${opts.map(([v, t]) => `<option value="${v}" ${state.tlFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
   <span class="muted">このゲーム内で実際に起きた出来事のみを記録しています。</span></div>
   ${state.tlFilter === 'all' || state.tlFilter === 'event' ? courtView.branchesCard() : ''}
@@ -888,6 +916,7 @@ function showPerson(id) {
           <p class="tiny">義時が見聞き・報告で得た範囲の見立てです（実際とずれていることがあります）。</p></div>`;
         })()}
         ${p.behaviorNote ? `<div class="section"><h4>行動原理（ゲーム上の仮説）</h4><p style="margin:0">${esc(p.behaviorNote)}</p></div>` : ''}
+        ${recordsView.personHistory(p)}
         ${src.length ? `<div class="section"><h4>参考資料</h4><ul class="tiny" style="margin:0;padding-left:1.1rem">${src.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul></div>` : ''}
       </div>
     </div>`);
@@ -922,22 +951,11 @@ function relationSection(w, p) {
 }
 
 function showEnding() {
-  const g = state.world.gameOver;
-  openModal(`
-    <div class="ending">
-      <div class="big">${g.lifespanCompleted ? '生涯を終えたが、天下掌握は未達' : 'ゲームオーバー'}</div>
-      <p>${esc(formatDate(g.date))}</p>
-      <p>${esc(g.text)}</p>
-      <p class="tiny">義時の後継者への操作の引き継ぎは行いません。</p>
-      <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1rem">
-        <button class="btn" data-close>記録を見る</button>
-        <button class="btn btn-primary" data-act="to-title">タイトルへ</button>
-      </div>
-    </div>`, 'narrow');
+  openModal(recordsView.endingHtml(), 'narrow');
 }
 
 function showNoticesModal(notices, title) {
-  const important = notices.filter((n) => ['war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
+  const important = notices.filter((n) => ['event', 'decision', 'court', 'war', 'intel', 'land', 'birth', 'death', 'adult', 'move', 'era', 'house', 'marriage', 'action', 'faction', 'office'].includes(n.type) || (n.type === 'npc' && /噂：|刺客/.test(n.text)));
   if (!important.length) return;
   openModal(`<button class="btn btn-small btn-ghost close" data-close>閉じる</button>
     <h2>${esc(title)}</h2>${noticeList(important)}
@@ -972,6 +990,11 @@ function advance(months = 1) {
         state.saves?.endProcessing();
       }
       collected.push(...r.notices);
+      // まとめて進めている途中でも、義時が態度を選ぶべき出来事が迫ったら止める
+      if (months > 1 && i < months - 1 && r.notices.some((n) => n.type === 'decision') && pendingDecisions(w).length) {
+        toast('迫る出来事があるため、ここで止めました（本拠で態度を選べます）');
+        break;
+      }
     }
   } catch (e) {
     state.saves?.endProcessing();
@@ -990,6 +1013,11 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('button, tr[data-person], [data-back]');
   if (!t) return;
   if (t.matches('[data-back]') && ev.target !== t) return;
+  if (t.matches('[data-close][data-tab]')) {
+    closeModal();
+    state.tab = t.dataset.tab;
+    return render();
+  }
   if (t.matches('[data-back], [data-close]')) return closeModal();
 
   const d = t.dataset;
@@ -1006,6 +1034,10 @@ document.addEventListener('click', (ev) => {
   }
   if (d.tab) {
     state.tab = d.tab;
+    return render();
+  }
+  if (d.tlview) {
+    state.tlView = d.tlview;
     return render();
   }
   if (d.eventChoose) {
@@ -1238,6 +1270,9 @@ document.addEventListener('change', (ev) => {
     render();
   } else if (el.matches('[data-land-filter]')) {
     state.landFilter = el.value;
+    render();
+  } else if (el.matches('[data-bio]')) {
+    state.bioPerson = el.value;
     render();
   } else if (el.matches('[data-tl]')) {
     state.tlFilter = el.value;

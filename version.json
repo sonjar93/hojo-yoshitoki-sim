@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "modules": [
     "js/engine/actions.js",
     "js/engine/calendar.js",
@@ -7,6 +7,7 @@
     "js/engine/constants.js",
     "js/engine/court.js",
     "js/engine/economy.js",
+    "js/engine/evaluation.js",
     "js/engine/events.js",
     "js/engine/factions.js",
     "js/engine/houses.js",
@@ -26,6 +27,7 @@
     "js/engine/world.js",
     "js/main.js",
     "js/ui/court.js",
-    "js/ui/map.js"
+    "js/ui/map.js",
+    "js/ui/records.js"
   ]
 }

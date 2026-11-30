@@ -313,3 +313,17 @@ ul.tree li { margin: .25rem 0; font-size: .92rem; }
 .bar.inv .fill { background: #8a5a44; }
 td.diverged { color: var(--shu); font-weight: 600; }
 .court-bars .bar { grid-template-columns: 10em 1fr 2.2em; }
+
+/* ---------- Phase 9：評価・記録 ---------- */
+.bar .track { position: relative; }
+.bar .goal { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--sumi, #2b2620); opacity: .7; }
+.bar.ok .fill { background: #4f7a4a; }
+.bar.ng .fill { background: #b58a3c; }
+.epilogue { margin: .8rem auto; max-width: 520px; text-align: left; font-size: .9rem; border-top: 1px solid rgba(0,0,0,.12); padding-top: .6rem; }
+.epilogue p { margin: .2rem 0; }
+.seg { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 .8rem; }
+.history li { margin: .1rem 0; }
+@media (max-width: 720px) {
+  .filters { flex-wrap: wrap; }
+  .filters select, .filters input { flex: 1 1 45%; min-width: 0; }
+}

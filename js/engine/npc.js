@@ -207,7 +207,8 @@ export function candidateActions(w, npcId, date) {
     rp.grudge >= 60 &&
     influence(w).level >= 3 &&
     (pers.riskTolerance ?? 50) >= 45 &&
-    npcId !== kamakuraDono(w)
+    npcId !== kamakuraDono(w) &&
+    w.houses[w.persons[npcId]?.houseId]?.stance !== 'court' // 院・公卿の敵意は刺客ではなく朝廷の動き（院宣など）として現れる
   ) {
     out.push({ type: 'plot', targetId: pid, value: rp.grudge * 0.5 + ((pers.riskTolerance ?? 50) - 50) * 0.3 - rp.fear * 0.2, why: '義時の排除' });
   }

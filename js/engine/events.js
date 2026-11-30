@@ -223,7 +223,6 @@ function applyEffect(w, e, ctx) {
       const pid = v[1] == null ? null : id(v[1]);
       if (pid && w.persons[pid]?.status !== 'alive') return;
       if (!o.active) o.active = true;
-      if (pid) removeFromOffices(w, pid, date, 'moved'); // 兼任はしない（重い職に移る）
       setHolder(w, o, pid, date, 'appointed');
       return;
     }

@@ -1,6 +1,6 @@
 {
   "id": "scenario_1180",
-  "version": "1180.0.8",
+  "version": "1180.0.9",
   "title": "治承四年 ― 坂東の一武士",
   "start": {
     "year": 1180,
@@ -22,7 +22,15 @@
     "houseTreasury": {
       "default": 30
     },
-    "bakufuMonthlyFromProvinces": 6
+    "bakufuMonthlyFromProvinces": 6,
+    "clear": {
+      "court": 70,
+      "stability": 65,
+      "control": 65,
+      "base": 65,
+      "hojo": 70
+    },
+    "clearNote": "天下掌握の目安（仕様書14章）。tools/simulate.mjs で、何もしない義時はほぼ届かず、筋の良い方針で動く義時は届くことがある値に調整した仮置き（D）"
   },
   "openingText": "治承4年（1180年）4月。北条義時は伊豆国北条の館にいる。北条家の当主は父・時政であり、義時には家を動かす権限はまだない。",
   "files": [

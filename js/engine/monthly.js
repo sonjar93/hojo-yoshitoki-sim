@@ -19,6 +19,8 @@ import { birthConditionMet, endMarriage, formMarriage, processFertility } from '
 import { resolveSuccession } from './houses.js';
 import { eventOwnsDeath, processEvents } from './events.js';
 import { kokushiIncome, stepCourt } from './court.js';
+import { evaluate, evaluationSummary } from './evaluation.js';
+import { kamakuraDono } from './politics.js';
 
 export class MonthProcessError extends Error {
   constructor(code, message) {
@@ -145,6 +147,8 @@ function parentLabel(w, p) {
 
 export function killPerson(w, ctx, p, death) {
   if (p.status !== 'alive') return false;
+  // 義時の死：家督相続などで状態が変わる前の、生前最後の姿で天下掌握を評価する
+  const finalEval = p.id === w.player.personId ? evaluate(w, ctx.date) : null;
   p.status = 'dead';
   // JSON保存で消える undefined を残さない（セーブ前後で状態を完全一致させるため）
   const clean = Object.fromEntries(Object.entries(death).filter(([, v]) => v !== undefined && v !== null));
@@ -183,16 +187,40 @@ export function killPerson(w, ctx, p, death) {
   }
   if (p.id === w.player.personId) {
     const natural = death.kind === 'natural';
+    const ev = finalEval;
+    ev.lifespan = natural;
+    ev.cleared = natural && ev.unmet.length === 0;
     w.gameOver = {
       reason: natural ? 'natural_death' : 'death',
       date: { ...ctx.date },
       lifespanCompleted: natural,
+      cleared: ev.cleared,
+      evaluation: Object.fromEntries(Object.entries(ev.items).map(([k, v]) => [k, v.value])),
+      thresholds: ev.thresholds,
+      unmet: ev.unmet,
       text: natural
-        ? `${p.name}は天寿を全うしました。（天下掌握の評価は後続Phaseで実装予定のため、現時点では「生涯を終えたが天下掌握は未達」として記録します）`
-        : `${p.name}は${kindLabel}により生涯を閉じました。ゲームオーバーです。`,
+        ? `${p.name}は天寿を全うしました。${evaluationSummary(ev)}`
+        : `${p.name}は${death.cause ?? kindLabel}により生涯を閉じました。ゲームオーバーです。`,
+      epilogue: epilogue(w),
     };
   }
   return true;
+}
+
+/** 終幕：義時の死の時点での家族と北条家・鎌倉の様子（操作人物は引き継がない） */
+function epilogue(w) {
+  const lines = [];
+  const h = w.houses.house_hojo_main;
+  const head = w.persons[h?.headId];
+  lines.push(head ? `北条家の家督は${fullDisplayName(head)}が継ぎました。` : '北条家には家督を継ぐ者がいませんでした。');
+  const kd = kamakuraDono(w);
+  lines.push(kd ? `鎌倉殿は${fullDisplayName(w.persons[kd])}です。` : '鎌倉殿は不在のままです。');
+  const pid = w.player.personId;
+  const kin = Object.values(w.persons).filter((x) => x.status === 'alive' && (x.fatherId === pid || x.motherId === pid || activeMarriagesOf(w, pid).some(() => false)));
+  if (kin.length) lines.push(`義時の子のうち存命なのは、${kin.map((x) => displayName(x)).join('・')}です。`);
+  const wives = Object.values(w.persons).filter((x) => x.status === 'alive' && (w.marriages ?? []).some((m) => (m.husbandId === pid && m.wifeId === x.id) || (m.wifeId === pid && m.husbandId === x.id)));
+  if (wives.length) lines.push(`${wives.map((x) => displayName(x)).join('・')}が義時を見送りました。`);
+  return lines;
 }
 
 // 自然寿命の確率モデル（史実の死亡予定を持たない、または史実から分岐した人物に適用）
